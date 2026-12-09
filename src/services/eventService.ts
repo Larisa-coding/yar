@@ -1,0 +1,300 @@
+import type { EventCard, EventDraft, EventPhoto, EventStatus, RosterEntry, RsvpStatus } from "../domain/models"
+import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
+import { supabase } from "../lib/supabase"
+import { firstError, validateEventDraft } from "../lib/validators"
+
+const cardColumns =
+  "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, status, created_at, updated_at, going_count, interested_count"
+
+const ownColumns =
+  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, status, created_at, updated_at"
+
+type CardRow = {
+  id: string
+  author_id: string
+  author_name: string
+  author_street_label: string
+  title: string
+  description: string
+  category: string | null
+  street_id: string | null
+  street_name: string | null
+  street_lat: number | null
+  street_lng: number | null
+  location_text: string
+  event_date: string | null
+  event_time: string | null
+  date_is_confirmed: boolean
+  capacity: number | null
+  cover_url: string | null
+  status: EventStatus
+  created_at: string
+  updated_at: string
+  going_count: number
+  interested_count: number
+}
+
+const mapCard = (row: CardRow, note: string | null = null): EventCard => ({
+  id: row.id,
+  authorId: row.author_id,
+  authorName: row.author_name,
+  authorStreetLabel: row.author_street_label,
+  title: row.title,
+  description: row.description,
+  category: row.category,
+  streetId: row.street_id,
+  streetName: row.street_name,
+  streetLat: row.street_lat,
+  streetLng: row.street_lng,
+  locationText: row.location_text,
+  eventDate: row.event_date,
+  eventTime: row.event_time,
+  dateIsConfirmed: row.date_is_confirmed,
+  capacity: row.capacity,
+  coverUrl: row.cover_url,
+  status: row.status,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+  goingCount: row.going_count,
+  interestedCount: row.interested_count,
+  moderationNote: note
+})
+
+const mapOwn = (row: {
+  id: string
+  author_id: string
+  author_display_name: string
+  author_street_label: string
+  title: string
+  description: string
+  category: string | null
+  street_id: string | null
+  location_text: string
+  event_date: string | null
+  event_time: string | null
+  date_is_confirmed: boolean
+  capacity: number | null
+  cover_url: string | null
+  status: EventStatus
+  created_at: string
+  updated_at: string
+}): EventCard =>
+  mapCard({
+    ...row,
+    author_name: row.author_display_name,
+    street_name: null,
+    street_lat: null,
+    street_lng: null,
+    going_count: 0,
+    interested_count: 0
+  })
+
+export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
+  if (!supabase) return ok([])
+  const { data, error } = await supabase
+    .from("event_cards")
+    .select(cardColumns)
+    .order("event_date", { ascending: true, nullsFirst: false })
+    .limit(200)
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapCard(row as CardRow)))
+}
+
+export const listMyEvents = async (authorId: string): Promise<Result<EventCard[]>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { data, error } = await supabase
+    .from("events")
+    .select(ownColumns)
+    .eq("author_id", authorId)
+    .order("created_at", { ascending: false })
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapOwn(row)))
+}
+
+export const listEventsByStatus = async (status: EventStatus): Promise<Result<EventCard[]>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { data, error } = await supabase
+    .from("events")
+    .select(ownColumns)
+    .eq("status", status)
+    .order("created_at", { ascending: false })
+    .limit(200)
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapOwn(row)))
+}
+
+export const getEvent = async (id: string): Promise<Result<EventCard | null>> => {
+  if (!supabase) return ok(null)
+  const { data, error } = await supabase.from("event_cards").select(cardColumns).eq("id", id).maybeSingle()
+  if (error) return fromSupabaseError(error)
+  if (data) return ok(mapCard(data as CardRow))
+
+  const own = await supabase.from("events").select(ownColumns).eq("id", id).maybeSingle()
+  if (own.error) return fromSupabaseError(own.error)
+  if (!own.data) return ok(null)
+  const note = await supabase.rpc("my_moderation_note", { target: id })
+  const card = mapOwn(own.data)
+  card.moderationNote = (note.data as string | null) ?? null
+  return ok(card)
+}
+
+const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string | null) => ({
+  author_id: authorId,
+  author_display_name: draft.authorName.trim(),
+  author_street_label: draft.authorStreet.trim(),
+  title: draft.title.trim(),
+  description: draft.description.trim(),
+  category: draft.category || null,
+  street_id: draft.streetId || null,
+  location_text: draft.locationText.trim(),
+  event_date: draft.eventDate || null,
+  event_time: draft.eventTime || null,
+  date_is_confirmed: Boolean(draft.eventDate),
+  capacity: draft.capacity.trim() ? Number(draft.capacity) : null,
+  cover_url: coverUrl
+})
+
+export const createEvent = async (
+  draft: EventDraft,
+  authorId: string,
+  coverUrl: string | null
+): Promise<Result<{ id: string; status: EventStatus }>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const message = firstError(validateEventDraft(draft))
+  if (message) return fail("validation", message)
+  const { data, error } = await supabase
+    .from("events")
+    .insert({ ...payloadFromDraft(draft, authorId, coverUrl), status: "pending" })
+    .select("id, status")
+    .single()
+  if (error) return fromSupabaseError(error)
+  return ok({ id: data.id as string, status: data.status as EventStatus })
+}
+
+export const updateEvent = async (
+  id: string,
+  draft: EventDraft,
+  authorId: string,
+  coverUrl: string | null
+): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const message = firstError(validateEventDraft(draft))
+  if (message) return fail("validation", message)
+  const { error } = await supabase.from("events").update(payloadFromDraft(draft, authorId, coverUrl)).eq("id", id)
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const setEventStatus = async (
+  id: string,
+  status: EventStatus,
+  moderationNote?: string
+): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const patch: { status: EventStatus; moderation_note?: string | null } = { status }
+  if (moderationNote !== undefined) patch.moderation_note = moderationNote
+  const { error } = await supabase.from("events").update(patch).eq("id", id)
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const deleteEvent = async (id: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("events").delete().eq("id", id)
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const respondToEvent = async (
+  eventId: string,
+  profileId: string,
+  response: RsvpStatus
+): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("event_participants").upsert(
+    { event_id: eventId, user_id: profileId, response_status: response },
+    { onConflict: "event_id,user_id" }
+  )
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const myResponse = async (eventId: string, profileId: string): Promise<Result<RsvpStatus | null>> => {
+  if (!supabase) return ok(null)
+  const { data, error } = await supabase
+    .from("event_participants")
+    .select("response_status")
+    .eq("event_id", eventId)
+    .eq("user_id", profileId)
+    .maybeSingle()
+  if (error) return fromSupabaseError(error)
+  return ok((data?.response_status as RsvpStatus | undefined) ?? null)
+}
+
+export const loadRoster = async (eventId: string): Promise<Result<RosterEntry[]>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { data, error } = await supabase.rpc("event_roster", { target: eventId })
+  if (error) return fromSupabaseError(error)
+  const rows = (data ?? []) as Array<{
+    participant_id: string
+    display_name: string
+    response_status: RsvpStatus
+    signed_at: string
+  }>
+  return ok(
+    rows.map((row) => ({
+      participantId: row.participant_id,
+      displayName: row.display_name,
+      responseStatus: row.response_status,
+      signedAt: row.signed_at
+    }))
+  )
+}
+
+export const listEventPhotos = async (eventId: string): Promise<Result<EventPhoto[]>> => {
+  if (!supabase) return ok([])
+  const { data, error } = await supabase
+    .from("event_photos")
+    .select("id, event_id, image_url, caption, created_at")
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: false })
+  if (error) return fromSupabaseError(error)
+  return ok(
+    (data ?? []).map((row) => ({
+      id: row.id as string,
+      eventId: row.event_id as string,
+      imageUrl: row.image_url as string,
+      caption: (row.caption as string) ?? "",
+      createdAt: row.created_at as string
+    }))
+  )
+}
+
+export const addEventPhoto = async (
+  eventId: string,
+  authorId: string,
+  imageUrl: string,
+  caption: string
+): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("event_photos").insert({
+    event_id: eventId,
+    author_id: authorId,
+    image_url: imageUrl,
+    caption: caption.trim()
+  })
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const subscribeToEvents = (onChange: () => void) => {
+  if (!supabase) return () => undefined
+  const client = supabase
+  const channel = client
+    .channel("events-feed")
+    .on("postgres_changes", { event: "*", schema: "public", table: "events" }, () => onChange())
+    .subscribe()
+  return () => {
+    void client.removeChannel(channel)
+  }
+}

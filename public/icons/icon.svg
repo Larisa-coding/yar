@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Светлый Яр">
+  <rect width="64" height="64" rx="16" fill="#F6F3EE"/>
+  <path d="M10 40 L22 26 L34 40 Z" fill="#3E6B58"/>
+  <path d="M18 40 L32 22 L46 40 Z" fill="#2F5344"/>
+  <path d="M30 42 h22 l2 8 H28 z" fill="#E8D9C6"/>
+  <path d="M32 34 h18 l8 8 H34 z" fill="#8C4A3A"/>
+  <rect x="40" y="44" width="6" height="6" rx="1" fill="#C4A15A"/>
+  <circle cx="16" cy="16" r="2" fill="#E4EEF3"/>
+  <circle cx="48" cy="14" r="1.6" fill="#E4EEF3"/>
+</svg>

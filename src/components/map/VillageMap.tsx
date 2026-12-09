@@ -1,0 +1,213 @@
+import L from "leaflet"
+import { useEffect, useMemo, useState } from "react"
+import { AttributionControl, MapContainer, ImageOverlay, Marker, Polygon, Polyline, Popup, TileLayer, useMapEvents } from "react-leaflet"
+import { Link } from "react-router-dom"
+import { villageBounds, villageCenter, villagePolygon } from "../../content/villageGeo"
+import type { EventCard, HouseMarker, MapMode, PublicNeighbor, SchemaBounds, Street } from "../../domain/models"
+import { formatEventWhen } from "../../lib/time"
+import "leaflet/dist/leaflet.css"
+
+type VillageMapProps = {
+  events: EventCard[]
+  neighbors: PublicNeighbor[]
+  streets: Street[]
+  houses: HouseMarker[]
+  mode: MapMode
+  schemaUrl: string | null
+  schemaBounds: SchemaBounds | null
+  showEvents: boolean
+  showNew: boolean
+  showHomes: boolean
+  showServices: boolean
+  onMapClick?: (lat: number, lng: number) => void
+  onHouseMove?: (id: string, lat: number, lng: number) => void
+}
+
+const pin = (label: string, background: string) =>
+  L.divIcon({
+    className: "",
+    html: `<div style="display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:${background};color:#24312c;font-weight:800;box-shadow:0 8px 18px rgba(36,49,44,.15)">${label}</div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18]
+  })
+
+const isFresh = (event: EventCard) => Date.now() - new Date(event.createdAt).getTime() < 7 * 24 * 60 * 60 * 1000
+
+export const VillageMap = ({
+  events,
+  neighbors,
+  streets,
+  houses,
+  mode,
+  schemaUrl,
+  schemaBounds,
+  showEvents,
+  showNew,
+  showHomes,
+  showServices,
+  onMapClick,
+  onHouseMove
+}: VillageMapProps) => {
+  const [coarse, setCoarse] = useState(false)
+  const [active, setActive] = useState(true)
+
+  useEffect(() => {
+    const media = window.matchMedia("(pointer: coarse), (max-width: 767px)")
+    const apply = () => {
+      setCoarse(media.matches)
+      setActive(!media.matches)
+    }
+    apply()
+    media.addEventListener("change", apply)
+    return () => media.removeEventListener("change", apply)
+  }, [])
+
+  const visibleEvents = useMemo(() => {
+    const published = events.filter(
+      (event) => event.status === "published" && event.streetLat !== null && event.streetLng !== null
+    )
+    if (!showEvents && !showNew) return []
+    if (showNew && !showEvents) return published.filter(isFresh)
+    if (showNew) return published
+    return published
+  }, [events, showEvents, showNew])
+
+  const groups = useMemo(() => {
+    const bag = new Map<string, EventCard[]>()
+    visibleEvents.forEach((event) => {
+      const key = event.streetId ?? `${event.streetLat}:${event.streetLng}`
+      bag.set(key, [...(bag.get(key) ?? []), event])
+    })
+    return [...bag.values()]
+  }, [visibleEvents])
+
+  const homes = neighbors.filter((person) => showHomes && person.approximateMapLat !== null && person.approximateMapLng !== null)
+  const services = neighbors.filter(
+    (person) => showServices && person.services.trim() && person.approximateMapLat !== null && person.approximateMapLng !== null
+  )
+  const showTiles = mode !== "schema"
+  const overlayBounds = schemaBounds ?? villageBounds
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-sage/70">
+      <MapContainer
+        center={[villageCenter.lat, villageCenter.lng]}
+        zoom={15}
+        className="h-[68vh] min-h-[420px] w-full bg-snow"
+        attributionControl={false}
+        scrollWheelZoom={active}
+        dragging={active}
+        touchZoom={active}
+        doubleClickZoom={active}
+        boxZoom={active}
+        keyboard={active}
+      >
+        {showTiles ? (
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+        ) : null}
+        {showTiles ? <AttributionControl position="bottomleft" prefix={false} /> : null}
+        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#3E6B58", weight: 2, fillOpacity: 0.08 }} /> : null}
+        {schemaUrl && mode !== "osm" ? (
+          <ImageOverlay url={schemaUrl} bounds={[[overlayBounds.south, overlayBounds.west], [overlayBounds.north, overlayBounds.east]]} opacity={0.92} />
+        ) : null}
+        {streets.map((street) =>
+          street.geometry ? (
+            <Polyline
+              key={street.id}
+              positions={street.geometry.coordinates.map(([lng, lat]) => [lat, lng])}
+              pathOptions={{ color: "#2F5344", weight: 4 }}
+            />
+          ) : null
+        )}
+        {houses.map((house) => (
+          <Marker
+            key={house.id}
+            position={[house.approximateLat, house.approximateLng]}
+            icon={pin(house.houseLabel.slice(0, 2), "#E8D9C6")}
+            draggable={Boolean(onHouseMove)}
+            eventHandlers={onHouseMove ? {
+              dragend: (event) => {
+                const marker = event.target as L.Marker
+                const point = marker.getLatLng()
+                onHouseMove(house.id, point.lat, point.lng)
+              }
+            } : undefined}
+          >
+            <Popup>
+              <strong>Метка схемы: {house.houseLabel}</strong>
+              <p>Это рисунок посёлка, не карточка жителя и не скрытый номер дома.</p>
+            </Popup>
+          </Marker>
+        ))}
+        {groups.map((group) => {
+          const first = group[0]
+          if (first.streetLat === null || first.streetLng === null) return null
+          return (
+            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={pin(group.length > 1 ? String(group.length) : "★", isFresh(first) ? "#C4A15A" : "#F6F3EE")}>
+              <Popup>
+                {group.map((event) => (
+                  <div key={event.id} className="mb-2">
+                    <strong>{event.title}</strong>
+                    <p>{formatEventWhen(event)}</p>
+                    <p>{event.authorName}</p>
+                    <p>{event.description.slice(0, 140)}</p>
+                    <Link to={`/events/${event.id}`}>Подробнее</Link>
+                  </div>
+                ))}
+              </Popup>
+            </Marker>
+          )
+        })}
+        {homes.map((person) => (
+          <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={pin("⌂", "#B7CBBC")}>
+            <Popup>
+              <strong>{person.displayName}</strong>
+              <p>{person.streetName || "Улица скрыта"}</p>
+              <p>{person.occupation}</p>
+              {person.services ? <p>{person.services}</p> : null}
+              <p>Приблизительная точка на улице, не номер дома.</p>
+              <Link to={`/neighbors#${person.id}`}>Посмотреть профиль</Link>
+            </Popup>
+          </Marker>
+        ))}
+        {services
+          .filter(() => !showHomes)
+          .map((person) => (
+            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={pin("✦", "#F6E7B2")}>
+              <Popup>
+                <strong>{person.displayName}</strong>
+                <p>{person.services}</p>
+                <Link to={`/neighbors#${person.id}`}>Посмотреть профиль</Link>
+              </Popup>
+            </Marker>
+          ))}
+        {onMapClick ? (
+          <ClickCatcher
+            onPick={onMapClick}
+          />
+        ) : null}
+      </MapContainer>
+      {coarse && !active ? (
+        <button
+          type="button"
+          className="absolute left-16 right-3 top-3 z-[500] rounded-full bg-white px-4 py-3 text-center font-bold text-spruce shadow-soft"
+          onClick={() => setActive(true)}
+        >
+          Нажмите, чтобы двигать карту
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+const ClickCatcher = ({ onPick }: { onPick: (lat: number, lng: number) => void }) => {
+  useMapEvents({
+    click(event) {
+      onPick(event.latlng.lat, event.latlng.lng)
+    }
+  })
+  return null
+}

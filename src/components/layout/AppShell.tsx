@@ -1,0 +1,53 @@
+import { useEffect, useState, type ReactNode } from "react"
+import { demoExamplesEnabled } from "../../lib/env"
+import { useSeason } from "../../state/SeasonProvider"
+import { CalendarDock } from "../calendar/CalendarDock"
+import { Garland } from "./Garland"
+import { Header } from "./Header"
+import { MenuDrawer } from "./MenuDrawer"
+import { MobileNav } from "./MobileNav"
+import { Snowfall } from "./Snowfall"
+
+export const AppShell = ({ children }: { children: ReactNode }) => {
+  const { season } = useSeason()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [motionOk, setMotionOk] = useState(true)
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const apply = () => setMotionOk(!media.matches)
+    apply()
+    media.addEventListener("change", apply)
+    return () => media.removeEventListener("change", apply)
+  }, [])
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false)
+    }
+    window.addEventListener("keydown", handleKey)
+    return () => window.removeEventListener("keydown", handleKey)
+  }, [])
+
+  return (
+    <div className={season === "winter" ? "min-h-screen bg-milk" : "min-h-screen bg-mist"}>
+      {season === "winter" && motionOk ? <Snowfall /> : null}
+      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+        К содержанию
+      </a>
+      <Header onMenu={() => setMenuOpen(true)} />
+      {season === "winter" ? <Garland /> : null}
+      {demoExamplesEnabled ? (
+        <p className="bg-gold/30 px-4 py-2 text-center text-base font-bold">
+          Включены учебные примеры. Это не публикации соседей, на карту и в календарь они не попадают.
+        </p>
+      ) : null}
+      <main id="content" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-40 pt-4 md:pb-24">
+        {children}
+      </main>
+      <MobileNav />
+      <CalendarDock />
+      <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+    </div>
+  )
+}

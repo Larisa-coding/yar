@@ -14,8 +14,8 @@ export const AboutPage = () => {
   usePageTitle("О проекте")
   const { settings } = useSettings()
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">О проекте</h1>
+    <div className="glass mx-auto max-w-3xl space-y-4 p-5">
+      <h1 className="text-4xl text-pine">О проекте</h1>
       <p className="text-lg leading-relaxed">{settings.aboutText}</p>
       <p className="text-lg">{villageAddress}</p>
       <p>Мы живём рядом. Давайте знакомиться.</p>
@@ -29,8 +29,8 @@ export const RulesPage = () => {
   usePageTitle("Правила")
   const { settings } = useSettings()
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">Правила сообщества</h1>
+    <div className="glass mx-auto max-w-3xl space-y-4 p-5">
+      <h1 className="text-4xl text-pine">Правила сообщества</h1>
       <ol className="list-decimal space-y-3 pl-6 text-lg">
         {settings.rules.map((rule) => (
           <li key={rule}>{rule}</li>
@@ -51,10 +51,10 @@ export const HelpPage = () => {
   }, [])
   if (!settings.sections.help) return <Notice>Раздел помощи выключен.</Notice>
   return (
-    <div className="space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">Нужна помощь</h1>
+    <div className="glass space-y-4 p-5">
+      <h1 className="text-4xl text-pine">Нужна помощь</h1>
       <p>Это не отдельная доска, а события категории «Помощь и взаимовыручка». Данные детей не собираем.</p>
-      <Link to="/events/new?category=help" className="inline-flex min-h-12 items-center rounded-full bg-spruce px-5 font-bold text-white">
+      <Link to="/events/new?category=help" className="inline-flex min-h-12 items-center rounded-[18px] bg-pine px-5 font-bold text-milk">
         Попросить или предложить помощь
       </Link>
       {events.length === 0 ? <p>Таких событий пока нет.</p> : null}
@@ -98,8 +98,8 @@ export const FavoritesPage = () => {
   const eventMarks = favorites.filter((item) => item.targetType === "event")
   const listingMarks = favorites.filter((item) => item.targetType === "listing")
   return (
-    <div className="space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">Избранное</h1>
+    <div className="glass space-y-4 p-5">
+      <h1 className="text-4xl text-pine">Избранное</h1>
       {message ? <Notice>{message}</Notice> : null}
       <h2 className="text-2xl font-extrabold">События</h2>
       {eventMarks.length === 0 ? <p>Пусто.</p> : null}
@@ -124,8 +124,8 @@ export const FavoritesPage = () => {
 export const NotFoundPage = () => {
   usePageTitle("Страница не найдена")
   return (
-    <div className="space-y-3">
-      <h1 className="text-4xl font-extrabold text-spruce">Такой страницы нет</h1>
+    <div className="glass space-y-3 p-5">
+      <h1 className="text-4xl text-pine">Такой страницы нет</h1>
       <Link to="/" className="font-bold text-spruce">На главную</Link>
     </div>
   )

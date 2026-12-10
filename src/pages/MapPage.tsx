@@ -61,14 +61,14 @@ export const MapPage = () => {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">Карта жителей</h1>
+      <h1 className="text-4xl text-pine">Карта жителей</h1>
       <div className="flex flex-wrap gap-2">
         {filters.map(([id, label]) => (
           <button
             key={id}
             type="button"
             aria-pressed={active[id]}
-            className={`rounded-full px-4 py-2 font-bold ${active[id] ? "bg-spruce text-white" : "bg-white"}`}
+            className={`min-h-12 rounded-full px-4 py-2 font-bold ${active[id] ? "bg-pine text-milk" : "bg-white"}`}
             onClick={() => setActive((current) => ({ ...current, [id]: !current[id] }))}
           >
             {label}
@@ -102,7 +102,7 @@ export const MapPage = () => {
         {unplaced.length === 0 ? <p className="mt-2">Все опубликованные события либо на карте, либо их ещё нет.</p> : null}
         <ul className="mt-2 space-y-2">
           {unplaced.map((event) => (
-            <li key={event.id} className="rounded-2xl bg-white p-3">
+            <li key={event.id} className="glass p-3">
               {event.title}. {event.locationText}. Улица текстом не превращается в координату.
             </li>
           ))}

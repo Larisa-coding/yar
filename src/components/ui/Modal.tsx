@@ -28,9 +28,9 @@ export const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-auto rounded-3xl bg-milk p-5 shadow-soft"
+        className="glass relative z-10 max-h-[85vh] w-full max-w-lg overflow-auto p-5"
       >
-        <h2 className="text-2xl font-extrabold text-spruce">{title}</h2>
+        <h2 className="text-2xl text-pine">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>
     </div>

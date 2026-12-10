@@ -50,7 +50,7 @@ export const MusicPlayer = ({ enabled, trackUrl }: { enabled: boolean; trackUrl:
         <Music aria-hidden />
       </button>
       {open ? (
-        <div className="fixed inset-x-3 top-20 z-30 border border-line/20 bg-white p-4 shadow-soft sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72">
+        <div className="glass fixed inset-x-3 top-20 z-30 p-4 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72">
           <p className="font-bold text-spruce">Тихая музыка</p>
           <p className="mt-1 text-base text-ink/80">
             {trackUrl

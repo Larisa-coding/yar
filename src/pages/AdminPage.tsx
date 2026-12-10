@@ -58,8 +58,8 @@ export const AdminPage = () => {
 
   if (!configured) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Админка закрыта</h1>
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Админка закрыта</h1>
         <Notice tone="warn">База не подключена. Роль администратора отсюда назначить нельзя, и панель не открывается.</Notice>
       </div>
     )
@@ -67,8 +67,8 @@ export const AdminPage = () => {
   if (loading) return <Notice>Проверяем права…</Notice>
   if (!profile) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Админка закрыта</h1>
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Админка закрыта</h1>
         <Notice>Войдите под учётной записью с ролью администратора. Назначить её себе при регистрации нельзя.</Notice>
         <Link to="/auth" className="font-bold text-spruce">Войти</Link>
       </div>
@@ -76,19 +76,19 @@ export const AdminPage = () => {
   }
   if (profile.role !== "admin") {
     return (
-      <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Недостаточно прав</h1>
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Недостаточно прав</h1>
         <Notice>Эта страница только для роли admin в базе. Имя и почта сами её не открывают.</Notice>
       </div>
     )
   }
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-4xl font-extrabold text-spruce">Админка</h1>
+    <div className="glass space-y-5 p-5">
+      <h1 className="text-4xl text-pine">Админка</h1>
       <div className="flex flex-wrap gap-2">
         {tabs.map((item) => (
-          <button key={item} type="button" className={`rounded-full px-4 py-2 font-bold ${tab === item ? "bg-spruce text-white" : "bg-white"}`} onClick={() => setTab(item)}>
+          <button key={item} type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${tab === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(item)}>
             {item}
           </button>
         ))}
@@ -96,20 +96,20 @@ export const AdminPage = () => {
       {notice ? <Notice>{notice}</Notice> : null}
       {tab === "обзор" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <article className="rounded-3xl bg-white p-4"><p className="text-3xl font-extrabold">{people.length}</p><p>Жителей в базе</p></article>
-          <article className="rounded-3xl bg-white p-4"><p className="text-3xl font-extrabold">{pendingEvents.length}</p><p>Событий ждут проверки</p></article>
-          <article className="rounded-3xl bg-white p-4"><p className="text-3xl font-extrabold">{pendingListings.length}</p><p>Объявлений ждут проверки</p></article>
-          <article className="rounded-3xl bg-white p-4"><p className="text-3xl font-extrabold">{reports.filter((item) => item.status === "open").length}</p><p>Открытых жалоб</p></article>
+          <article className="glass p-4"><p className="text-3xl font-extrabold">{people.length}</p><p>Жителей в базе</p></article>
+          <article className="glass p-4"><p className="text-3xl font-extrabold">{pendingEvents.length}</p><p>Событий ждут проверки</p></article>
+          <article className="glass p-4"><p className="text-3xl font-extrabold">{pendingListings.length}</p><p>Объявлений ждут проверки</p></article>
+          <article className="glass p-4"><p className="text-3xl font-extrabold">{reports.filter((item) => item.status === "open").length}</p><p>Открытых жалоб</p></article>
         </div>
       ) : null}
       {tab === "события" ? (
-        <div className="space-y-3">
+        <div className="glass space-y-3 p-5">
           <Field label="Причина отказа">
             <TextInput value={reason} onChange={(event) => setReason(event.target.value)} />
           </Field>
           {pendingEvents.length === 0 ? <p>Очередь пуста.</p> : null}
           {pendingEvents.map((event) => (
-            <article key={event.id} className="space-y-2 rounded-3xl bg-white p-4">
+            <article key={event.id} className="space-y-2 glass p-4">
               <h2 className="text-xl font-extrabold">{event.title}</h2>
               <p>{eventStatusLabel[event.status]}</p>
               <p>{event.description}</p>
@@ -124,9 +124,9 @@ export const AdminPage = () => {
         </div>
       ) : null}
       {tab === "жители" ? (
-        <div className="space-y-3">
+        <div className="glass space-y-3 p-5">
           {people.map((person) => (
-            <article key={person.id} className="space-y-2 rounded-3xl bg-white p-4">
+            <article key={person.id} className="space-y-2 glass p-4">
               <h2 className="text-xl font-extrabold">{person.displayName}</h2>
               <p>{person.role} · {person.status} · {person.profilePublished ? "карточка открыта" : "карточка скрыта"}</p>
               <p>Телефон и номер дома здесь не показываются.</p>
@@ -150,9 +150,9 @@ export const AdminPage = () => {
         </div>
       ) : null}
       {tab === "объявления" ? (
-        <div className="space-y-3">
+        <div className="glass space-y-3 p-5">
           {pendingListings.map((item) => (
-            <article key={item.id} className="space-y-2 rounded-3xl bg-white p-4">
+            <article key={item.id} className="space-y-2 glass p-4">
               <h2 className="text-xl font-extrabold">{item.title}</h2>
               <p>{listingStatusLabel[item.status]}</p>
               <div className="flex flex-wrap gap-2">
@@ -169,7 +169,7 @@ export const AdminPage = () => {
           {messages.map((line) => {
             const id = line.split(" ")[0]
             return (
-              <li key={line} className="rounded-2xl bg-white p-3">
+              <li key={line} className="glass p-3">
                 <p>{line}</p>
                 <Button tone="quiet" onClick={() => void moderateMessage(id, "hidden", "Скрыто председателем").then((result) => setNotice(result.ok ? "Сообщение скрыто." : result.message))}>Скрыть</Button>
               </li>
@@ -180,7 +180,7 @@ export const AdminPage = () => {
       {tab === "жалобы" ? (
         <ul className="space-y-2">
           {reports.map((report) => (
-            <li key={report.id} className="rounded-2xl bg-white p-3">
+            <li key={report.id} className="glass p-3">
               <p>{report.targetType}: {report.reason}</p>
               <p>{report.status}</p>
               <Button tone="quiet" onClick={() => void setReportStatus(report.id, "reviewed").then(() => void load())}>Разобрано</Button>
@@ -189,9 +189,9 @@ export const AdminPage = () => {
         </ul>
       ) : null}
       {tab === "настройки" ? (
-        <div className="space-y-3">
+        <div className="glass space-y-3 p-5">
           <Field label="Зима или лето для всех">
-            <select className="min-h-12 w-full rounded-2xl border border-sage px-4" value={draft.seasonTheme} onChange={(event) => setDraft({ ...draft, seasonTheme: event.target.value === "summer" ? "summer" : "winter" })}>
+            <select className="min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4" value={draft.seasonTheme} onChange={(event) => setDraft({ ...draft, seasonTheme: event.target.value === "summer" ? "summer" : "winter" })}>
               <option value="winter">Зима</option>
               <option value="summer">Лето</option>
             </select>

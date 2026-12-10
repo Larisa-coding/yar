@@ -38,7 +38,7 @@ export const EventForm = ({
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+    <form className="glass space-y-4 p-5" onSubmit={handleSubmit} noValidate>
       {notice ? <Notice tone={noticeTone}>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => onChange({ title: event.target.value })} />

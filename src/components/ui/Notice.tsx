@@ -15,7 +15,7 @@ export const Notice = ({
   tone?: keyof typeof tones
   children: ReactNode
 }) => (
-  <div role="status" className={cn("rounded-3xl px-4 py-3 text-base leading-relaxed", tones[tone])}>
+  <div role="status" className={cn("rounded-[20px] border border-white/80 px-4 py-3 text-base leading-relaxed", tones[tone])}>
     {children}
   </div>
 )

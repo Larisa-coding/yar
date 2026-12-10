@@ -41,12 +41,17 @@ export default {
         sway: {
           "0%": { transform: "rotate(-1.6deg)" },
           "100%": { transform: "rotate(1.6deg)" }
+        },
+        grain: {
+          "0%": { backgroundPosition: "0 0" },
+          "100%": { backgroundPosition: "160px 90px" }
         }
       },
       animation: {
         fall: "fall linear infinite",
         twinkle: "twinkle 2.4s ease-in-out infinite",
-        sway: "sway 3s ease-in-out infinite alternate"
+        sway: "sway 3s ease-in-out infinite alternate",
+        grain: "grain 9s linear infinite"
       }
     }
   },

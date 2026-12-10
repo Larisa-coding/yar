@@ -57,18 +57,18 @@ export const AuthPage = () => {
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
-      <h1 className="text-4xl font-extrabold text-spruce">Войти</h1>
+      <h1 className="text-4xl text-pine">Войти</h1>
       <p>Мы отправим письмо со ссылкой и кодом. Пароль не нужен, SMS не используем.</p>
       {email ? <Notice tone="ok">Вы уже вошли как {email}. <Link to="/profile" className="font-bold">Открыть профиль</Link></Notice> : null}
       {notice ? <Notice>{notice}</Notice> : null}
-      <form className="space-y-4" onSubmit={(event) => void handleSend(event)}>
+      <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSend(event)}>
         <Field label="Электронная почта">
           <TextInput type="email" autoComplete="email" value={address} onChange={(event) => setAddress(event.target.value)} />
         </Field>
         <Button type="submit">Получить письмо</Button>
       </form>
       {sent ? (
-        <form className="space-y-4" onSubmit={(event) => void handleCode(event)}>
+        <form className="glass space-y-4 p-5" onSubmit={(event) => void handleCode(event)}>
           <Field label="Код из письма" hint="Можно вместо этого просто нажать ссылку в письме.">
             <TextInput inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} />
           </Field>

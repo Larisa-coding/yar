@@ -130,7 +130,7 @@ export const EventFormPage = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-4xl font-extrabold text-spruce">{id ? "Изменить событие" : "Предложить событие"}</h1>
+      <h1 className="text-4xl text-pine">{id ? "Изменить событие" : "Предложить событие"}</h1>
       <p>Новые события смотрит председатель. Дата может отсутствовать.</p>
       {loading ? <Notice>Проверяем вход…</Notice> : null}
       <EventForm

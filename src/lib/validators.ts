@@ -34,6 +34,16 @@ export const validateEventDraft = (draft: EventDraft): FieldErrors => {
       errors.capacity = "Число мест — целое от 1 до 500, либо оставьте поле пустым."
     }
   }
+  const hasLat = draft.placeLat !== null
+  const hasLng = draft.placeLng !== null
+  if (hasLat !== hasLng) errors.place = "Точка на карте ставится парой координат."
+  if (
+    hasLat &&
+    hasLng &&
+    (draft.placeLat! < -90 || draft.placeLat! > 90 || draft.placeLng! < -180 || draft.placeLng! > 180)
+  ) {
+    errors.place = "Точка на карте вышла за края."
+  }
   return errors
 }
 

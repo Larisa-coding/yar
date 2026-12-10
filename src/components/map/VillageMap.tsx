@@ -1,6 +1,6 @@
 import L from "leaflet"
 import { useEffect, useMemo, useState } from "react"
-import { AttributionControl, MapContainer, ImageOverlay, Marker, Polygon, Polyline, Popup, TileLayer, useMapEvents } from "react-leaflet"
+import { AttributionControl, MapContainer, ImageOverlay, Marker, Polygon, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet"
 import { Link } from "react-router-dom"
 import { villageBounds, villageCenter, villagePolygon } from "../../content/villageGeo"
 import type { EventCard, HouseMarker, MapMode, PublicNeighbor, SchemaBounds, Street } from "../../domain/models"
@@ -21,9 +21,12 @@ type VillageMapProps = {
   showServices: boolean
   onMapClick?: (lat: number, lng: number) => void
   onHouseMove?: (id: string, lat: number, lng: number) => void
+  pin?: { lat: number; lng: number } | null
+  interactive?: boolean
+  heightClass?: string
 }
 
-const pin = (label: string, background: string) =>
+const markerIcon = (label: string, background: string) =>
   L.divIcon({
     className: "",
     html: `<div style="display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:${background};color:#24312c;font-weight:800;box-shadow:0 8px 18px rgba(36,49,44,.15)">${label}</div>`,
@@ -46,12 +49,20 @@ export const VillageMap = ({
   showHomes,
   showServices,
   onMapClick,
-  onHouseMove
+  onHouseMove,
+  pin = null,
+  interactive = false,
+  heightClass = "h-[68vh] min-h-[420px] w-full"
 }: VillageMapProps) => {
   const [coarse, setCoarse] = useState(false)
   const [active, setActive] = useState(true)
 
   useEffect(() => {
+    if (interactive) {
+      setCoarse(false)
+      setActive(true)
+      return
+    }
     const media = window.matchMedia("(pointer: coarse), (max-width: 767px)")
     const apply = () => {
       setCoarse(media.matches)
@@ -60,7 +71,7 @@ export const VillageMap = ({
     apply()
     media.addEventListener("change", apply)
     return () => media.removeEventListener("change", apply)
-  }, [])
+  }, [interactive])
 
   const visibleEvents = useMemo(() => {
     const published = events.filter(
@@ -93,7 +104,7 @@ export const VillageMap = ({
       <MapContainer
         center={[villageCenter.lat, villageCenter.lng]}
         zoom={15}
-        className="h-[68vh] min-h-[420px] w-full bg-snow"
+        className={`${heightClass} bg-snow`}
         attributionControl={false}
         scrollWheelZoom={active}
         dragging={active}
@@ -126,7 +137,7 @@ export const VillageMap = ({
           <Marker
             key={house.id}
             position={[house.approximateLat, house.approximateLng]}
-            icon={pin(house.houseLabel.slice(0, 2), "#E8D9C6")}
+            icon={markerIcon(house.houseLabel.slice(0, 2), "#E8D9C6")}
             draggable={Boolean(onHouseMove)}
             eventHandlers={onHouseMove ? {
               dragend: (event) => {
@@ -146,7 +157,7 @@ export const VillageMap = ({
           const first = group[0]
           if (first.streetLat === null || first.streetLng === null) return null
           return (
-            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={pin(group.length > 1 ? String(group.length) : "★", isFresh(first) ? "#C4A15A" : "#F6F3EE")}>
+            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={markerIcon(group.length > 1 ? String(group.length) : "★", isFresh(first) ? "#C4A15A" : "#F6F3EE")}>
               <Popup>
                 {group.map((event) => (
                   <div key={event.id} className="mb-2">
@@ -162,7 +173,7 @@ export const VillageMap = ({
           )
         })}
         {homes.map((person) => (
-          <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={pin("⌂", "#B7CBBC")}>
+          <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("⌂", "#B7CBBC")}>
             <Popup>
               <strong>{person.displayName}</strong>
               <p>{person.streetName || "Улица скрыта"}</p>
@@ -176,7 +187,7 @@ export const VillageMap = ({
         {services
           .filter(() => !showHomes)
           .map((person) => (
-            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={pin("✦", "#F6E7B2")}>
+            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("✦", "#F6E7B2")}>
               <Popup>
                 <strong>{person.displayName}</strong>
                 <p>{person.services}</p>
@@ -184,6 +195,8 @@ export const VillageMap = ({
               </Popup>
             </Marker>
           ))}
+        {pin ? <Marker position={[pin.lat, pin.lng]} icon={markerIcon("●", "#ea5617")} /> : null}
+        {pin ? <Recenter lat={pin.lat} lng={pin.lng} /> : null}
         {onMapClick ? (
           <ClickCatcher
             onPick={onMapClick}
@@ -209,5 +222,13 @@ const ClickCatcher = ({ onPick }: { onPick: (lat: number, lng: number) => void }
       onPick(event.latlng.lat, event.latlng.lng)
     }
   })
+  return null
+}
+
+const Recenter = ({ lat, lng }: { lat: number; lng: number }) => {
+  const map = useMap()
+  useEffect(() => {
+    map.panTo([lat, lng])
+  }, [lat, lng, map])
   return null
 }

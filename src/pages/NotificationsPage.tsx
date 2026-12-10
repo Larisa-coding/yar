@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { Button } from "../components/ui/Button"
 import { Notice } from "../components/ui/Notice"
 import type { AppNotification, NotificationPrefs } from "../domain/models"
+import { fcmConfigured, webPushConfigured } from "../lib/env"
 import { irkutskClock } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { fcmStatus } from "../services/fcmAdapter"
@@ -22,8 +23,8 @@ export const NotificationsPage = () => {
     listings: false
   })
   const [notice, setNotice] = useState("")
-  const push = describePush()
-  const fcm = fcmStatus()
+  const push = webPushConfigured ? describePush() : null
+  const fcm = fcmConfigured ? fcmStatus() : null
 
   const load = async () => {
     const result = await listNotifications()
@@ -50,7 +51,7 @@ export const NotificationsPage = () => {
   return (
     <div className="glass mx-auto max-w-2xl space-y-5 p-5">
       <h1 className="text-4xl text-pine">Уведомления</h1>
-      <p>Колокольчик на сайте работает всегда, когда есть база. Push и Telegram сами ничего не изображают.</p>
+      <p>Колокольчик на сайте работает, когда есть база.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       {!profile ? <Notice>Войдите, чтобы увидеть свои уведомления. Чужие мы не показываем. <Link to="/auth" className="font-bold">Войти</Link></Notice> : null}
       {profile ? (
@@ -93,12 +94,12 @@ export const NotificationsPage = () => {
           </Button>
         </section>
       ) : null}
+      {push || fcm ? (
       <section className="space-y-3 glass p-4">
         <h2 className="text-2xl font-extrabold">Уведомления браузера</h2>
-        <p>{push.detail}</p>
-        <p>{fcm.message}</p>
-        <p>Telegram-бот будет позже. Сейчас он не подключён и сообщения в Telegram не отправляются.</p>
-        {profile && push.state === "ready" ? (
+        {push && push.state !== "off" ? <p>{push.detail}</p> : null}
+        {fcm ? <p>{fcm.message}</p> : null}
+        {profile && push?.state === "ready" ? (
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void enablePush(profile.id).then((result) => setNotice(result.ok ? result.data : result.message))}>
               Включить уведомления
@@ -109,6 +110,7 @@ export const NotificationsPage = () => {
           </div>
         ) : null}
       </section>
+      ) : null}
     </div>
   )
 }

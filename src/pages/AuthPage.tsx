@@ -7,6 +7,7 @@ import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { supabase } from "../lib/supabase"
 import { requestPhoneCode, verifyPhoneCode } from "../services/phoneAuth"
+import { startYandexLogin } from "../services/yandexAuth"
 import { useAuth } from "../state/AuthProvider"
 
 export const AuthPage = () => {
@@ -59,6 +60,11 @@ export const AuthPage = () => {
     setNotice("Вы вошли. Можно заполнить карточку.")
   }
 
+  const handleYandex = async () => {
+    const result = await startYandexLogin()
+    if (!result.ok) setNotice(result.message)
+  }
+
   const handlePhone = async (event: FormEvent) => {
     event.preventDefault()
     const result = await requestPhoneCode(phone)
@@ -95,23 +101,12 @@ export const AuthPage = () => {
   return (
     <div className="mx-auto max-w-xl space-y-5 pr-20 md:pr-0">
       <h1 className="text-4xl text-pine">Войти</h1>
-      <p>Пароль не нужен. Код по SMS уходит только через бизнес-кабинет. Пока ключ не задан, кнопка прямо говорит, что SMS не отправляются. Почта остаётся.</p>
+      <p>Основной вход — через Яндекс. Если провайдер в базе не включён, кнопка прямо говорит об этом. Почта остаётся. Код по SMS — запасной путь, не главный.</p>
       {email ? <Notice tone="ok">Вы уже вошли как {email}. <Link to="/profile" className="font-bold">Открыть профиль</Link></Notice> : null}
       {notice ? <Notice>{notice}</Notice> : null}
-      <form className="glass space-y-4 p-5" onSubmit={(event) => void handlePhone(event)}>
-        <Field label="Мобильный телефон" hint="Формат +7. Личный номер как имя отправителя не используется.">
-          <TextInput type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
-        </Field>
-        <Button type="submit">Получить код по SMS</Button>
-      </form>
-      {smsSent ? (
-        <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSmsCode(event)}>
-          <Field label="Код из SMS">
-            <TextInput inputMode="numeric" autoComplete="one-time-code" value={smsCode} onChange={(event) => setSmsCode(event.target.value)} />
-          </Field>
-          <Button type="submit">Войти по коду из SMS</Button>
-        </form>
-      ) : null}
+      <div className="glass space-y-4 p-5">
+        <Button type="button" onClick={() => void handleYandex()}>Войти через Яндекс</Button>
+      </div>
       <h2 className="text-3xl text-pine">Или по почте</h2>
       <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSend(event)}>
         <Field label="Электронная почта">
@@ -125,6 +120,21 @@ export const AuthPage = () => {
             <TextInput inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} />
           </Field>
           <Button type="submit" tone="quiet">Войти по коду</Button>
+        </form>
+      ) : null}
+      <h2 className="text-3xl text-pine">Код по SMS</h2>
+      <form className="glass space-y-4 p-5" onSubmit={(event) => void handlePhone(event)}>
+        <Field label="Мобильный телефон" hint="Формат +7. Личный номер как имя отправителя не используется.">
+          <TextInput type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </Field>
+        <Button type="submit">Получить код по SMS</Button>
+      </form>
+      {smsSent ? (
+        <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSmsCode(event)}>
+          <Field label="Код из SMS">
+            <TextInput inputMode="numeric" autoComplete="one-time-code" value={smsCode} onChange={(event) => setSmsCode(event.target.value)} />
+          </Field>
+          <Button type="submit">Войти по коду из SMS</Button>
         </form>
       ) : null}
     </div>

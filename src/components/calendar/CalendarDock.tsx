@@ -39,9 +39,6 @@ export const CalendarDock = () => {
   const dated = events.filter(
     (event) => (event.status === "published" || event.status === "pending") && event.dateIsConfirmed && event.eventDate
   )
-  const undated = events.filter(
-    (event) => (event.status === "published" || event.status === "pending") && (!event.dateIsConfirmed || !event.eventDate)
-  )
   const upcoming = dated.filter((event) => (event.eventDate ?? "") >= today)
   const dayEvents = dated.filter((event) => event.eventDate === selected)
   const marks = new Set(dated.map((event) => event.eventDate))
@@ -99,7 +96,7 @@ export const CalendarDock = () => {
               {dayEvents.map((event) => (
                 <Link key={event.id} to={`/events/${event.id}`} className="block plaque p-3" onClick={() => setOpen(false)}>
                   <span className="font-medium">{event.title}</span>
-                  <span className="mt-1 block">{formatEventWhen(event)}</span>
+                  {formatEventWhen(event) ? <span className="mt-1 block">{formatEventWhen(event)}</span> : null}
                 </Link>
               ))}
             </div>
@@ -112,20 +109,7 @@ export const CalendarDock = () => {
                     <Link to={`/events/${event.id}`} className="font-medium text-spruce" onClick={() => setOpen(false)}>
                       {event.title}
                     </Link>
-                    <span className="block">{formatEventWhen(event)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="mt-4">
-              <h3 className="font-medium">Дата уточняется</h3>
-              {undated.length === 0 ? <p className="mt-1">Таких идей сейчас нет.</p> : null}
-              <ul className="mt-2 space-y-2">
-                {undated.map((event) => (
-                  <li key={event.id}>
-                    <Link to={`/events/${event.id}`} className="font-medium text-spruce" onClick={() => setOpen(false)}>
-                      {event.title}
-                    </Link>
+                    {formatEventWhen(event) ? <span className="block">{formatEventWhen(event)}</span> : null}
                   </li>
                 ))}
               </ul>

@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        milk: "#061311",
+        milk: "#071e24",
         snow: "#0d1c19",
         spruce: "#b7c9b0",
         pine: "#d7e4cf",

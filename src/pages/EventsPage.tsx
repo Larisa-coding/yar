@@ -14,7 +14,7 @@ export const EventsPage = () => {
   const { profile } = useAuth()
   const [events, setEvents] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
-  const [tab, setTab] = useState<"upcoming" | "undated" | "archive" | "mine">("upcoming")
+  const [tab, setTab] = useState<"upcoming" | "past" | "mine">("upcoming")
 
   useEffect(() => {
     void listShownEvents(profile?.id).then((result) => {
@@ -28,10 +28,10 @@ export const EventsPage = () => {
   const today = irkutskToday()
   const mine = events.filter((event) => profile && event.authorId === profile.id)
   const published = events.filter((event) => event.status === "published" || event.status === "pending")
-  const upcoming = published.filter((event) => event.dateIsConfirmed && event.eventDate && event.eventDate >= today)
-  const undated = published.filter((event) => !event.dateIsConfirmed || !event.eventDate)
-  const archive = events.filter((event) => event.status === "completed" || (event.dateIsConfirmed && event.eventDate && event.eventDate < today))
-  const shown = tab === "upcoming" ? upcoming : tab === "undated" ? undated : tab === "archive" ? archive : mine
+  const dated = (event: EventCard) => Boolean(event.dateIsConfirmed && event.eventDate)
+  const upcoming = published.filter((event) => dated(event) && event.eventDate! >= today)
+  const past = published.filter((event) => event.status === "completed" || (dated(event) && event.eventDate! < today))
+  const shown = tab === "upcoming" ? upcoming : tab === "past" ? past : mine
 
   return (
     <div className="space-y-5">
@@ -40,8 +40,7 @@ export const EventsPage = () => {
         {(
           [
             ["upcoming", "Предстоящие"],
-            ["undated", "Дата уточняется"],
-            ["archive", "Архив"],
+            ["past", "Прошедшие"],
             ["mine", "Мои"]
           ] as const
         ).map(([id, label]) => (

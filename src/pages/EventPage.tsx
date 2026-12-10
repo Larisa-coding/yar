@@ -107,7 +107,7 @@ export const EventPage = () => {
       {event.coverUrl ? <img src={event.coverUrl} alt="" className="aspect-[16/9] w-full rounded-lg object-cover" /> : null}
       {event.status !== "published" ? <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p> : null}
       <h1 className="text-4xl font-medium">{event.title}</h1>
-      <p className="text-xl">{formatEventWhen(event)}</p>
+      {formatEventWhen(event) ? <p className="text-xl">{formatEventWhen(event)}</p> : null}
       {event.locationText ? <p>{event.locationText}</p> : null}
       <p>Ведёт {event.authorName}</p>
       {event.description ? <p className="text-lg leading-relaxed">{event.description}</p> : null}

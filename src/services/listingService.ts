@@ -62,6 +62,31 @@ export const listPublicListings = async (): Promise<Result<ListingCard[]>> => {
   return ok((data ?? []).map((row) => mapCard(row as CardRow)))
 }
 
+const mapOwnListing = (row: Record<string, unknown>): ListingCard =>
+  mapCard({
+    id: row.id as string,
+    author_id: row.author_id as string,
+    author_name: "",
+    street_name: (row.street_label as string) || null,
+    title: row.title as string,
+    description: row.description as string,
+    category: row.category as string,
+    price: row.price as number | null,
+    image_url: row.image_url as string | null,
+    street_id: row.street_id as string | null,
+    status: row.status as ListingStatus,
+    contact_method: row.contact_method as string,
+    expires_at: row.expires_at as string | null,
+    created_at: row.created_at as string
+  })
+
+export const listListingsByIds = async (ids: string[]): Promise<Result<ListingCard[]>> => {
+  if (!supabase || ids.length === 0) return ok([])
+  const { data, error } = await supabase.from("listings").select(ownColumns).in("id", ids)
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapOwnListing(row as Record<string, unknown>)))
+}
+
 export const listMyListings = async (authorId: string): Promise<Result<ListingCard[]>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const { data, error } = await supabase

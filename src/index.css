@@ -16,8 +16,8 @@
     overflow-x: clip;
     font-variant-numeric: tabular-nums;
     background:
-      radial-gradient(880px 520px at 78% -10%, rgba(62, 104, 92, 0.28), transparent 62%),
-      #061311;
+      radial-gradient(880px 520px at 78% -10%, rgba(56, 120, 140, 0.22), transparent 62%),
+      #071e24;
   }
 
   h1,
@@ -65,11 +65,13 @@
     min-width: 0;
     overflow-wrap: break-word;
     border-radius: 22px;
-    border: 1px solid rgba(215, 228, 207, 0.16);
-    background: rgba(8, 20, 18, 0.78);
-    backdrop-filter: blur(16px) saturate(1.15);
-    -webkit-backdrop-filter: blur(16px) saturate(1.15);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(214, 236, 230, 0.28);
+    background: rgba(14, 46, 56, 0.4);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 18px 40px rgba(4, 16, 24, 0.28);
   }
 
   .plaque .plaque {
@@ -78,8 +80,10 @@
   }
 
   .drawer {
-    background: #071614;
-    box-shadow: inset 1px 0 0 rgba(215, 228, 207, 0.14);
+    background: rgba(7, 30, 36, 0.72);
+    backdrop-filter: blur(22px) saturate(1.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow: inset 1px 0 0 rgba(215, 228, 207, 0.2);
   }
 
   .cover-glass {

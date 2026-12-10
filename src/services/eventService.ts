@@ -91,22 +91,31 @@ const mapOwn = (row: {
     interested_count: 0
   })
 
+const feedColumns = ownColumns
+
 export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
   if (!supabase) return ok([])
   const { data, error } = await supabase
-    .from("event_cards")
-    .select(cardColumns)
+    .from("events")
+    .select(feedColumns)
+    .in("status", ["published", "completed"])
     .order("event_date", { ascending: true, nullsFirst: false })
     .limit(200)
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapCard(row as CardRow)))
+  return ok((data ?? []).map((row) => mapOwn(row)))
+}
+
+export const listEventsByIds = async (ids: string[]): Promise<Result<EventCard[]>> => {
+  if (!supabase || ids.length === 0) return ok([])
+  const { data, error } = await supabase.from("events").select(feedColumns).in("id", ids)
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapOwn(row)))
 }
 
 export const listShownEvents = async (authorId?: string | null): Promise<Result<EventCard[]>> => {
-  const published = await listPublicEvents()
-  if (!authorId) return published
-  const mine = await listMyEvents(authorId)
+  const [published, mine] = await Promise.all([listPublicEvents(), authorId ? listMyEvents(authorId) : Promise.resolve(null)])
   if (!published.ok) return published
+  if (!mine) return published
   if (!mine.ok) return mine
   const byId = new Map<string, EventCard>()
   published.data.forEach((event) => byId.set(event.id, event))

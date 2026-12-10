@@ -3,9 +3,9 @@ import { useEffect, useState } from "react"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, Favorite, ListingCard } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listPublicEvents } from "../services/eventService"
+import { listEventsByIds, listPublicEvents } from "../services/eventService"
 import { listFavorites } from "../services/favoriteService"
-import { listPublicListings } from "../services/listingService"
+import { listListingsByIds } from "../services/listingService"
 import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 
@@ -16,6 +16,12 @@ export const AboutPage = () => {
       <h1 className="text-4xl text-pine">О проекте</h1>
       <p className="text-lg leading-relaxed">Посёлок «Светлый Яр», Голоустненский тракт, 25-й километр.</p>
       <p className="text-lg">Мы живём рядом. Давайте знакомиться.</p>
+      <p className="text-lg">
+        Почта:{" "}
+        <a className="font-medium text-spruce underline underline-offset-4" href="mailto:larisamalioris@gmail.com">
+          larisamalioris@gmail.com
+        </a>
+      </p>
       <Link to="/rules" className="font-medium text-spruce">Правила сообщества</Link>
     </div>
   )
@@ -88,15 +94,19 @@ export const FavoritesPage = () => {
 
   useEffect(() => {
     if (!profile) return
-    void listFavorites(profile.id).then((result) => {
-      if (result.ok) setFavorites(result.data)
-      else setMessage(result.message)
-    })
-    void listPublicEvents().then((result) => {
-      if (result.ok) setEvents(result.data)
-    })
-    void listPublicListings().then((result) => {
-      if (result.ok) setListings(result.data)
+    void listFavorites(profile.id).then(async (result) => {
+      if (!result.ok) {
+        setMessage(result.message)
+        return
+      }
+      setFavorites(result.data)
+      const eventIds = result.data.filter((item) => item.targetType === "event").map((item) => item.targetId)
+      const listingIds = result.data.filter((item) => item.targetType === "listing").map((item) => item.targetId)
+      const [eventResult, listingResult] = await Promise.all([listEventsByIds(eventIds), listListingsByIds(listingIds)])
+      if (eventResult.ok) setEvents(eventResult.data)
+      else setMessage(eventResult.message)
+      if (listingResult.ok) setListings(listingResult.data)
+      else setMessage(listingResult.message)
     })
   }, [profile])
 

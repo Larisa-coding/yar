@@ -40,7 +40,7 @@ export const EventForm = ({
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => onChange({ title: event.target.value })} />
       </Field>
-      <Field label="Коротко" error={errors.description}>
+      <Field label="Коротко" hint="Необязательно." error={errors.description}>
         <TextInput value={draft.description} maxLength={280} onChange={(event) => onChange({ description: event.target.value })} />
       </Field>
       <Field label="Где" error={errors.locationText}>

@@ -38,7 +38,7 @@ export const formatEventWhen = (event: {
   eventTime: string | null
   dateIsConfirmed: boolean
 }) => {
-  if (!event.eventDate || !event.dateIsConfirmed) return "Дата уточняется"
+  if (!event.eventDate || !event.dateIsConfirmed) return ""
   const date = formatCivilDate(event.eventDate)
   if (!event.eventTime) return date
   return `${date}, ${event.eventTime.slice(0, 5)} (Иркутск)`

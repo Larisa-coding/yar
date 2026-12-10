@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { VillageMap } from "../components/map/VillageMap"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, HouseMarker, PublicNeighbor, Street } from "../domain/models"
+import { schemeStreets } from "../content/schemeStreets"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listShownEvents } from "../services/eventService"
 import { listHouses, listStreets } from "../services/mapService"
@@ -67,6 +68,20 @@ export const MapPage = () => {
   return (
     <div className="space-y-4">
       <h1 className="text-4xl text-pine">Карта жителей</h1>
+      <section className="space-y-3" aria-label="Улицы по схеме">
+        <h2 className="text-2xl font-medium">Улицы</h2>
+        <p>Слева направо, как на схеме: сначала улица Строителей, затем Медовая.</p>
+        <div className="overflow-x-auto rounded-[22px] border border-white/15">
+          <img src="/map/scheme.webp" alt="Схема посёлка со всеми улицами" width={2669} height={750} className="h-auto w-[148rem] max-w-none" />
+        </div>
+        <ol className="flex flex-wrap gap-2">
+          {schemeStreets.map((name, index) => (
+            <li key={name} className="plaque px-3 py-2 font-display text-xl leading-snug text-pine">
+              {index + 1}. {name}
+            </li>
+          ))}
+        </ol>
+      </section>
       <div className="flex flex-wrap gap-2">
         {filters.map(([id, label]) => (
           <button

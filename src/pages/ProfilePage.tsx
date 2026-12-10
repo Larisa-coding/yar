@@ -118,7 +118,7 @@ export const ProfilePage = () => {
       <Field label="Имя">
         <TextInput value={draft.displayName} onChange={(event) => patch({ displayName: event.target.value })} />
       </Field>
-      <Field label="О себе" hint="Свободный текст. «репетитор» попадёт в обучение, «мастер-классы» в творчество.">
+      <Field label="О себе" hint="Можно списком через запятую или обычным текстом. Сайт сам разложит.">
         <TextArea value={draft.about || draft.occupation} onChange={(event) => patch({ about: event.target.value, occupation: event.target.value })} />
       </Field>
       <Field label="Как связаться">

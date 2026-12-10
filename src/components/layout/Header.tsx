@@ -21,7 +21,7 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
           <MusicPlayer enabled={settings.musicEnabled} trackUrl={settings.musicTrackUrl} />
           <Link
             to="/notifications"
-            className="grid h-11 w-11 place-items-center border border-line/20 bg-white text-ink"
+            className="grid h-11 w-11 place-items-center rounded-[18px] border border-line/30 bg-white text-ink hover:-translate-y-0.5"
             aria-label={unreadLabel}
           >
             <Bell aria-hidden />
@@ -31,14 +31,14 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
               {profile?.displayName || "Профиль"}
             </Link>
           ) : (
-            <Link to="/auth" className="grid h-11 w-11 place-items-center bg-ink text-milk sm:w-auto sm:px-4" aria-label="Войти">
+            <Link to="/auth" className="grid h-11 w-11 place-items-center rounded-[18px] bg-pine text-milk hover:-translate-y-0.5 sm:w-auto sm:px-4" aria-label="Войти">
               <LogIn className="sm:hidden" aria-hidden />
               <span className="hidden sm:inline">Войти</span>
             </Link>
           )}
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center border border-line/20 bg-white text-ink"
+            className="grid h-11 w-11 place-items-center rounded-[18px] border border-line/30 bg-white text-ink hover:-translate-y-0.5"
             aria-label="Открыть меню"
             onClick={onMenu}
           >

@@ -42,7 +42,7 @@ export const MusicPlayer = ({ enabled, trackUrl }: { enabled: boolean; trackUrl:
     <div className="relative">
       <button
         type="button"
-        className="grid h-11 w-11 place-items-center border border-line/20 bg-white text-ink"
+        className="grid h-11 w-11 place-items-center rounded-[18px] border border-line/30 bg-white text-ink hover:-translate-y-0.5"
         aria-label="Музыка"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}

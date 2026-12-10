@@ -18,8 +18,10 @@
   h1,
   h2,
   h3 {
-    font-family: Unbounded, Manrope, sans-serif;
-    letter-spacing: -0.03em;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.1;
   }
 
   button,
@@ -27,11 +29,11 @@
   input,
   textarea,
   select {
-    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid;
+    @apply transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spruce;
   }
 
   ::selection {
-    background: #d6ff3c;
-    color: #141311;
+    background: #c3dca9;
+    color: #3b462c;
   }
 }

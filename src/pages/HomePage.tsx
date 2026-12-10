@@ -48,6 +48,7 @@ export const HomePage = () => {
             {settings.heroTitle}
           </h1>
           <p className="mt-3 text-lg font-sans font-normal leading-snug text-[#1c2e26] md:text-xl">{settings.heroPhrase}</p>
+          <p className="mt-2 text-base leading-snug text-[#1c2e26]">Не стесняйтесь добавлять свои события.</p>
           <p className="mt-2 text-base leading-relaxed text-[#3d5248]">{settings.heroSubtitle}</p>
         </div>
         <BubbleStage events={visible} />

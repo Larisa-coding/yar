@@ -10,7 +10,6 @@ import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { deleteMyData, saveMyProfile } from "../services/profileService"
 import { listStreets } from "../services/mapService"
-import { smsAdapter } from "../services/smsAdapter"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
@@ -47,7 +46,7 @@ const draftFromProfile = (profile: NonNullable<ReturnType<typeof useAuth>["profi
 export const ProfilePage = () => {
   usePageTitle("Профиль")
   const { settings } = useSettings()
-  const { configured, loading, email, profile, privateProfile, refresh, signOut } = useAuth()
+  const { configured, loading, signedIn, email, profile, privateProfile, profileError, refresh, signOut } = useAuth()
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [streets, setStreets] = useState<Street[]>([])
   const [notice, setNotice] = useState("")
@@ -75,12 +74,21 @@ export const ProfilePage = () => {
     )
   }
   if (loading) return <Notice>Проверяем вход…</Notice>
-  if (!email || !profile || !draft) {
+  if (!signedIn) {
     return (
       <div className="glass space-y-3 p-5">
         <h1 className="text-4xl text-pine">Профиль</h1>
         <Notice>Вы ещё не вошли. Карточка не создана.</Notice>
         <Link to="/auth" className="inline-flex min-h-12 items-center rounded-[18px] bg-pine px-5 font-bold text-milk">Войти</Link>
+      </div>
+    )
+  }
+  if (!profile || !draft) {
+    return (
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Профиль</h1>
+        <Notice>{profileError || "Сессия есть, карточку создать не удалось. Сохранение не начато."}</Notice>
+        <Button type="button" onClick={() => void refresh()}>Повторить</Button>
       </div>
     )
   }
@@ -117,7 +125,7 @@ export const ProfilePage = () => {
       <h1 className="text-4xl text-pine">Давайте познакомимся!</h1>
       <p>Расскажите немного о себе. Телефон и номер дома соседи не увидят.</p>
       {notice ? <Notice>{notice}</Notice> : null}
-      <p>Почта входа: {email}</p>
+      <p>Почта входа: {email || "Яндекс не передал адрес"}</p>
       <Field label="Имя">
         <TextInput value={draft.displayName} onChange={(event) => patch({ displayName: event.target.value })} />
       </Field>
@@ -156,19 +164,9 @@ export const ProfilePage = () => {
       <Field label="Номер дома" hint="Скрыт. Его не видно ни соседям, ни в админке сайта.">
         <TextInput value={draft.houseNumber} onChange={(event) => patch({ houseNumber: event.target.value })} />
       </Field>
-      <Field label="Телефон" hint={privateProfile?.phoneVerified ? "Телефон подтверждён." : "Код уходит только из бизнес-кабинета. Без ключа в проекте SMS не отправляются."}>
+      <Field label="Телефон" hint="Скрыт от соседей. Вход по номеру не используем.">
         <TextInput value={draft.phone} onChange={(event) => patch({ phone: event.target.value })} />
       </Field>
-      <Button
-        tone="quiet"
-        onClick={() =>
-          void smsAdapter.sendVerificationCode(draft.phone).then((result) => {
-            setNotice(result.ok ? "Если кабинет принял номер, SMS уже уходит. Код действует 5 минут." : result.message)
-          })
-        }
-      >
-        Подтвердить телефон по SMS
-      </Button>
       <FileField
         label="Фото"
         hint={supabaseConfigured ? "Необязательно." : "Файл не загрузится без базы."}

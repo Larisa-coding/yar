@@ -10,21 +10,11 @@ import { Grain } from "./Grain"
 import { Header } from "./Header"
 import { MenuDrawer } from "./MenuDrawer"
 import { MobileNav } from "./MobileNav"
-import { Snowfall } from "./Snowfall"
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const { season } = useSeason()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [motionOk, setMotionOk] = useState(true)
   const [yandexNotice, setYandexNotice] = useState("")
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const apply = () => setMotionOk(!media.matches)
-    apply()
-    media.addEventListener("change", apply)
-    return () => media.removeEventListener("change", apply)
-  }, [])
 
   useEffect(() => {
     setYandexNotice(takeYandexReturnMessage())
@@ -43,7 +33,6 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(195,220,169,0.28),transparent_62%)]" />
       <Grain />
       <DeskCursor />
-      {season === "winter" && motionOk ? <Snowfall /> : null}
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         К содержанию
       </a>

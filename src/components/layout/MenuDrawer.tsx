@@ -7,7 +7,7 @@ import { useSettings } from "../../state/SettingsProvider"
 export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { settings } = useSettings()
   const { season, choice, setChoice } = useSeason()
-  const { email, profile } = useAuth()
+  const { signedIn, email, profile } = useAuth()
   if (!open) return null
 
   const links = menuLinks.filter((link) => {
@@ -77,9 +77,9 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
               </button>
             ))}
           </div>
-          <p className="mt-2 text-ink/70">{season === "winter" ? "Сейчас зима." : "Сейчас без снега."}</p>
+          <p className="mt-2 text-ink/70">{season === "winter" ? "Сейчас зима." : "Сейчас лето."}</p>
         </div>
-        <p className="mt-auto pt-4 text-ink/70">{email ? email : "Вы гость"}</p>
+        <p className="mt-auto pt-4 text-ink/70">{signedIn ? email || "Вы вошли" : "Вы гость"}</p>
       </nav>
     </div>
   )

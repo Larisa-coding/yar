@@ -10,13 +10,11 @@ import { demoExamplesEnabled } from "../lib/env"
 import { irkutskToday } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listPublicEvents } from "../services/eventService"
-import { useSeason } from "../state/SeasonProvider"
 import { useSettings } from "../state/SettingsProvider"
 
 export const HomePage = () => {
   usePageTitle("Главная")
   const { settings } = useSettings()
-  const { season, setChoice } = useSeason()
   const [events, setEvents] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
 
@@ -41,7 +39,7 @@ export const HomePage = () => {
         aria-label="Главный экран"
       >
         <div className="absolute inset-0 overflow-hidden">
-          <VillageArt winter={season === "winter"} cover />
+          <VillageArt cover />
           <Grain fixed={false} />
         </div>
         <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-start gap-6 px-4 pb-28 pt-6 md:min-h-[calc(100svh-8.5rem)] md:justify-center md:gap-8 md:py-10">
@@ -55,13 +53,6 @@ export const HomePage = () => {
                 Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
               </p>
             ) : null}
-            <button
-              type="button"
-              className="mr-16 mt-3 block max-w-[12rem] text-left text-base font-bold leading-snug text-pine underline decoration-sage underline-offset-4 md:mx-auto md:mt-5 md:max-w-none md:text-center"
-              onClick={() => setChoice(season === "winter" ? "summer" : "winter")}
-            >
-              {season === "winter" ? "Убрать снег на этом устройстве" : "Вернуть новогоднее оформление"}
-            </button>
           </div>
           <ProposeButton />
         </div>

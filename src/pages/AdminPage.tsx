@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Button } from "../components/ui/Button"
-import { Field, FileField, TextArea, TextInput } from "../components/ui/Field"
+import { Field, TextArea, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel, listingStatusLabel } from "../content/defaults"
 import type { EventCard, ListingCard, Profile, ReportItem, SiteSettings } from "../domain/models"
@@ -12,7 +12,6 @@ import { listReports, setReportStatus } from "../services/favoriteService"
 import { deleteListing, listListingsByStatus, setListingStatus } from "../services/listingService"
 import { listResidentsAdmin, updateResidentAdmin } from "../services/profileService"
 import { saveSettings } from "../services/settingsService"
-import { uploadMusic } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 import { AdminMapPanel } from "./admin/AdminMapPanel"
@@ -196,10 +195,6 @@ export const AdminPage = () => {
               <option value="summer">Лето</option>
             </select>
           </Field>
-          <label className="flex min-h-12 items-center gap-3">
-            <input type="checkbox" checked={draft.musicEnabled} onChange={(event) => setDraft({ ...draft, musicEnabled: event.target.checked })} />
-            Плеер включён
-          </label>
           <Field label="Приветствие">
             <TextArea value={draft.welcomeText} onChange={(event) => setDraft({ ...draft, welcomeText: event.target.value })} />
           </Field>
@@ -212,22 +207,6 @@ export const AdminPage = () => {
           <Field label="Срок объявления, дни">
             <TextInput value={String(draft.listingTtlDays)} onChange={(event) => setDraft({ ...draft, listingTtlDays: Number(event.target.value) || 60 })} />
           </Field>
-          <FileField
-            label="Свой трек"
-            accept="audio/mpeg,audio/mp4,audio/webm,audio/ogg,audio/wav"
-            onFile={(file) => {
-              if (!file) return
-              void uploadMusic(file).then(async (result) => {
-                if (!result.ok) {
-                  setNotice(result.message)
-                  return
-                }
-                const saved = await saveSettings({ ...draft, musicTrackUrl: result.data })
-                setNotice(saved.ok ? "Трек сохранён. Сам он не включается." : saved.message)
-                if (saved.ok) await reload()
-              })
-            }}
-          />
           <Button onClick={() => void saveSettings(draft).then(async (result) => { setNotice(result.ok ? "Настройки посёлка сохранены." : result.message); if (result.ok) await reload() })}>
             Сохранить тексты
           </Button>

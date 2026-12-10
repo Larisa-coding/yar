@@ -1,3 +1,4 @@
+import type { User } from "@supabase/supabase-js"
 import type { Profile, ProfilePrivate, PublicNeighbor } from "../domain/models"
 import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
 import { supabase } from "../lib/supabase"
@@ -101,6 +102,30 @@ export type ProfileDraft = {
   houseNumber: string
   phone: string
   avatarUrl: string | null
+}
+
+const displayNameFromUser = (user: User) => {
+  const meta = user.user_metadata ?? {}
+  const candidates = [meta.display_name, meta.full_name, meta.name]
+  for (const value of candidates) {
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 80)
+  }
+  return "Сосед"
+}
+
+export const createMyProfile = async (user: User): Promise<Result<Profile | null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const inserted = await supabase.from("profiles").insert({
+    auth_user_id: user.id,
+    display_name: displayNameFromUser(user)
+  })
+  if (inserted.error && inserted.error.code !== "23505") return fromSupabaseError(inserted.error)
+  const loaded = await loadMyProfile(user.id)
+  if (!loaded.ok) return loaded
+  if (!loaded.data) return fail("error", "Карточка не появилась. Сохранение не начато.")
+  const hidden = await supabase.from("profile_private").insert({ profile_id: loaded.data.id })
+  if (hidden.error && hidden.error.code !== "23505") return fromSupabaseError(hidden.error)
+  return loaded
 }
 
 export const loadMyProfile = async (authUserId: string): Promise<Result<Profile | null>> => {

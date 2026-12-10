@@ -4,6 +4,7 @@ import { SchemeBoard } from "../components/map/SchemeBoard"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
 import { readSchemePoint } from "../lib/schemePoint"
+import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listShownEvents, subscribeToEvents } from "../services/eventService"
 import { useSettings } from "../state/SettingsProvider"
@@ -36,7 +37,8 @@ export const MapPage = () => {
   const visible = events.filter((event) => event.status === "published" || event.status === "pending")
   const placed = visible.flatMap((event) => {
     const point = readSchemePoint(event.streetLat, event.streetLng)
-    return point ? [{ id: event.id, title: event.title, point }] : []
+    const when = formatEventWhen(event)
+    return point ? [{ id: event.id, title: event.title, point, ...(when ? { when } : {}) }] : []
   })
 
   return (

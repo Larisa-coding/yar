@@ -10,9 +10,9 @@ export const EventCardView = ({ event }: { event: EventCard }) => {
   const { season } = useSeason()
   const place = event.streetName || event.locationText
   return (
-    <article className="flex h-full flex-col rounded-3xl bg-white p-5 shadow-soft">
+    <article className="flex h-full w-full min-w-0 flex-col border border-line/25 bg-white p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-xl font-extrabold text-ink">{event.title}</h3>
+        <h3 className="min-w-0 text-xl text-ink">{event.title}</h3>
         {season === "winter" ? <span aria-hidden className="text-gold">✦</span> : null}
       </div>
       <p className="mt-2 font-semibold text-spruce">{formatEventWhen(event)}</p>

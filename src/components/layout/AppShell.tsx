@@ -42,7 +42,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
           Включены учебные примеры. Это не публикации соседей, на карту и в календарь они не попадают.
         </p>
       ) : null}
-      <main id="content" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-40 pt-4 md:pb-24">
+      <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-4 md:pb-24">
         {children}
       </main>
       <MobileNav />

@@ -1,31 +1,123 @@
+const queueOne = [0, 1, 2, 3, 4, 5, 6, 7]
+const queueTwo = [0, 1, 2, 3, 4, 5, 6, 7]
+const rows = [0, 1, 2, 3]
+
 export const VillageArt = ({ winter }: { winter: boolean }) => (
-  <svg viewBox="0 0 720 280" role="img" aria-label={winter ? "Зимний рисунок посёлка: домики и ёлки" : "Летний рисунок посёлка: домики и сосны"} className="h-auto w-full">
-    <rect width="720" height="280" rx="28" fill={winter ? "#E4EEF3" : "#F3F7F4"} />
-    <path d="M0 210 C120 190 180 230 300 205 C430 180 500 230 720 200 L720 280 L0 280 Z" fill={winter ? "#F7FBFD" : "#E7F0EA"} />
-    <path d="M40 168 L92 112 L144 168 Z" fill="#3E6B58" />
-    <path d="M70 168 L122 104 L174 168 Z" fill="#2F5344" />
-    <rect x="78" y="168" width="14" height="28" fill="#8C5A3C" />
-    <path d="M210 176 L250 132 L290 176 Z" fill="#3E6B58" />
-    <rect x="236" y="176" width="12" height="22" fill="#8C5A3C" />
-    <path d="M520 170 L570 116 L620 170 Z" fill="#2F5344" />
-    <path d="M548 170 L598 108 L648 170 Z" fill="#3E6B58" />
-    <rect x="574" y="170" width="14" height="26" fill="#8C5A3C" />
-    <path d="M300 188 h150 l18 42 H286 z" fill="#E8D9C6" />
-    <path d="M292 176 h166 l-12 16 H304 z" fill="#8C4A3A" />
-    {winter ? <path d="M286 176 h178 l-8 10 H294 z" fill="#F7FBFD" /> : null}
-    <rect x="330" y="204" width="22" height="26" rx="2" fill="#C4A15A" />
-    <rect x="372" y="204" width="22" height="18" rx="2" fill="#F6E7B2" />
-    <rect x="412" y="204" width="22" height="18" rx="2" fill="#F6E7B2" />
-    <path d="M470 196 h120 l14 34 H458 z" fill="#E7D3B8" />
-    <path d="M464 186 h132 l-10 14 H474 z" fill="#8C4A3A" />
-    <rect x="512" y="208" width="18" height="22" rx="2" fill="#C4A15A" />
+  <svg
+    viewBox="0 0 1200 640"
+    role="img"
+    aria-label="Обложка: план посёлка с аллеей, двумя очередями, участками и лесом. Это рисунок, не справочник улиц."
+    className="mx-auto block h-auto w-full max-w-full"
+  >
+    <defs>
+      <linearGradient id="sy-land" x2="0" y2="1">
+        <stop stopColor="#e8edda" />
+        <stop offset="0.52" stopColor="#dce7cf" />
+        <stop offset="1" stopColor="#c9d8bd" />
+      </linearGradient>
+      <linearGradient id="sy-field" x2="0" y2="1">
+        <stop stopColor="#8baa74" />
+        <stop offset="1" stopColor="#789764" />
+      </linearGradient>
+      <pattern id="sy-grain" width="90" height="90" patternUnits="userSpaceOnUse">
+        <path d="M4 23q22-10 42 0t39 0M-6 69q22-10 42 0t39 0" fill="none" stroke="#d8e2c6" strokeOpacity="0.16" strokeWidth="2" />
+        <circle cx="18" cy="47" r="2" fill="#526e4a" opacity="0.17" />
+        <circle cx="68" cy="16" r="2" fill="#e2e8d7" opacity="0.3" />
+      </pattern>
+      <pattern id="sy-grid" width="36" height="28" patternUnits="userSpaceOnUse">
+        <path d="M0 0H36V28" fill="none" stroke="#e9eedf" strokeWidth="2" />
+        <circle cx="10" cy="18" r="2" fill="#3b6545" opacity="0.55" />
+      </pattern>
+      <pattern id="sy-forest" width="68" height="58" patternUnits="userSpaceOnUse">
+        <ellipse cx="33" cy="47" rx="24" ry="6" fill="#526248" opacity="0.25" />
+        <circle cx="30" cy="25" r="19" fill="#456d4c" />
+        <circle cx="20" cy="30" r="13" fill="#5b8056" />
+        <circle cx="40" cy="29" r="14" fill="#73905f" />
+        <circle cx="30" cy="17" r="11" fill="#8aa36e" />
+        <circle cx="26" cy="21" r="4" fill="#b3c18d" opacity="0.7" />
+      </pattern>
+      <pattern id="sy-meadow" width="120" height="85" patternUnits="userSpaceOnUse">
+        <path d="M0 18q34-18 68 0t68 0M-20 58q34-18 68 0t68 0" fill="none" stroke="#7c9a69" strokeWidth="2" opacity="0.36" />
+      </pattern>
+    </defs>
+
+    <rect width="1200" height="640" fill="url(#sy-land)" />
+    <rect width="1200" height="640" fill="url(#sy-meadow)" opacity="0.68" />
+    <g fill="none" stroke="#78906d" strokeWidth="2" opacity="0.24">
+      <path d="M-20 48Q240 18 480 52T960 40T1220 56" />
+      <path d="M-20 612Q260 574 520 604T980 590T1220 618" />
+    </g>
+
+    <text x="36" y="48" fill="#263a30" fontFamily="Unbounded, sans-serif" fontSize="32" letterSpacing="1">
+      СВЕТЛЫЙ ЯР
+    </text>
+    <text x="38" y="72" fill="#667665" fontFamily="Manrope, sans-serif" fontSize="13" letterSpacing="4">
+      ПЛАН ПОСЁЛКА
+    </text>
+
+    <g transform="translate(1136 28)" fill="none" stroke="#49674f" strokeWidth="3" opacity="0.86">
+      <path d="M0 28V0M-10 12L0 0l10 12" />
+      <circle cx="0" cy="16" r="16" strokeWidth="1.5" />
+      <text x="-5" y="48" fill="#49674f" stroke="none" fontFamily="Manrope, sans-serif" fontSize="12">
+        N
+      </text>
+    </g>
+
+    <rect x="24" y="92" width="1152" height="78" rx="28" fill="#d5dfc4" />
+    <rect x="30" y="98" width="1140" height="66" rx="24" fill="url(#sy-forest)" opacity="0.96" />
+    <path d="M56 132C240 118 360 146 600 128S980 118 1144 136" fill="none" stroke="#e4d7b8" strokeWidth="8" strokeLinecap="round" />
+    <path d="M56 132C240 118 360 146 600 128S980 118 1144 136" fill="none" stroke="#b8a783" strokeWidth="1.5" strokeDasharray="4 10" strokeLinecap="round" />
+    <text x="600" y="122" fill="#f2efdc" stroke="#495a4a" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontFamily="Manrope, sans-serif" fontSize="15">
+      ПРОГУЛОЧНАЯ АЛЛЕЯ · 1,5 КМ
+    </text>
+
+    <rect x="24" y="186" width="548" height="292" rx="16" fill="#cfc6a8" />
+    <rect x="628" y="186" width="548" height="292" rx="16" fill="#cfc6a8" />
+    <text x="40" y="212" fill="#304336" fontFamily="Manrope, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
+      1 ОЧЕРЕДЬ
+    </text>
+    <text x="644" y="212" fill="#304336" fontFamily="Manrope, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
+      2 ОЧЕРЕДЬ
+    </text>
+
+    <rect x="580" y="186" width="40" height="292" fill="#496d4a" />
+    <rect x="584" y="190" width="32" height="284" fill="url(#sy-forest)" />
+    <path d="M600 206C590 250 612 286 598 330S612 410 596 458" fill="none" stroke="#d9cdb2" strokeWidth="6" strokeLinecap="round" />
+
+    {rows.map((row) => {
+      const y = 224 + row * 62
+      return (
+        <g key={row}>
+          <rect x="36" y={y + 46} width="524" height="12" rx="4" fill="#d9cdb2" />
+          <rect x="640" y={y + 46} width="524" height="12" rx="4" fill="#d9cdb2" />
+          {queueOne.map((index) => (
+            <g key={`a-${row}-${index}`}>
+              <rect x={40 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-field)" />
+              <rect x={40 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-grain)" opacity="0.75" />
+              <rect x={40 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-grid)" />
+            </g>
+          ))}
+          {queueTwo.map((index) => (
+            <g key={`b-${row}-${index}`}>
+              <rect x={644 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-field)" />
+              <rect x={644 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-grain)" opacity="0.75" />
+              <rect x={644 + index * 65} y={y} width="58" height="44" rx="8" fill="url(#sy-grid)" />
+            </g>
+          ))}
+        </g>
+      )
+    })}
+
+    <rect x="24" y="498" width="1152" height="108" rx="28" fill="#d5dfc4" />
+    <rect x="30" y="504" width="1140" height="96" rx="24" fill="url(#sy-forest)" opacity="0.96" />
+
     {winter ? (
-      <>
-        <circle cx="120" cy="48" r="3" fill="#ffffff" />
-        <circle cx="250" cy="36" r="2.4" fill="#ffffff" />
-        <circle cx="430" cy="52" r="2.2" fill="#ffffff" />
-        <circle cx="610" cy="40" r="3" fill="#ffffff" />
-      </>
+      <g fill="#ffffff" opacity="0.55">
+        <circle cx="180" cy="24" r="2" />
+        <circle cx="420" cy="16" r="1.6" />
+        <circle cx="760" cy="28" r="2" />
+        <circle cx="980" cy="18" r="1.5" />
+      </g>
     ) : null}
   </svg>
 )

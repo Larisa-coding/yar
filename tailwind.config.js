@@ -39,19 +39,19 @@ export default {
           "50%": { opacity: "1", transform: "scale(1)" }
         },
         sway: {
-          "0%": { transform: "rotate(-1.6deg)" },
-          "100%": { transform: "rotate(1.6deg)" }
+          "0%": { transform: "rotate(-0.8deg)" },
+          "100%": { transform: "rotate(0.8deg)" }
         },
         grain: {
           "0%": { backgroundPosition: "0 0" },
-          "100%": { backgroundPosition: "160px 90px" }
+          "100%": { backgroundPosition: "120px 70px" }
         }
       },
       animation: {
         fall: "fall linear infinite",
         twinkle: "twinkle 2.4s ease-in-out infinite",
-        sway: "sway 3s ease-in-out infinite alternate",
-        grain: "grain 9s linear infinite"
+        sway: "sway 7s ease-in-out infinite alternate",
+        grain: "grain 18s linear infinite"
       }
     }
   },

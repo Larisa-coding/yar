@@ -21,7 +21,7 @@
     font-family: "Cormorant Garamond", Georgia, serif;
     font-weight: 600;
     letter-spacing: 0;
-    line-height: 1.1;
+    line-height: 1.22;
   }
 
   button,
@@ -40,11 +40,17 @@
 
 @layer components {
   .glass {
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    background-color: rgba(250, 248, 237, 0.97);
+    box-shadow: 0 20px 48px rgba(78, 91, 63, 0.1);
+    backdrop-filter: blur(18px);
+  }
+
+  .glass .glass {
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    background-color: rgba(250, 248, 237, 0.94);
-    box-shadow: 0 16px 40px rgba(78, 91, 63, 0.12);
-    backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.72);
+    box-shadow: none;
   }
 }
 
@@ -81,16 +87,16 @@ html.desk-cursor select {
 }
 
 .cursor-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   background: #4e5b3f;
 }
 
 .cursor-ring {
-  width: 52px;
-  height: 52px;
-  border: 1.5px solid rgba(78, 91, 63, 0.4);
-  transition: transform 0.25s ease;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(78, 91, 63, 0.55);
+  transition: transform 0.35s ease;
 }
 
 .cursor-anchor.is-hot .cursor-dot {

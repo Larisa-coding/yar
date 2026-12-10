@@ -4,25 +4,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        milk: "#f3eee6",
-        snow: "#E4EEF3",
-        spruce: "#3E6B58",
-        pine: "#2F5344",
-        sage: "#B7CBBC",
-        mist: "#e6dfd3",
-        beige: "#e6dfd3",
-        gold: "#c6a27a",
-        ink: "#141311",
-        clay: "#8C4A3A",
-        acid: "#d6ff3c",
-        signal: "#ff3b1a",
-        muted: "#948d82",
-        line: "#3c3832"
+        milk: "#faf8ed",
+        snow: "#e3e3d2",
+        spruce: "#889e6a",
+        pine: "#4e5b3f",
+        sage: "#c3dca9",
+        mist: "#e3e3d2",
+        beige: "#e3e3d2",
+        gold: "#ff783e",
+        ink: "#4e5b3f",
+        clay: "#ea5617",
+        acid: "#c3dca9",
+        signal: "#ff783e",
+        muted: "#6d6d4c",
+        line: "#4c4b16"
       },
       fontFamily: {
-        sans: ["Manrope", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Unbounded", "Manrope", "sans-serif"],
-        editorial: ["Literata", "Georgia", "serif"]
+        sans: ["Ubuntu", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Cormorant Garamond", "Georgia", "serif"],
+        editorial: ["Cormorant Garamond", "Georgia", "serif"]
       },
       boxShadow: {
         soft: "0 12px 32px rgba(36, 49, 44, 0.07)",
@@ -37,11 +37,16 @@ export default {
         twinkle: {
           "0%, 100%": { opacity: "0.35", transform: "scale(0.85)" },
           "50%": { opacity: "1", transform: "scale(1)" }
+        },
+        sway: {
+          "0%": { transform: "rotate(-1.6deg)" },
+          "100%": { transform: "rotate(1.6deg)" }
         }
       },
       animation: {
         fall: "fall linear infinite",
-        twinkle: "twinkle 2.4s ease-in-out infinite"
+        twinkle: "twinkle 2.4s ease-in-out infinite",
+        sway: "sway 3s ease-in-out infinite alternate"
       }
     }
   },

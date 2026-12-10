@@ -2,12 +2,13 @@ const queueOne = [0, 1, 2, 3, 4, 5, 6, 7]
 const queueTwo = [0, 1, 2, 3, 4, 5, 6, 7]
 const rows = [0, 1, 2, 3]
 
-export const VillageArt = ({ winter }: { winter: boolean }) => (
+export const VillageArt = ({ winter, cover = false }: { winter: boolean; cover?: boolean }) => (
   <svg
     viewBox="0 0 1200 640"
+    preserveAspectRatio={cover ? "xMidYMid slice" : "xMidYMid meet"}
     role="img"
-    aria-label="Обложка: план посёлка с аллеей, двумя очередями, участками и лесом. Это рисунок, не справочник улиц."
-    className="mx-auto block h-auto w-full max-w-full"
+    aria-label="План посёлка: аллея, две очереди, участки и лес. Это рисунок, не справочник улиц."
+    className={cover ? "absolute inset-0 h-full w-full" : "mx-auto block h-auto w-full max-w-full"}
   >
     <defs>
       <linearGradient id="sy-land" x2="0" y2="1">
@@ -48,17 +49,17 @@ export const VillageArt = ({ winter }: { winter: boolean }) => (
       <path d="M-20 612Q260 574 520 604T980 590T1220 618" />
     </g>
 
-    <text x="36" y="48" fill="#263a30" fontFamily="Unbounded, sans-serif" fontSize="32" letterSpacing="1">
+    <text x="36" y="48" fill="#4e5b3f" fontFamily="Cormorant Garamond, Georgia, serif" fontSize="36">
       СВЕТЛЫЙ ЯР
     </text>
-    <text x="38" y="72" fill="#667665" fontFamily="Manrope, sans-serif" fontSize="13" letterSpacing="4">
+    <text x="38" y="72" fill="#6d6d4c" fontFamily="Ubuntu, sans-serif" fontSize="13" letterSpacing="3">
       ПЛАН ПОСЁЛКА
     </text>
 
     <g transform="translate(1136 28)" fill="none" stroke="#49674f" strokeWidth="3" opacity="0.86">
       <path d="M0 28V0M-10 12L0 0l10 12" />
       <circle cx="0" cy="16" r="16" strokeWidth="1.5" />
-      <text x="-5" y="48" fill="#49674f" stroke="none" fontFamily="Manrope, sans-serif" fontSize="12">
+      <text x="-5" y="48" fill="#4e5b3f" stroke="none" fontFamily="Ubuntu, sans-serif" fontSize="12">
         N
       </text>
     </g>
@@ -67,16 +68,16 @@ export const VillageArt = ({ winter }: { winter: boolean }) => (
     <rect x="30" y="98" width="1140" height="66" rx="24" fill="url(#sy-forest)" opacity="0.96" />
     <path d="M56 132C240 118 360 146 600 128S980 118 1144 136" fill="none" stroke="#e4d7b8" strokeWidth="8" strokeLinecap="round" />
     <path d="M56 132C240 118 360 146 600 128S980 118 1144 136" fill="none" stroke="#b8a783" strokeWidth="1.5" strokeDasharray="4 10" strokeLinecap="round" />
-    <text x="600" y="122" fill="#f2efdc" stroke="#495a4a" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontFamily="Manrope, sans-serif" fontSize="15">
+    <text x="600" y="122" fill="#faf8ed" stroke="#4e5b3f" strokeWidth="3" paintOrder="stroke" textAnchor="middle" fontFamily="Ubuntu, sans-serif" fontSize="15">
       ПРОГУЛОЧНАЯ АЛЛЕЯ · 1,5 КМ
     </text>
 
     <rect x="24" y="186" width="548" height="292" rx="16" fill="#cfc6a8" />
     <rect x="628" y="186" width="548" height="292" rx="16" fill="#cfc6a8" />
-    <text x="40" y="212" fill="#304336" fontFamily="Manrope, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
+    <text x="40" y="212" fill="#4e5b3f" fontFamily="Ubuntu, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
       1 ОЧЕРЕДЬ
     </text>
-    <text x="644" y="212" fill="#304336" fontFamily="Manrope, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
+    <text x="644" y="212" fill="#4e5b3f" fontFamily="Ubuntu, sans-serif" fontSize="15" fontWeight="700" letterSpacing="2">
       2 ОЧЕРЕДЬ
     </text>
 

@@ -30,7 +30,7 @@ type VillageMapProps = {
 const markerIcon = (label: string, background: string, color = "#f4efe6") =>
   L.divIcon({
     className: "",
-    html: `<div style="display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:${background};color:${color};font:500 13px Manrope,sans-serif;border:1px solid rgba(231,211,168,.55);box-shadow:0 8px 18px rgba(0,0,0,.28)">${label}</div>`,
+    html: `<div style="display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:${background};color:${color};font:500 13px Manrope,sans-serif;border:1px solid rgba(215,228,207,.55);box-shadow:0 8px 18px rgba(0,0,0,.28)">${label}</div>`,
     iconSize: [32, 32],
     iconAnchor: [16, 16]
   })
@@ -121,7 +121,7 @@ export const VillageMap = ({
           />
         ) : null}
         {showTiles ? <AttributionControl position="bottomleft" prefix={false} /> : null}
-        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#e7d3a8", weight: 1.4, fillColor: "#e7d3a8", fillOpacity: 0.08 }} /> : null}
+        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#d7e4cf", weight: 1.4, fillColor: "#d7e4cf", fillOpacity: 0.08 }} /> : null}
         {schemaUrl && mode !== "osm" ? (
           <ImageOverlay url={schemaUrl} bounds={[[overlayBounds.south, overlayBounds.west], [overlayBounds.north, overlayBounds.east]]} opacity={0.92} />
         ) : null}
@@ -130,7 +130,7 @@ export const VillageMap = ({
             <Polyline
               key={street.id}
               positions={street.geometry.coordinates.map(([lng, lat]) => [lat, lng])}
-              pathOptions={{ color: "#e7d3a8", weight: 2 }}
+              pathOptions={{ color: "#d7e4cf", weight: 2 }}
             />
           ) : null
         )}
@@ -158,7 +158,7 @@ export const VillageMap = ({
           const first = group[0]
           if (first.streetLat === null || first.streetLng === null) return null
           return (
-            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={markerIcon(group.length > 1 ? String(group.length) : "●", isFresh(first) ? "#e7d3a8" : "#102019", isFresh(first) ? "#102019" : "#f4efe6")}>
+            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={markerIcon(group.length > 1 ? String(group.length) : "●", isFresh(first) ? "#d7e4cf" : "#102019", isFresh(first) ? "#102019" : "#e7efe4")}>
               <Popup>
                 {group.map((event) => (
                   <div key={event.id} className="mb-2">
@@ -188,7 +188,7 @@ export const VillageMap = ({
         {services
           .filter(() => !showHomes)
           .map((person) => (
-            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("✦", "#1e3329", "#e7d3a8")}>
+            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("✦", "#1a2c28", "#d7e4cf")}>
               <Popup>
                 <strong>{person.displayName}</strong>
                 <p>{person.services}</p>
@@ -196,7 +196,7 @@ export const VillageMap = ({
               </Popup>
             </Marker>
           ))}
-        {pin ? <Marker position={[pin.lat, pin.lng]} icon={markerIcon("●", "#e7d3a8", "#102019")} /> : null}
+        {pin ? <Marker position={[pin.lat, pin.lng]} icon={markerIcon("●", "#d7e4cf", "#102019")} /> : null}
         {pin ? <Recenter lat={pin.lat} lng={pin.lng} /> : null}
         {onMapClick ? (
           <ClickCatcher

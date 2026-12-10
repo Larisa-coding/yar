@@ -79,7 +79,7 @@ export const ProfilePage = () => {
       <div className="plaque space-y-3 p-5">
         <h1 className="text-4xl text-pine">Профиль</h1>
         <Notice>Вы ещё не вошли. Карточка не создана.</Notice>
-        <Link to="/auth" className="inline-flex min-h-14 items-center rounded-xl bg-pine px-5 font-medium text-milk">Войти</Link>
+        <Link to="/auth" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">Войти</Link>
       </div>
     )
   }

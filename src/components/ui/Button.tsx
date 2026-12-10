@@ -17,7 +17,7 @@ export const Button = ({ tone = "primary", className, type = "button", ...props 
   <button
     type={type}
     className={cn(
-      "inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-base font-medium disabled:pointer-events-none disabled:opacity-50",
+      "inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-medium disabled:pointer-events-none disabled:opacity-50",
       tones[tone],
       className
     )}

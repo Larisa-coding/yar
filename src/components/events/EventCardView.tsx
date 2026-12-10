@@ -27,7 +27,7 @@ export const EventCardView = ({ event }: { event: EventCard }) => {
       ) : null}
       <Link
         to={`/events/${event.id}`}
-        className="glass mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-2xl border border-line/15 px-4 font-medium"
+        className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-full border border-pine/40 px-4 font-medium"
       >
         Подробнее
       </Link>

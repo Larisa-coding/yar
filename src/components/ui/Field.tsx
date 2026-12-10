@@ -51,7 +51,7 @@ export const FileField = ({
   return (
     <Field label={label} hint={hint}>
       <span className="glass flex min-h-14 items-center gap-3 rounded-2xl border border-line/15 px-3 py-2">
-        <span className="shrink-0 rounded-xl bg-pine px-4 py-2 font-medium text-milk">Выбрать</span>
+        <span className="shrink-0 rounded-full bg-pine px-4 py-2 font-medium text-milk">Выбрать</span>
         <span className="min-w-0 break-all leading-snug">{name}</span>
         <input
           className="sr-only"

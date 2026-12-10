@@ -4,28 +4,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        milk: "#07110d",
-        snow: "#102019",
-        spruce: "#c6a56a",
-        pine: "#e7d3a8",
-        sage: "#1e3329",
-        mist: "#173026",
-        beige: "#13261e",
-        gold: "#e7d3a8",
-        ink: "#f4efe6",
-        clay: "#e08b84",
-        acid: "#1a2e24",
-        signal: "#e7d3a8",
-        muted: "#a3b0a6",
-        line: "#f4efe6"
+        milk: "#061311",
+        snow: "#0d1c19",
+        spruce: "#b7c9b0",
+        pine: "#d7e4cf",
+        sage: "#1a2c28",
+        mist: "#13221f",
+        beige: "#10201c",
+        gold: "#d7e4cf",
+        ink: "#e7efe4",
+        clay: "#d98984",
+        acid: "#16302a",
+        signal: "#d7e4cf",
+        muted: "#8ea398",
+        line: "#e7efe4"
       },
       fontFamily: {
         sans: ["Manrope", "system-ui", "sans-serif"],
-        display: ["Manrope", "system-ui", "sans-serif"],
-        editorial: ["Manrope", "system-ui", "sans-serif"]
+        display: ["Cormorant Garamond", "Georgia", "serif"],
+        editorial: ["Cormorant Garamond", "Georgia", "serif"]
       },
       boxShadow: {
-        soft: "0 18px 40px rgba(0, 0, 0, 0.28)"
+        soft: "0 16px 36px rgba(0, 0, 0, 0.32)"
       }
     }
   },

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Светлый Яр">
-  <rect width="64" height="64" rx="16" fill="#07110d"/>
-  <circle cx="32" cy="32" r="16" fill="none" stroke="#e7d3a8" stroke-width="1.2"/>
-  <circle cx="32" cy="32" r="11" fill="none" stroke="rgba(244,239,230,0.35)" stroke-width="1"/>
-  <line x1="32" y1="20" x2="32" y2="44" stroke="#e7d3a8" stroke-width="1.2"/>
+  <rect width="64" height="64" rx="16" fill="#061311"/>
+  <path d="M32 48 C32 48 18 36 20 24 C28 26 32 34 32 34 C32 34 36 26 44 24 C46 36 32 48 32 48 Z" fill="none" stroke="#d7e4cf" stroke-width="1.4"/>
+  <path d="M32 48 V18" fill="none" stroke="#d7e4cf" stroke-width="1.2"/>
 </svg>

@@ -69,7 +69,7 @@ export const defaultSettings: SiteSettings = {
 }
 
 export const eventStatusLabel: Record<string, string> = {
-  pending: "Ожидает проверки",
+  pending: "Черновик",
   published: "Опубликовано",
   rejected: "Отклонено",
   cancelled: "Отменено",
@@ -77,7 +77,7 @@ export const eventStatusLabel: Record<string, string> = {
 }
 
 export const listingStatusLabel: Record<string, string> = {
-  pending: "Ожидает проверки",
+  pending: "Черновик",
   published: "Опубликовано",
   rejected: "Отклонено",
   closed: "Закрыто",

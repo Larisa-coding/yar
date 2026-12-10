@@ -102,6 +102,30 @@ export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
   return ok((data ?? []).map((row) => mapCard(row as CardRow)))
 }
 
+export const listShownEvents = async (authorId?: string | null): Promise<Result<EventCard[]>> => {
+  const published = await listPublicEvents()
+  if (!authorId) return published
+  const mine = await listMyEvents(authorId)
+  if (!published.ok) return published
+  if (!mine.ok) return mine
+  const byId = new Map<string, EventCard>()
+  published.data.forEach((event) => byId.set(event.id, event))
+  mine.data.forEach((event) => {
+    if (event.status === "rejected" || event.status === "cancelled") return
+    const existing = byId.get(event.id)
+    if (!existing) {
+      byId.set(event.id, event)
+      return
+    }
+    byId.set(event.id, {
+      ...existing,
+      streetLat: existing.streetLat ?? event.streetLat,
+      streetLng: existing.streetLng ?? event.streetLng
+    })
+  })
+  return ok([...byId.values()])
+}
+
 export const listMyEvents = async (authorId: string): Promise<Result<EventCard[]>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const { data, error } = await supabase
@@ -166,12 +190,14 @@ export const createEvent = async (
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const message = firstError(validateEventDraft(draft))
   if (message) return fail("validation", message)
-  const { data, error } = await supabase
-    .from("events")
-    .insert({ ...payloadFromDraft(draft, authorId, coverUrl), status: "pending" })
-    .select("id, status")
-    .single()
-  if (error) return fromSupabaseError(error)
+  const row = { ...payloadFromDraft(draft, authorId, coverUrl), status: "published" as const }
+  let { data, error } = await supabase.from("events").insert(row).select("id, status").single()
+  if (error && String(error.message).includes("moderation_required")) {
+    const retry = await supabase.from("events").insert({ ...row, status: "pending" }).select("id, status").single()
+    data = retry.data
+    error = retry.error
+  }
+  if (error || !data) return fromSupabaseError(error ?? { message: "empty" })
   return ok({ id: data.id as string, status: data.status as EventStatus })
 }
 

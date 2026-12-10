@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { Button } from "../components/ui/Button"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Notice } from "../components/ui/Notice"
-import { categoryLabel, listingStatusLabel } from "../content/defaults"
+import { listingStatusLabel } from "../content/defaults"
 import type { ListingCard } from "../domain/models"
 import { formatCivilDate } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
@@ -19,7 +19,6 @@ export const MarketPage = () => {
   const [items, setItems] = useState<ListingCard[]>([])
   const [mine, setMine] = useState<ListingCard[]>([])
   const [query, setQuery] = useState("")
-  const [category, setCategory] = useState("")
   const [showOld, setShowOld] = useState(false)
   const [message, setMessage] = useState("")
   const [favorites, setFavorites] = useState<Record<string, string>>({})
@@ -30,7 +29,17 @@ export const MarketPage = () => {
     else setMessage(result.message)
     if (profile) {
       const own = await listMyListings(profile.id)
-      if (own.ok) setMine(own.data)
+      if (own.ok) {
+        setMine(own.data)
+        if (result.ok) {
+          const byId = new Map(result.data.map((item) => [item.id, item]))
+          own.data.forEach((item) => {
+            if (item.status === "rejected") return
+            if (!byId.has(item.id)) byId.set(item.id, item)
+          })
+          setItems([...byId.values()])
+        }
+      } else setMessage(own.message)
       const marks = await listFavorites(profile.id)
       if (marks.ok) {
         setFavorites(Object.fromEntries(marks.data.filter((item) => item.targetType === "listing").map((item) => [item.targetId, item.id])))
@@ -47,20 +56,19 @@ export const MarketPage = () => {
     return items.filter((item) => {
       if (!showOld && item.status === "expired") return false
       if (showOld && item.status !== "expired") return false
-      if (category && item.category !== category) return false
       if (!needle) return true
-      return `${item.title} ${item.description} ${item.authorName} ${item.streetName ?? ""}`.toLowerCase().includes(needle)
+      return `${item.title} ${item.description} ${item.authorName}`.toLowerCase().includes(needle)
     })
-  }, [items, query, category, showOld])
+  }, [items, query, showOld])
 
-  if (!settings.sections.market) return <Notice>Барахолка выключена председателем.</Notice>
+  if (!settings.sections.market) return <Notice>Барахолка сейчас выключена.</Notice>
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-4xl text-pine">Соседская барахолка</h1>
-          <p>Куплю, продам, отдам, обменяю. Новые объявления сначала смотрит председатель.</p>
+          <p>Куплю, продам, отдам, обменяю.</p>
         </div>
         <Link to="/market/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
           Новое объявление
@@ -73,14 +81,6 @@ export const MarketPage = () => {
         <button type="button" className={`chip ${showOld ? "bg-pine text-milk" : "glass"}`} onClick={() => setShowOld(true)}>
           Неактуальные
         </button>
-        <button type="button" className={`chip ${category === "" ? "bg-pine text-milk" : "glass"}`} onClick={() => setCategory("")}>
-          Все категории
-        </button>
-        {settings.listingCategories.map((item) => (
-          <button key={item.id} type="button" className={`chip ${category === item.id ? "bg-pine text-milk" : "glass"}`} onClick={() => setCategory(item.id)}>
-            {item.label}
-          </button>
-        ))}
       </div>
       <input className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
       {message ? <Notice>{message}</Notice> : null}
@@ -90,11 +90,10 @@ export const MarketPage = () => {
           <article key={item.id} className="plaque p-5 shadow-soft">
             {item.imageUrl ? <img src={item.imageUrl} alt="" className="mb-3 h-44 w-full rounded-lg object-cover" /> : null}
 
-            <p className="font-medium text-spruce">{categoryLabel(settings.listingCategories, item.category)}</p>
             <h2 className="text-2xl font-medium">{item.title}</h2>
-            <p className="mt-2 text-xl">{item.price === null ? "Цена не указана" : `${item.price} ₽`}</p>
+            {item.price !== null ? <p className="mt-2 text-xl">{item.price} ₽</p> : null}
             <p className="mt-2 whitespace-pre-wrap">{item.description}</p>
-            <p className="mt-2">{item.authorName}{item.streetName ? ` · ${item.streetName}` : ""}</p>
+            <p className="mt-2">{item.authorName}</p>
             <p>{formatCivilDate(item.createdAt.slice(0, 10))}</p>
             <p>Связь: {item.contactMethod}</p>
             {item.status === "expired" ? <p className="font-medium">Уже неактуально, но не удалено.</p> : null}

@@ -5,11 +5,9 @@ import { Button } from "../components/ui/Button"
 import { Field, FileField, TextArea, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import type { ProfileDraft } from "../services/profileService"
-import type { Street } from "../domain/models"
 import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { deleteMyData, saveMyProfile } from "../services/profileService"
-import { listStreets } from "../services/mapService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
@@ -48,16 +46,9 @@ export const ProfilePage = () => {
   const { settings } = useSettings()
   const { configured, loading, signedIn, email, profile, privateProfile, profileError, refresh, signOut } = useAuth()
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
-  const [streets, setStreets] = useState<Street[]>([])
   const [notice, setNotice] = useState("")
   const [confirmDelete, setConfirmDelete] = useState("")
   const [file, setFile] = useState<File | null>(null)
-
-  useEffect(() => {
-    void listStreets().then((result) => {
-      if (result.ok) setStreets(result.data)
-    })
-  }, [])
 
   useEffect(() => {
     if (!profile) return
@@ -105,67 +96,33 @@ export const ProfilePage = () => {
       }
       avatarUrl = uploaded.data
     }
-    const result = await saveMyProfile(profile.id, { ...draft, avatarUrl, onboardingCompleted: true })
+    const result = await saveMyProfile(profile.id, {
+      ...draft,
+      avatarUrl,
+      onboardingCompleted: true,
+      showName: true,
+      showAbout: true,
+      showServices: true,
+      showContacts: true
+    })
     setNotice(result.ok ? "Карточка сохранена." : result.message)
     if (result.ok) await refresh()
   }
 
-  const toggles: Array<[keyof ProfileDraft, string]> = [
-    ["showName", "Показывать имя"],
-    ["showStreet", "Показывать улицу"],
-    ["showAbout", "Показывать рассказ о себе"],
-    ["showServices", "Показывать услуги"],
-    ["showAvatar", "Показывать фото"],
-    ["showContacts", "Показывать способ связи"],
-    ["openToChat", "Готов общаться"]
-  ]
-
   return (
     <div className="plaque mx-auto max-w-3xl space-y-5 p-5">
       <h1 className="text-4xl text-pine">Давайте познакомимся!</h1>
-      <p>Расскажите немного о себе. Телефон и номер дома соседи не увидят.</p>
+      <p>Имя, пара слов о себе и способ связи. Этого хватает, чтобы соседи вас нашли.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       <p>Почта входа: {email || "Яндекс не передал адрес"}</p>
       <Field label="Имя">
         <TextInput value={draft.displayName} onChange={(event) => patch({ displayName: event.target.value })} />
       </Field>
-      <Field label="Чем занимаетесь">
-        <TextInput value={draft.occupation} onChange={(event) => patch({ occupation: event.target.value })} />
+      <Field label="О себе" hint="Свободный текст. «репетитор» попадёт в обучение, «мастер-классы» в творчество.">
+        <TextArea value={draft.about || draft.occupation} onChange={(event) => patch({ about: event.target.value, occupation: event.target.value })} />
       </Field>
-      <Field label="О себе">
-        <TextArea value={draft.about} onChange={(event) => patch({ about: event.target.value })} />
-      </Field>
-      <Field label="Услуги">
-        <TextArea value={draft.services} onChange={(event) => patch({ services: event.target.value })} />
-      </Field>
-      <Field label="Умения через запятую">
-        <TextInput value={draft.skills} onChange={(event) => patch({ skills: event.target.value })} />
-      </Field>
-      <Field label="Интересы через запятую">
-        <TextInput value={draft.interests} onChange={(event) => patch({ interests: event.target.value })} />
-      </Field>
-      <Field label="Свободное время">
-        <TextInput value={draft.freeTime} onChange={(event) => patch({ freeTime: event.target.value })} />
-      </Field>
-      <Field label="Чем можете быть полезны">
-        <TextInput value={draft.howHelpful} onChange={(event) => patch({ howHelpful: event.target.value })} />
-      </Field>
-      <Field label="Способ связи, который можно показать">
+      <Field label="Как связаться">
         <TextInput value={draft.contactMethods} onChange={(event) => patch({ contactMethods: event.target.value })} />
-      </Field>
-      <Field label="Улица на схеме" hint={streets.length ? "Если вашей улицы нет, оставьте пустым." : "Председатель ещё не разметил улицы."}>
-        <select className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={draft.streetId} onChange={(event) => patch({ streetId: event.target.value })}>
-          <option value="">Не выбрана</option>
-          {streets.map((street) => (
-            <option key={street.id} value={street.id}>{street.name}</option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Номер дома" hint="Скрыт. Его не видно ни соседям, ни в админке сайта.">
-        <TextInput value={draft.houseNumber} onChange={(event) => patch({ houseNumber: event.target.value })} />
-      </Field>
-      <Field label="Телефон" hint="Скрыт от соседей. Вход по номеру не используем.">
-        <TextInput value={draft.phone} onChange={(event) => patch({ phone: event.target.value })} />
       </Field>
       <FileField
         label="Фото"
@@ -173,26 +130,13 @@ export const ProfilePage = () => {
         accept="image/jpeg,image/png,image/webp"
         onFile={setFile}
       />
-      <fieldset className="space-y-2 plaque p-4">
-        <legend className="px-2 font-medium">Что видят соседи</legend>
-        {toggles.map(([key, label]) => (
-          <label key={key} className="flex min-h-12 items-center gap-3">
-            <input type="checkbox" checked={Boolean(draft[key])} onChange={(event) => patch({ [key]: event.target.checked })} />
-            {label}
-          </label>
-        ))}
-        <label className="flex min-h-12 items-center gap-3">
-          <input type="checkbox" checked={draft.showOnMap} onChange={(event) => patch({ showOnMap: event.target.checked })} />
-          Показывать приблизительную точку на карте
-        </label>
-      </fieldset>
       <div className="space-y-2">
         <p className="font-medium">Точка на карте</p>
-        <p>Нажмите на карту рядом со своей улицей. Это не номер дома.</p>
+        <p>Необязательно. Нажмите на карту, если хотите показать примерное место.</p>
         <VillageMap
           events={[]}
           neighbors={[]}
-          streets={streets}
+          streets={[]}
           houses={[]}
           mode={settings.mapMode}
           schemaUrl={settings.schemaImageUrl}
@@ -201,12 +145,12 @@ export const ProfilePage = () => {
           showNew={false}
           showHomes={false}
           showServices={false}
-          onMapClick={(lat, lng) => patch({ approximateMapLat: Number(lat.toFixed(5)), approximateMapLng: Number(lng.toFixed(5)) })}
+          onMapClick={(lat, lng) =>
+            patch({ showOnMap: true, approximateMapLat: Number(lat.toFixed(5)), approximateMapLng: Number(lng.toFixed(5)) })
+          }
         />
         <p>
-          {draft.approximateMapLat && draft.approximateMapLng
-            ? `Точка выбрана: ${draft.approximateMapLat}, ${draft.approximateMapLng}`
-            : "Точка ещё не выбрана, на карте вас не будет."}
+          {draft.approximateMapLat && draft.approximateMapLng ? "Точка сохранена." : "Точки нет, на карте вас не будет."}
         </p>
       </div>
       <label className="flex items-start gap-3">

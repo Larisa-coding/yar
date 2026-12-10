@@ -36,29 +36,41 @@ export const RulesPage = () => {
   )
 }
 
+const helpWords = ["помощ", "нужн", "выруч"]
+
 export const HelpPage = () => {
-  usePageTitle("Нужна помощь")
+  usePageTitle("Где нужна помощь")
   const { settings } = useSettings()
   const [events, setEvents] = useState<EventCard[]>([])
+  const [message, setMessage] = useState("")
   useEffect(() => {
     void listPublicEvents().then((result) => {
-      if (result.ok) setEvents(result.data.filter((event) => event.category === "help" && event.status === "published"))
+      if (!result.ok) {
+        setMessage(result.message)
+        return
+      }
+      setEvents(
+        result.data.filter((event) => {
+          const text = `${event.title} ${event.description} ${event.locationText}`.toLowerCase()
+          return helpWords.some((word) => text.includes(word))
+        })
+      )
     })
   }, [])
   if (!settings.sections.help) return <Notice>Раздел помощи выключен.</Notice>
   return (
-    <div className="plaque space-y-4 p-5">
-      <h1 className="text-4xl text-pine">Нужна помощь</h1>
-      <p>Это не отдельная доска, а события категории «Помощь и взаимовыручка». Данные детей не собираем.</p>
-      <Link to="/events/new?category=help" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
-        Попросить или предложить помощь
+    <div className="space-y-4">
+      <h1 className="text-4xl text-pine">Где нужна помощь</h1>
+      <Link to="/events/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
+        Написать
       </Link>
-      {events.length === 0 ? <p>Таких событий пока нет.</p> : null}
+      {message ? <Notice tone="bad">{message}</Notice> : null}
+      {events.length === 0 ? <p>Пока тихо.</p> : null}
       <ul className="space-y-3">
         {events.map((event) => (
-          <li key={event.id}>
+          <li key={event.id} className="plaque p-4">
             <Link to={`/events/${event.id}`} className="text-xl font-medium text-spruce">{event.title}</Link>
-            <p>{event.description}</p>
+            {event.description ? <p>{event.description}</p> : null}
           </li>
         ))}
       </ul>

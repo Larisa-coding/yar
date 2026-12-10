@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AttributionControl, MapContainer, ImageOverlay, Marker, Polygon, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet"
 import { Link } from "react-router-dom"
 import { villageBounds, villageCenter, villagePolygon } from "../../content/villageGeo"
+import { villageRoads } from "../../content/villageRoads"
 import type { EventCard, HouseMarker, MapMode, PublicNeighbor, SchemaBounds, Street } from "../../domain/models"
 import { formatEventWhen } from "../../lib/time"
 import "leaflet/dist/leaflet.css"
@@ -23,6 +24,7 @@ type VillageMapProps = {
   onMapClick?: (lat: number, lng: number) => void
   onHouseMove?: (id: string, lat: number, lng: number) => void
   pin?: { lat: number; lng: number } | null
+  activeWayId?: number | null
   interactive?: boolean
   heightClass?: string
 }
@@ -52,6 +54,7 @@ export const VillageMap = ({
   onMapClick,
   onHouseMove,
   pin = null,
+  activeWayId = null,
   interactive = false,
   heightClass = "h-[68vh] min-h-[420px] w-full"
 }: VillageMapProps) => {
@@ -76,7 +79,10 @@ export const VillageMap = ({
 
   const visibleEvents = useMemo(() => {
     const published = events.filter(
-      (event) => event.status === "published" && event.streetLat !== null && event.streetLng !== null
+      (event) =>
+        (event.status === "published" || event.status === "pending") &&
+        event.streetLat !== null &&
+        event.streetLng !== null
     )
     if (!showEvents && !showNew) return []
     if (showNew && !showEvents) return published.filter(isFresh)
@@ -121,7 +127,25 @@ export const VillageMap = ({
           />
         ) : null}
         {showTiles ? <AttributionControl position="bottomleft" prefix={false} /> : null}
-        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#d7e4cf", weight: 1.4, fillColor: "#d7e4cf", fillOpacity: 0.08 }} /> : null}
+        {mode !== "schema" ? (
+          <Polygon
+            positions={villagePolygon}
+            pathOptions={{ color: "#d7e4cf", weight: 1.4, fillColor: "#d7e4cf", fillOpacity: 0.08 }}
+            eventHandlers={onMapClick ? { click: (event) => onMapClick(event.latlng.lat, event.latlng.lng) } : undefined}
+          />
+        ) : null}
+        {villageRoads.map((road) => (
+          <Polyline
+            key={road.wayId}
+            positions={road.points}
+            pathOptions={{
+              color: road.wayId === activeWayId ? "#f4f7f1" : "#d7e4cf",
+              weight: road.wayId === activeWayId ? 5 : 3,
+              opacity: road.wayId === activeWayId ? 0.95 : 0.55
+            }}
+            eventHandlers={onMapClick ? { click: (event) => onMapClick(event.latlng.lat, event.latlng.lng) } : undefined}
+          />
+        ))}
         {schemaUrl && mode !== "osm" ? (
           <ImageOverlay url={schemaUrl} bounds={[[overlayBounds.south, overlayBounds.west], [overlayBounds.north, overlayBounds.east]]} opacity={0.92} />
         ) : null}
@@ -177,10 +201,7 @@ export const VillageMap = ({
           <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("⌂", "#102019")}>
             <Popup>
               <strong>{person.displayName}</strong>
-              <p>{person.streetName || "Улица скрыта"}</p>
-              <p>{person.occupation}</p>
-              {person.services ? <p>{person.services}</p> : null}
-              <p>Приблизительная точка на улице, не номер дома.</p>
+              {person.about ? <p>{person.about}</p> : null}
               <Link to={`/neighbors#${person.id}`}>Посмотреть профиль</Link>
             </Popup>
           </Marker>

@@ -62,7 +62,7 @@ export const MarketPage = () => {
           <h1 className="text-4xl text-pine">Соседская барахолка</h1>
           <p>Куплю, продам, отдам, обменяю. Новые объявления сначала смотрит председатель.</p>
         </div>
-        <Link to="/market/new" className="inline-flex min-h-14 items-center rounded-xl bg-pine px-5 font-medium text-milk">
+        <Link to="/market/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
           Новое объявление
         </Link>
       </div>

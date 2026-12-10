@@ -50,7 +50,7 @@ export const HelpPage = () => {
     <div className="plaque space-y-4 p-5">
       <h1 className="text-4xl text-pine">Нужна помощь</h1>
       <p>Это не отдельная доска, а события категории «Помощь и взаимовыручка». Данные детей не собираем.</p>
-      <Link to="/events/new?category=help" className="inline-flex min-h-14 items-center rounded-xl bg-pine px-5 font-medium text-milk">
+      <Link to="/events/new?category=help" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
         Попросить или предложить помощь
       </Link>
       {events.length === 0 ? <p>Таких событий пока нет.</p> : null}

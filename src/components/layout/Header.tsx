@@ -12,13 +12,13 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
     <header className="sticky top-0 z-20 border-b border-line/10 bg-milk/80 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="min-w-0" aria-label="На главную">
-          <span className="block text-sm font-medium uppercase tracking-[0.22em] text-ink">{settings.heroTitle}</span>
+          <span className="font-display block break-words text-2xl font-medium leading-none tracking-normal text-ink sm:text-3xl">{settings.heroTitle}</span>
           <span className="mt-0.5 hidden text-sm leading-snug text-muted sm:block">{settings.heroSubtitle}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           <Link
             to="/notifications"
-            className="grid h-12 w-12 place-items-center rounded-xl border border-line/15 glass text-ink"
+            className="grid h-12 w-12 place-items-center rounded-full border border-line/20 glass text-ink"
             aria-label="Уведомления"
           >
             <Bell aria-hidden />
@@ -28,13 +28,13 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
               …
             </span>
           ) : signedIn ? (
-            <Link to="/profile" className="glass hidden h-12 items-center rounded-xl border border-line/15 px-4 font-medium text-ink sm:inline-flex">
+            <Link to="/profile" className="glass hidden h-12 items-center rounded-full border border-line/20 px-4 font-medium text-ink sm:inline-flex">
               {profile?.displayName || "Профиль"}
             </Link>
           ) : (
             <Link
               to="/auth"
-              className="grid h-12 w-12 place-items-center rounded-xl bg-pine text-milk sm:w-auto sm:px-4"
+              className="grid h-12 w-12 place-items-center rounded-full bg-pine text-milk sm:w-auto sm:px-5"
               aria-label="Войти"
             >
               <LogIn className="sm:hidden" aria-hidden />
@@ -43,7 +43,7 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
           )}
           <button
             type="button"
-            className="grid h-12 w-12 place-items-center rounded-xl border border-line/15 glass text-ink"
+            className="grid h-12 w-12 place-items-center rounded-full border border-line/20 glass text-ink"
             aria-label="Открыть меню"
             onClick={onMenu}
           >

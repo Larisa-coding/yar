@@ -1,5 +1,5 @@
 .leaflet-container {
-  background: #0c1914;
+  background: #071614;
   font-family: Manrope, system-ui, sans-serif;
   border-radius: 18px;
 }
@@ -27,7 +27,7 @@
 }
 
 .leaflet-popup-content a {
-  color: #e7d3a8;
+  color: #d7e4cf;
 }
 
 .leaflet-popup-tip {
@@ -57,5 +57,5 @@
 }
 
 .leaflet-control-attribution a {
-  color: #e7d3a8 !important;
+  color: #d7e4cf !important;
 }

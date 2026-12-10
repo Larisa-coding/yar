@@ -44,7 +44,7 @@ export const CalendarDock = () => {
     <>
       <button
         type="button"
-        className="fixed bottom-6 right-6 z-30 hidden h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-pine text-milk shadow-soft md:grid"
+        className="fixed bottom-6 right-6 z-30 hidden h-16 w-16 place-items-center rounded-full bg-pine text-milk shadow-soft md:grid"
         aria-label="Открыть календарь"
         aria-expanded={open}
         onClick={() => setOpen(true)}

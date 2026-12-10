@@ -13,6 +13,7 @@ type EventFormProps = {
   notice: string
   noticeTone?: "info" | "warn" | "bad" | "ok"
   pending: boolean
+  showBrief?: boolean
   onChange: (patch: Partial<EventDraft>) => void
   onSubmit: () => void
 }
@@ -23,6 +24,7 @@ export const EventForm = ({
   notice,
   noticeTone = "info",
   pending,
+  showBrief = true,
   onChange,
   onSubmit
 }: EventFormProps) => {
@@ -33,18 +35,20 @@ export const EventForm = ({
   }
 
   return (
-    <form className="plaque space-y-4 p-5" onSubmit={handleSubmit} noValidate>
+    <form className="plaque min-w-0 max-w-full space-y-4 overflow-x-clip p-5" onSubmit={handleSubmit} noValidate>
       {notice ? <Notice tone={noticeTone}>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => onChange({ title: event.target.value })} />
       </Field>
-      <Field label="Коротко" hint="Необязательно." error={errors.description}>
-        <TextInput value={draft.description} maxLength={280} onChange={(event) => onChange({ description: event.target.value })} />
-      </Field>
+      {showBrief ? (
+        <Field label="Коротко" hint="Необязательно." error={errors.description}>
+          <TextInput value={draft.description} maxLength={280} onChange={(event) => onChange({ description: event.target.value })} />
+        </Field>
+      ) : null}
       <Field label="Где" error={errors.locationText}>
         <TextInput value={draft.locationText} maxLength={160} onChange={(event) => onChange({ locationText: event.target.value })} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid min-w-0 max-w-full grid-cols-1 gap-4 md:grid-cols-2">
         <Field label="Дата" hint="Можно не заполнять." error={errors.eventDate}>
           <TextInput type="date" value={draft.eventDate} onChange={(event) => onChange({ eventDate: event.target.value })} />
         </Field>

@@ -58,7 +58,7 @@ export const HelpPage = () => {
       setEvents(
         result.data.filter((event) => {
           const text = `${event.title} ${event.description} ${event.locationText}`.toLowerCase()
-          return helpWords.some((word) => text.includes(word))
+          return event.category === "help" || helpWords.some((word) => text.includes(word))
         })
       )
     })
@@ -67,7 +67,7 @@ export const HelpPage = () => {
   return (
     <div className="space-y-4">
       <h1 className="text-4xl text-pine">Где нужна помощь</h1>
-      <Link to="/events/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
+      <Link to="/events/new?help=1" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
         Написать
       </Link>
       {message ? <Notice tone="bad">{message}</Notice> : null}

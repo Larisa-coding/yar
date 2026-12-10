@@ -95,7 +95,7 @@ export const EventPage = () => {
   if (!event) {
     return (
       <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Событие</h1>
+        <h1 className="text-4xl text-pine">Событие</h1>
         <Notice tone={missing ? "info" : "warn"}>{missing ? "Такого события нет или оно ещё не опубликовано." : message || "Ищем событие…"}</Notice>
       </div>
     )
@@ -103,7 +103,7 @@ export const EventPage = () => {
 
   const mine = profile?.id === event.authorId
   return (
-    <article className="mx-auto max-w-3xl space-y-5">
+    <article className="glass mx-auto max-w-3xl space-y-5 p-5">
       <p className="font-bold text-spruce">{eventStatusLabel[event.status] ?? event.status}</p>
       <h1 className="text-4xl font-extrabold">{event.title}</h1>
       <p className="text-xl">{formatEventWhen(event)}</p>
@@ -146,7 +146,7 @@ export const EventPage = () => {
           <h2 className="text-2xl font-extrabold">Кто откликнулся</h2>
           <ul className="mt-3 space-y-2">
             {roster.map((person) => (
-              <li key={person.participantId} className="rounded-2xl bg-white p-3">
+              <li key={person.participantId} className="glass p-3">
                 <span className="font-bold">{person.displayName}</span>
                 <span className="block">{person.responseStatus === "going" ? "Придёт" : person.responseStatus === "interested" ? "Интересно" : "Не сможет"}</span>
                 <span className="block text-ink/70">{irkutskClock(person.signedAt)}</span>
@@ -167,7 +167,7 @@ export const EventPage = () => {
       </section>
       <section className="space-y-2">
         <h2 className="text-2xl font-extrabold">Пожаловаться</h2>
-        <textarea className="min-h-24 w-full rounded-2xl border border-sage px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
+        <textarea className="min-h-24 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
         <Button
           tone="quiet"
           onClick={() => {

@@ -42,8 +42,8 @@ export const HomePage = () => {
         <div className="absolute inset-0 overflow-hidden">
           <VillageArt winter={season === "winter"} cover />
         </div>
-        <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-center gap-3 px-4 pb-28 pt-4 md:min-h-[calc(100svh-8.5rem)] md:gap-5 md:py-8">
-          <div className="w-full max-w-xl rounded-[20px] border border-white/90 bg-milk/95 px-5 py-4 text-center text-ink shadow-[0_16px_40px_rgba(78,91,63,0.16)] backdrop-blur-md md:py-6">
+        <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-center gap-3 px-4 pb-28 pt-4 md:min-h-[calc(100svh-8.5rem)] md:gap-3 md:py-3">
+          <div className="glass w-full max-w-xl px-5 py-4 text-center text-ink md:py-4">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">{settings.heroPhrase}</p>
             <h1 className="mt-1 text-[2.4rem] md:mt-2 md:text-6xl">{settings.heroTitle}</h1>
             <h2 className="mt-2 text-2xl md:text-4xl">{settings.welcomeTitle}</h2>
@@ -100,7 +100,7 @@ const ProposeButton = () => (
   <span className="inline-flex motion-safe:animate-sway">
     <Link
       to="/events/new"
-      className="mx-auto flex h-[140px] w-[140px] shrink-0 flex-col items-center justify-center rounded-full border border-white bg-milk/95 px-4 text-center text-pine shadow-[0_12px_32px_rgba(78,91,63,0.2)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-milk md:h-[176px] md:w-[176px]"
+      className="mx-auto flex h-[132px] w-[132px] shrink-0 flex-col items-center justify-center rounded-full border border-white bg-milk/95 px-4 text-center text-pine shadow-[0_12px_32px_rgba(78,91,63,0.2)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:bg-milk md:h-[156px] md:w-[156px]"
       aria-label="Предложить событие"
     >
       <span className="font-display text-5xl leading-none">+</span>

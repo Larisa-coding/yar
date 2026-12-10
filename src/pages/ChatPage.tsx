@@ -58,7 +58,7 @@ export const ChatPage = () => {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <h1 className="text-4xl font-extrabold text-spruce">Болталка</h1>
+      <h1 className="text-4xl text-pine">Болталка</h1>
       {!supabaseConfigured ? (
         <Notice tone="warn">Общая лента включится после подключения базы. Локально сообщение не считается отправленным соседям.</Notice>
       ) : null}
@@ -73,7 +73,7 @@ export const ChatPage = () => {
         {profile && items.length === 0 ? <p>Пока тишина. Можно написать первым.</p> : null}
         {profile
           ? items.map((item) => (
-              <article key={item.id} className="rounded-3xl bg-white p-4 shadow-soft">
+              <article key={item.id} className="glass p-4 shadow-soft">
                 <p className="font-bold">{item.authorName}</p>
                 <p className="whitespace-pre-wrap">{item.message}</p>
                 <p className="mt-1 text-ink/70">{irkutskClock(item.createdAt)}</p>
@@ -99,11 +99,13 @@ export const ChatPage = () => {
             ))
           : null}
       </div>
-      <label className="block font-bold">
-        Сообщение
-        <textarea className="mt-2 min-h-24 w-full rounded-2xl border border-sage px-4 py-3" value={text} maxLength={1000} onChange={(event) => setText(event.target.value)} />
-      </label>
-      <Button onClick={() => void handleSend()}>Отправить</Button>
+      <div className="glass space-y-3 p-4">
+        <label className="block font-bold">
+          Сообщение
+          <textarea className="mt-2 min-h-24 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3" value={text} maxLength={1000} onChange={(event) => setText(event.target.value)} />
+        </label>
+        <Button onClick={() => void handleSend()}>Отправить</Button>
+      </div>
     </div>
   )
 }

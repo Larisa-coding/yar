@@ -6,8 +6,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const tones: Record<NonNullable<ButtonProps["tone"]>, string> = {
-  primary: "bg-spruce text-milk hover:-translate-y-0.5 hover:bg-pine",
-  quiet: "border border-sage/80 bg-white text-ink hover:bg-mist",
+  primary: "bg-pine text-milk hover:-translate-y-0.5 hover:bg-spruce",
+  quiet: "border border-line/30 bg-milk text-ink hover:-translate-y-0.5 hover:bg-white",
   gold: "bg-gold text-ink hover:brightness-95",
   danger: "bg-clay text-white hover:brightness-95",
   ghost: "bg-transparent text-spruce hover:bg-mist"

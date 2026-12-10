@@ -40,7 +40,7 @@ export const EventsPage = () => {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-4xl font-extrabold text-spruce">Все события</h1>
+      <h1 className="text-4xl text-pine">Все события</h1>
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -50,7 +50,7 @@ export const EventsPage = () => {
             ["mine", "Мои"]
           ] as const
         ).map(([id, label]) => (
-          <button key={id} type="button" className={`rounded-full px-4 py-2 font-bold ${tab === id ? "bg-spruce text-white" : "bg-white"}`} onClick={() => setTab(id)}>
+          <button key={id} type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${tab === id ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(id)}>
             {label}
           </button>
         ))}

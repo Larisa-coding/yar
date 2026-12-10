@@ -67,8 +67,8 @@ export const ProfilePage = () => {
 
   if (!configured) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Профиль</h1>
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Профиль</h1>
         <Notice tone="warn">База не подключена, войти и сохранить карточку нельзя.</Notice>
         <Link to="/auth" className="font-bold text-spruce">Страница входа</Link>
       </div>
@@ -77,10 +77,10 @@ export const ProfilePage = () => {
   if (loading) return <Notice>Проверяем вход…</Notice>
   if (!email || !profile || !draft) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-4xl font-extrabold text-spruce">Профиль</h1>
+      <div className="glass space-y-3 p-5">
+        <h1 className="text-4xl text-pine">Профиль</h1>
         <Notice>Вы ещё не вошли. Карточка не создана.</Notice>
-        <Link to="/auth" className="inline-flex min-h-12 items-center rounded-full bg-spruce px-5 font-bold text-white">Войти</Link>
+        <Link to="/auth" className="inline-flex min-h-12 items-center rounded-[18px] bg-pine px-5 font-bold text-milk">Войти</Link>
       </div>
     )
   }
@@ -113,8 +113,8 @@ export const ProfilePage = () => {
   ]
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="text-4xl font-extrabold text-spruce">Давайте познакомимся!</h1>
+    <div className="glass mx-auto max-w-3xl space-y-5 p-5">
+      <h1 className="text-4xl text-pine">Давайте познакомимся!</h1>
       <p>Расскажите немного о себе. Телефон и номер дома соседи не увидят.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       <p>Почта входа: {email}</p>
@@ -146,7 +146,7 @@ export const ProfilePage = () => {
         <TextInput value={draft.contactMethods} onChange={(event) => patch({ contactMethods: event.target.value })} />
       </Field>
       <Field label="Улица на схеме" hint={streets.length ? "Если вашей улицы нет, оставьте пустым." : "Председатель ещё не разметил улицы."}>
-        <select className="min-h-12 w-full rounded-2xl border border-sage px-4" value={draft.streetId} onChange={(event) => patch({ streetId: event.target.value })}>
+        <select className="min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4" value={draft.streetId} onChange={(event) => patch({ streetId: event.target.value })}>
           <option value="">Не выбрана</option>
           {streets.map((street) => (
             <option key={street.id} value={street.id}>{street.name}</option>
@@ -175,7 +175,7 @@ export const ProfilePage = () => {
         accept="image/jpeg,image/png,image/webp"
         onFile={setFile}
       />
-      <fieldset className="space-y-2 rounded-3xl bg-white p-4">
+      <fieldset className="space-y-2 glass p-4">
         <legend className="px-2 font-extrabold">Что видят соседи</legend>
         {toggles.map(([key, label]) => (
           <label key={key} className="flex min-h-12 items-center gap-3">
@@ -224,7 +224,7 @@ export const ProfilePage = () => {
         <span>Показать карточку в «Наших соседях». Без согласия она не опубликуется.</span>
       </label>
       <Button onClick={() => void handleSave()}>Сохранить карточку</Button>
-      <section className="space-y-3 rounded-3xl bg-white p-4">
+      <section className="space-y-3 glass p-4">
         <h2 className="text-2xl font-extrabold text-clay">Удалить профиль и мои данные</h2>
         <p>Напишите УДАЛИТЬ, если правда хотите стереть карточку, события, сообщения и объявления.</p>
         <TextInput value={confirmDelete} onChange={(event) => setConfirmDelete(event.target.value)} />

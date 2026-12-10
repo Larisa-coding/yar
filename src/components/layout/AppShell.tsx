@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from "react"
 import { demoExamplesEnabled } from "../../lib/env"
 import { useSeason } from "../../state/SeasonProvider"
 import { CalendarDock } from "../calendar/CalendarDock"
+import { DeskCursor } from "./DeskCursor"
 import { Garland } from "./Garland"
+import { Grain } from "./Grain"
 import { Header } from "./Header"
 import { MenuDrawer } from "./MenuDrawer"
 import { MobileNav } from "./MobileNav"
@@ -30,7 +32,10 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   }, [])
 
   return (
-    <div className={season === "winter" ? "min-h-screen bg-milk" : "min-h-screen bg-mist"}>
+    <div className="min-h-screen bg-milk">
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(195,220,169,0.5),transparent_58%)]" />
+      {motionOk ? <Grain /> : null}
+      {motionOk ? <DeskCursor /> : null}
       {season === "winter" && motionOk ? <Snowfall /> : null}
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         К содержанию

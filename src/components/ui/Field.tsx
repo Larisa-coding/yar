@@ -2,7 +2,7 @@ import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttr
 import { cn } from "../../lib/cn"
 
 export const controlClass =
-  "min-h-12 w-full rounded-2xl border border-sage/80 bg-white px-4 py-3 text-base text-ink outline-none focus-visible:border-spruce"
+  "min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3 text-base text-ink outline-none focus-visible:border-spruce"
 
 type FieldProps = {
   label: string
@@ -50,8 +50,8 @@ export const FileField = ({
   const [name, setName] = useState("Файл не выбран")
   return (
     <Field label={label} hint={hint}>
-      <span className="flex min-h-12 items-center gap-3 rounded-2xl border border-sage/80 bg-white px-3 py-2">
-        <span className="rounded-full bg-spruce px-4 py-2 font-bold text-white">Выбрать файл</span>
+      <span className="flex min-h-12 items-center gap-3 rounded-[18px] border border-line/30 bg-milk px-3 py-2">
+        <span className="rounded-full bg-pine px-4 py-2 font-bold text-milk">Выбрать файл</span>
         <span className="truncate">{name}</span>
         <input
           className="sr-only"

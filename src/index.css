@@ -37,3 +37,72 @@
     color: #3b462c;
   }
 }
+
+@layer components {
+  .glass {
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    background-color: rgba(250, 248, 237, 0.94);
+    box-shadow: 0 16px 40px rgba(78, 91, 63, 0.12);
+    backdrop-filter: blur(12px);
+  }
+}
+
+html.desk-cursor,
+html.desk-cursor * {
+  cursor: none;
+}
+
+html.desk-cursor input,
+html.desk-cursor textarea,
+html.desk-cursor select {
+  cursor: text;
+}
+
+.cursor-anchor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.cursor-anchor.is-hidden {
+  opacity: 0;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: #4e5b3f;
+}
+
+.cursor-ring {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid rgba(78, 91, 63, 0.4);
+  transition: transform 0.25s ease;
+}
+
+.cursor-anchor.is-hot .cursor-dot {
+  opacity: 0;
+}
+
+.cursor-anchor.is-hot .cursor-ring {
+  transform: translate(-50%, -50%) scale(0.68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring {
+    transition: none;
+  }
+}

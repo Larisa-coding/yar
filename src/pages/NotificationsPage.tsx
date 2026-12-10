@@ -48,8 +48,8 @@ export const NotificationsPage = () => {
   ]
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <h1 className="text-4xl font-extrabold text-spruce">Уведомления</h1>
+    <div className="glass mx-auto max-w-2xl space-y-5 p-5">
+      <h1 className="text-4xl text-pine">Уведомления</h1>
       <p>Колокольчик на сайте работает всегда, когда есть база. Push и Telegram сами ничего не изображают.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       {!profile ? <Notice>Войдите, чтобы увидеть свои уведомления. Чужие мы не показываем. <Link to="/auth" className="font-bold">Войти</Link></Notice> : null}
@@ -61,7 +61,7 @@ export const NotificationsPage = () => {
       <ul className="space-y-3">
         {items.length === 0 ? <li>Пока пусто.</li> : null}
         {items.map((item) => (
-          <li key={item.id} className="rounded-3xl bg-white p-4">
+          <li key={item.id} className="glass p-4">
             <p className="font-bold">{item.title}</p>
             <p>{item.message}</p>
             <p className="text-ink/70">{irkutskClock(item.createdAt)}</p>
@@ -75,7 +75,7 @@ export const NotificationsPage = () => {
         ))}
       </ul>
       {profile ? (
-        <section className="space-y-3 rounded-3xl bg-white p-4">
+        <section className="space-y-3 glass p-4">
           <h2 className="text-2xl font-extrabold">Что присылать</h2>
           <p>Общая болталка не шлёт уведомление на каждое сообщение, чтобы не спамить. Галочка сохранится на будущее.</p>
           {preferenceRows.map(([key, label]) => (
@@ -93,7 +93,7 @@ export const NotificationsPage = () => {
           </Button>
         </section>
       ) : null}
-      <section className="space-y-3 rounded-3xl bg-white p-4">
+      <section className="space-y-3 glass p-4">
         <h2 className="text-2xl font-extrabold">Уведомления браузера</h2>
         <p>{push.detail}</p>
         <p>{fcm.message}</p>

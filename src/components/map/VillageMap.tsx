@@ -89,7 +89,7 @@ export const VillageMap = ({
   const overlayBounds = schemaBounds ?? villageBounds
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-sage/70">
+    <div className="glass relative overflow-hidden">
       <MapContainer
         center={[villageCenter.lat, villageCenter.lng]}
         zoom={15}

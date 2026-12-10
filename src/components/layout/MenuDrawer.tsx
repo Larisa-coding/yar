@@ -20,10 +20,10 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <div className="fixed inset-0 z-40">
       <button type="button" className="absolute inset-0 bg-ink/40" aria-label="Закрыть меню" onClick={onClose} />
-      <nav className="absolute right-0 top-0 flex h-full w-[min(100%,22rem)] flex-col gap-2 overflow-auto bg-milk p-5" aria-label="Разделы">
+      <nav className="glass absolute right-0 top-0 flex h-full w-[min(100%,22rem)] flex-col gap-2 overflow-auto rounded-none p-5" aria-label="Разделы">
         <div className="mb-2 flex items-center justify-between gap-3">
           <p className="text-lg font-extrabold text-spruce">Меню</p>
-          <button type="button" className="rounded-full bg-white px-4 py-3 font-bold" onClick={onClose}>
+          <button type="button" className="rounded-[18px] border border-line/30 bg-milk px-4 py-3 font-bold" onClick={onClose}>
             Закрыть
           </button>
         </div>
@@ -55,7 +55,7 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
             Админка закрыта
           </Link>
         )}
-        <div className="mt-4 rounded-3xl bg-white p-4">
+        <div className="mt-4 glass p-4">
           <p className="font-bold">Новогоднее оформление</p>
           <p className="mt-1 text-ink/70">Только на этом устройстве. Для всего посёлка переключает председатель.</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -69,7 +69,7 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
               <button
                 key={value}
                 type="button"
-                className={`rounded-full px-3 py-2 font-bold ${choice === value ? "bg-spruce text-white" : "bg-mist"}`}
+                className={`rounded-full px-3 py-2 font-bold ${choice === value ? "bg-pine text-milk" : "bg-mist"}`}
                 aria-pressed={choice === value}
                 onClick={() => setChoice(value)}
               >

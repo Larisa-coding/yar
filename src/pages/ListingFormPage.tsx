@@ -97,8 +97,8 @@ export const ListingFormPage = () => {
   }
 
   return (
-    <form className="mx-auto max-w-2xl space-y-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
-      <h1 className="text-4xl font-extrabold text-spruce">{id ? "Изменить объявление" : "Новое объявление"}</h1>
+    <form className="glass mx-auto max-w-2xl space-y-4 p-5" onSubmit={(event) => void handleSubmit(event)} noValidate>
+      <h1 className="text-4xl text-pine">{id ? "Изменить объявление" : "Новое объявление"}</h1>
       {notice ? <Notice>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />

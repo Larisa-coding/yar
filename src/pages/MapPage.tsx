@@ -67,7 +67,7 @@ export const MapPage = () => {
             key={id}
             type="button"
             aria-pressed={active[id]}
-            className={`chip ${active[id] ? "bg-pine text-milk" : "bg-white"}`}
+            className={`chip ${active[id] ? "bg-pine text-milk" : "glass"}`}
             onClick={() => setActive((current) => ({ ...current, [id]: !current[id] }))}
           >
             {label}

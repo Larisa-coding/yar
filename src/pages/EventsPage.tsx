@@ -50,7 +50,7 @@ export const EventsPage = () => {
             ["mine", "Мои"]
           ] as const
         ).map(([id, label]) => (
-          <button key={id} type="button" className={`chip ${tab === id ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(id)}>
+          <button key={id} type="button" className={`chip ${tab === id ? "bg-pine text-milk" : "glass"}`} onClick={() => setTab(id)}>
             {label}
           </button>
         ))}

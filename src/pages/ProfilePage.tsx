@@ -154,7 +154,7 @@ export const ProfilePage = () => {
         <TextInput value={draft.contactMethods} onChange={(event) => patch({ contactMethods: event.target.value })} />
       </Field>
       <Field label="Улица на схеме" hint={streets.length ? "Если вашей улицы нет, оставьте пустым." : "Председатель ещё не разметил улицы."}>
-        <select className="min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" value={draft.streetId} onChange={(event) => patch({ streetId: event.target.value })}>
+        <select className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={draft.streetId} onChange={(event) => patch({ streetId: event.target.value })}>
           <option value="">Не выбрана</option>
           {streets.map((street) => (
             <option key={street.id} value={street.id}>{street.name}</option>

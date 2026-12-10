@@ -2,10 +2,10 @@ import type { ReactNode } from "react"
 import { cn } from "../../lib/cn"
 
 const tones = {
-  info: "border-line/15 bg-white text-ink",
+  info: "glass border-line/15 text-ink",
   warn: "border-line/15 bg-mist text-ink",
-  bad: "border-clay/30 bg-white text-clay",
-  ok: "border-spruce/30 bg-white text-ink"
+  bad: "glass border-clay/40 text-clay",
+  ok: "glass border-spruce/40 text-ink"
 }
 
 export const Notice = ({

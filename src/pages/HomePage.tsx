@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { demoExamples } from "../content/demoExamples"
-import { SettlementPlan } from "../components/layout/SettlementPlan"
+import { SalonCover, SalonMark } from "../components/layout/SalonCover"
 import { EventCardView } from "../components/events/EventCardView"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
@@ -37,11 +37,14 @@ export const HomePage = () => {
         className="relative left-1/2 -mt-8 min-h-[calc(100svh-11rem)] w-screen max-w-[100vw] -translate-x-1/2 md:-mt-10 md:min-h-[calc(100svh-8rem)]"
         aria-label="Главный экран"
       >
-        <SettlementPlan />
+        <SalonCover />
         <div className="relative z-10 flex min-h-[calc(100svh-11rem)] flex-col items-center justify-center gap-6 px-4 py-16 md:min-h-[calc(100svh-8rem)]">
-          <h1 className="plaque w-full max-w-lg px-5 py-4 text-center text-lg font-normal leading-snug text-ink md:px-8 md:py-5 md:text-xl">
+          <SalonMark />
+          <p className="text-center text-xs font-medium uppercase tracking-[0.38em] text-pine">{settings.heroTitle}</p>
+          <h1 className="plaque w-full max-w-lg px-5 py-5 text-center text-lg font-normal leading-snug text-ink md:px-8 md:py-6 md:text-xl">
             {settings.heroPhrase}
           </h1>
+          <p className="max-w-md text-center text-base leading-relaxed text-muted">{settings.heroSubtitle}</p>
           <ProposeButton />
         </div>
       </section>
@@ -86,7 +89,7 @@ export const HomePage = () => {
 const ProposeButton = () => (
   <Link
     to="/events/new"
-    className="inline-flex min-h-[4.5rem] w-full max-w-lg items-center justify-center gap-3 rounded-2xl bg-pine px-6 text-lg font-medium text-milk shadow-soft transition hover:bg-spruce"
+    className="inline-flex min-h-[4.5rem] w-full max-w-lg items-center justify-center gap-3 rounded-2xl border border-white/25 bg-pine px-6 text-lg font-medium text-milk shadow-soft"
     aria-label="Предложить событие"
   >
     <span className="text-3xl font-light leading-none" aria-hidden>

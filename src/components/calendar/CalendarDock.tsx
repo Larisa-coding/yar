@@ -44,7 +44,7 @@ export const CalendarDock = () => {
     <>
       <button
         type="button"
-        className="fixed bottom-6 right-6 z-30 hidden h-16 w-16 place-items-center rounded-2xl bg-pine text-milk shadow-soft md:grid"
+        className="fixed bottom-6 right-6 z-30 hidden h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-pine text-milk shadow-soft md:grid"
         aria-label="Открыть календарь"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -53,7 +53,7 @@ export const CalendarDock = () => {
       </button>
       {open ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center p-3 md:items-end md:justify-end md:p-6">
-          <button type="button" className="absolute inset-0 bg-ink/30" aria-label="Закрыть календарь" onClick={() => setOpen(false)} />
+          <button type="button" className="absolute inset-0 bg-black/60" aria-label="Закрыть календарь" onClick={() => setOpen(false)} />
           <section className="plaque relative z-10 max-h-[85vh] w-full max-w-[22rem] overflow-auto p-4" aria-label="Календарь событий">
             <div className="flex items-center justify-between gap-2">
               <Button tone="quiet" aria-label="Предыдущий месяц" onClick={() => setCursor((value) => addMonths(value.year, value.month, -1))}>
@@ -79,7 +79,7 @@ export const CalendarDock = () => {
                   <button
                     key={`${cell.date}-${cell.inMonth}`}
                     type="button"
-                    className={`min-h-12 rounded-lg border border-line/10 text-base ${active ? "bg-pine text-milk" : has ? "bg-sage" : "bg-white"} ${cell.inMonth ? "" : "opacity-40"}`}
+                    className={`min-h-12 rounded-xl border border-line/10 text-base ${active ? "bg-pine text-milk" : has ? "bg-sage text-pine" : "glass"} ${cell.inMonth ? "" : "opacity-40"}`}
                     onClick={() => setSelected(cell.date)}
                   >
                     {Number(cell.date.slice(8))}

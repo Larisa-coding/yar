@@ -5,7 +5,6 @@ import { ErrorBoundary } from "./components/ui/ErrorBoundary"
 import { AboutPage, FavoritesPage, HelpPage, NotFoundPage, RulesPage } from "./pages/SimplePages"
 import { AdminPage } from "./pages/AdminPage"
 import { AuthPage } from "./pages/AuthPage"
-import { ChatPage } from "./pages/ChatPage"
 import { EventFormPage } from "./pages/EventFormPage"
 import { EventPage } from "./pages/EventPage"
 import { EventsPage } from "./pages/EventsPage"
@@ -36,7 +35,6 @@ export const App = () => (
                   <Route path="/events/new" element={<EventFormPage />} />
                   <Route path="/events/:id/edit" element={<EventFormPage />} />
                   <Route path="/events/:id" element={<EventPage />} />
-                  <Route path="/chat" element={<ChatPage />} />
                   <Route path="/market" element={<MarketPage />} />
                   <Route path="/market/new" element={<ListingFormPage />} />
                   <Route path="/market/:id/edit" element={<ListingFormPage />} />

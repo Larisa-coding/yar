@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/onest':
-        specifier: ^5.3.2
-        version: 5.3.2
+      '@fontsource/manrope':
+        specifier: 5.2.8
+        version: 5.2.8
       '@supabase/supabase-js':
         specifier: ^2.88.0
         version: 2.120.0
@@ -309,8 +309,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/onest@5.3.2':
-    resolution: {integrity: sha512-71KtKtNMC+9uKX7A6y4pOnfO9SKfiIb7zpOpTFme1ZnTo3V2kxgMrsw990kAogutUBUqW0kntA59ruDl/0z2pw==}
+  '@fontsource/manrope@5.2.8':
+    resolution: {integrity: sha512-gJHJmcuUk7qWcNCfcAri/DJQtXtBYqi9yKratr4jXhSo0I3xUtNNKI+igQIcw5c+m95g0vounk8ZnX/kb8o0TA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1282,7 +1282,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/onest@5.3.2': {}
+  '@fontsource/manrope@5.2.8': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react"
+import { Link } from "react-router-dom"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Notice } from "../components/ui/Notice"
 import type { PublicNeighbor } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
 import { matchesNeighborFilter } from "../lib/neighborMatch"
 import { loadNeighbors } from "../services/profileService"
+import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 
 export const NeighborBrowser = ({ title, intro }: { title: string; intro: string }) => {
@@ -72,12 +74,23 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
   )
 }
 
-export const NeighborsPage = () => (
-  <NeighborBrowser
-    title="Наши соседи"
-    intro="Здесь только те, кто сам открыл карточку. Телефон и номер дома в этот список не попадают."
-  />
-)
+export const NeighborsPage = () => {
+  const { signedIn, profile } = useAuth()
+  const filled = Boolean(profile?.onboardingCompleted)
+  return (
+    <div className="space-y-5">
+      {filled ? null : (
+        <Link to={signedIn ? "/profile" : "/auth"} className="plaque block p-5 text-lg text-ink">
+          Заполнить профиль
+        </Link>
+      )}
+      <NeighborBrowser
+        title="Наши соседи"
+        intro="Здесь только те, кто сам открыл карточку. Телефон и номер дома в этот список не попадают."
+      />
+    </div>
+  )
+}
 
 export const MeetPage = () => (
   <NeighborBrowser

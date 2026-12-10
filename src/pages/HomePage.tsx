@@ -48,13 +48,12 @@ export const HomePage = () => {
             {settings.heroTitle}
           </h1>
           <p className="mt-3 text-lg font-sans font-normal leading-snug text-[#1c2e26] md:text-xl">{settings.heroPhrase}</p>
-          <p className="mt-2 text-base leading-snug text-[#1c2e26]">Не стесняйтесь добавлять свои события.</p>
-          <p className="mt-2 text-base leading-relaxed text-[#3d5248]">{settings.heroSubtitle}</p>
+          <p className="mt-2 text-sm leading-snug text-[#3d5248]">Наши соседи, наши события, наша жизнь</p>
         </div>
         <BubbleStage events={visible} />
       </section>
 
-      <div className="relative left-1/2 z-10 w-screen max-w-[100vw] -translate-x-1/2 bg-milk px-4 pb-4 pt-16 md:px-6">
+      <div className="relative left-1/2 z-10 w-screen max-w-[100vw] -translate-x-1/2 bg-milk px-5 pb-8 pt-16 md:px-10">
         <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-14">
           {message ? <Notice tone="bad">{message}</Notice> : null}
 
@@ -89,6 +88,7 @@ export const HomePage = () => {
               </div>
             </section>
           ) : null}
+          <p className="text-center text-sm text-ink/75">Не стесняйтесь добавлять свои события.</p>
         </div>
       </div>
     </div>
@@ -131,8 +131,8 @@ const BubbleStage = ({ events }: { events: EventCard[] }) => (
           style={{
             ["--dx" as string]: Math.cos(turn).toFixed(4),
             ["--dy" as string]: Math.sin(turn).toFixed(4),
-            ["--drift-x" as string]: `${Math.cos(turn + 1) * 12}px`,
-            ["--drift-y" as string]: `${Math.sin(turn) * 14}px`,
+            ["--drift-x" as string]: `${Math.cos(turn + 1) * 6}px`,
+            ["--drift-y" as string]: `${Math.sin(turn) * 6}px`,
             animationDelay: `${index * -1.15}s`
           }}
           aria-label={`${event.title}. ${date}. ${time}`}

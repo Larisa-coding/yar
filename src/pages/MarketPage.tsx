@@ -19,7 +19,6 @@ export const MarketPage = () => {
   const [items, setItems] = useState<ListingCard[]>([])
   const [mine, setMine] = useState<ListingCard[]>([])
   const [query, setQuery] = useState("")
-  const [showOld, setShowOld] = useState(false)
   const [message, setMessage] = useState("")
   const [favorites, setFavorites] = useState<Record<string, string>>({})
 
@@ -54,12 +53,11 @@ export const MarketPage = () => {
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return items.filter((item) => {
-      if (!showOld && item.status === "expired") return false
-      if (showOld && item.status !== "expired") return false
+      if (item.status === "expired" || item.status === "closed" || item.status === "rejected") return false
       if (!needle) return true
       return `${item.title} ${item.description} ${item.authorName}`.toLowerCase().includes(needle)
     })
-  }, [items, query, showOld])
+  }, [items, query])
 
   if (!settings.sections.market) return <Notice>Барахолка сейчас выключена.</Notice>
 
@@ -73,14 +71,6 @@ export const MarketPage = () => {
         <Link to="/market/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
           Новое объявление
         </Link>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={`chip ${!showOld ? "bg-pine text-milk" : "glass"}`} onClick={() => setShowOld(false)}>
-          Актуальные
-        </button>
-        <button type="button" className={`chip ${showOld ? "bg-pine text-milk" : "glass"}`} onClick={() => setShowOld(true)}>
-          Неактуальные
-        </button>
       </div>
       <input className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
       {message ? <Notice>{message}</Notice> : null}
@@ -96,7 +86,6 @@ export const MarketPage = () => {
             <p className="mt-2">{item.authorName}</p>
             <p>{formatCivilDate(item.createdAt.slice(0, 10))}</p>
             <p>Связь: {item.contactMethod}</p>
-            {item.status === "expired" ? <p className="font-medium">Уже неактуально, но не удалено.</p> : null}
             {profile ? (
               <Button
                 className="mt-3"
@@ -124,16 +113,29 @@ export const MarketPage = () => {
               <p>{listingStatusLabel[item.status] ?? item.status}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Link to={`/market/${item.id}/edit`} className="font-medium text-spruce">Изменить</Link>
-                {item.status !== "closed" ? (
-                  <Button tone="quiet" onClick={() => void setListingStatus(item.id, "closed").then((result) => { setMessage(result.ok ? "Объявление закрыто." : result.message); if (result.ok) void load() })}>
-                    Закрыть
-                  </Button>
-                ) : null}
-                {item.status === "pending" || item.status === "closed" || item.status === "rejected" ? (
-                  <Button tone="danger" onClick={() => void deleteListing(item.id).then((result) => { setMessage(result.ok ? "Объявление удалено." : result.message); if (result.ok) void load() })}>
-                    Удалить
-                  </Button>
-                ) : null}
+                <Button
+                  tone="quiet"
+                  onClick={() =>
+                    void (async () => {
+                      const removed = await deleteListing(item.id)
+                      if (removed.ok) {
+                        setMessage("Объявление снято.")
+                        void load()
+                        return
+                      }
+                      const closed = await setListingStatus(item.id, "closed")
+                      if (!closed.ok) {
+                        setMessage(closed.message)
+                        return
+                      }
+                      const again = await deleteListing(item.id)
+                      setMessage(again.ok ? "Объявление снято." : again.message)
+                      if (again.ok) void load()
+                    })()
+                  }
+                >
+                  Снять
+                </Button>
               </div>
             </article>
           ))}

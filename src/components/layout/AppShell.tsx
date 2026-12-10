@@ -41,7 +41,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
           Включены учебные примеры. Это не публикации соседей, на карту и в календарь они не попадают.
         </p>
       ) : null}
-      <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-8 md:px-6 md:pb-28 md:pt-10">
+      <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-5 pb-40 pt-8 md:px-10 md:pb-28 md:pt-10">
         {yandexNotice ? (
           <div className="mb-4">
             <Notice>{yandexNotice}</Notice>

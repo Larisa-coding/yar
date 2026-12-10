@@ -80,17 +80,12 @@ export const EventFormPage = () => {
       setTone("info")
       return
     }
-    if (!signedIn) {
-      setNotice("Чтобы опубликовать событие, войдите. Сейчас вы гость, событие не отправлено.")
-      setTone("bad")
-      return
-    }
-    if (!profile) {
+    if (signedIn && !profile) {
       setNotice(profileError || "Сессия есть, карточки нет. Событие не отправлено.")
       setTone("bad")
       return
     }
-    if (profile.status !== "active") {
+    if (profile && profile.status !== "active") {
       setNotice("Учётная запись ограничена. Событие не отправлено.")
       setTone("bad")
       return
@@ -99,17 +94,23 @@ export const EventFormPage = () => {
     const coverUrl = existingCover
     const ready = {
       ...draft,
-      authorName: draft.authorName.trim() || profile.displayName || "Сосед",
+      authorName: draft.authorName.trim() || profile?.displayName || "Сосед",
       authorStreet: draft.authorStreet.trim() || "посёлок"
     }
     if (id) {
+      if (!profile) {
+        setPending(false)
+        setNotice("Изменить событие может тот, кто его добавил. Войдите в тот же аккаунт.")
+        setTone("bad")
+        return
+      }
       const updated = await updateEvent(id, ready, profile.id, coverUrl)
       setPending(false)
       setNotice(updated.ok ? "Изменения записаны. Если событие уже было опубликовано, соседей предупредим о дате и месте." : updated.message)
       setTone(updated.ok ? "ok" : "bad")
       return
     }
-    const created = await createEvent(ready, profile.id, coverUrl)
+    const created = await createEvent(ready, profile?.id ?? null, coverUrl)
     setPending(false)
     if (!created.ok) {
       setNotice(created.message)

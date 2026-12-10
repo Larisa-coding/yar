@@ -1,9 +1,8 @@
 import type { FormEvent } from "react"
 import type { EventDraft } from "../../domain/models"
-import { nearestRoad } from "../../lib/nearestRoad"
+import { readSchemePoint, storeSchemePoint } from "../../lib/schemePoint"
 import type { FieldErrors } from "../../lib/validators"
-import { useSettings } from "../../state/SettingsProvider"
-import { VillageMap } from "../map/VillageMap"
+import { SchemeBoard } from "../map/SchemeBoard"
 import { Button } from "../ui/Button"
 import { Field, TextInput } from "../ui/Field"
 import { Notice } from "../ui/Notice"
@@ -27,8 +26,7 @@ export const EventForm = ({
   onChange,
   onSubmit
 }: EventFormProps) => {
-  const { settings } = useSettings()
-  const road = draft.placeLat !== null && draft.placeLng !== null ? nearestRoad(draft.placeLat, draft.placeLng) : null
+  const pin = readSchemePoint(draft.placeLat, draft.placeLng)
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     onSubmit()
@@ -55,24 +53,13 @@ export const EventForm = ({
         </Field>
       </div>
       <div className="space-y-2">
-        <p className="font-medium">Точка на карте</p>
-        <VillageMap
-          events={[]}
-          neighbors={[]}
-          streets={[]}
-          houses={[]}
-          mode={settings.mapMode}
-          schemaUrl={settings.schemaImageUrl}
-          schemaBounds={settings.schemaBounds}
-          showEvents={false}
-          showNew={false}
-          showHomes={false}
-          showServices={false}
-          interactive
-          heightClass="h-72 min-h-64 w-full"
-          pin={draft.placeLat !== null && draft.placeLng !== null ? { lat: draft.placeLat, lng: draft.placeLng } : null}
-          activeWayId={road && road.meters < 80 ? road.wayId : null}
-          onMapClick={(lat, lng) => onChange({ placeLat: Number(lat.toFixed(6)), placeLng: Number(lng.toFixed(6)) })}
+        <p className="font-medium">Точка на схеме</p>
+        <SchemeBoard
+          pin={pin}
+          onPick={(point) => {
+            const stored = storeSchemePoint(point)
+            onChange({ placeLat: stored.lat, placeLng: stored.lng })
+          }}
         />
         <p>
           {draft.placeLat !== null && draft.placeLng !== null ? "Точка сохранена." : "Точка необязательна."}

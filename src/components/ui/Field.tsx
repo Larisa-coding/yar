@@ -2,7 +2,7 @@ import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttr
 import { cn } from "../../lib/cn"
 
 export const controlClass =
-  "min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3 text-base text-ink outline-none focus-visible:border-spruce"
+  "min-h-14 w-full rounded-xl border border-line/15 bg-white px-4 py-3 text-base text-ink outline-none focus-visible:border-spruce"
 
 type FieldProps = {
   label: string
@@ -13,11 +13,11 @@ type FieldProps = {
 
 export const Field = ({ label, hint, error, children }: FieldProps) => (
   <label className="block space-y-2">
-    <span className="block text-base font-bold text-ink">{label}</span>
+    <span className="block text-base font-medium text-ink">{label}</span>
     {children}
-    {hint ? <span className="block text-base text-ink/70">{hint}</span> : null}
+    {hint ? <span className="block text-base leading-snug text-muted">{hint}</span> : null}
     {error ? (
-      <span className="block text-base font-semibold text-clay" role="alert">
+      <span className="block text-base font-medium text-clay" role="alert">
         {error}
       </span>
     ) : null}
@@ -50,9 +50,9 @@ export const FileField = ({
   const [name, setName] = useState("Не выбрана")
   return (
     <Field label={label} hint={hint}>
-      <span className="flex min-h-12 items-center gap-3 rounded-[18px] border border-line/30 bg-milk px-3 py-2">
-        <span className="rounded-full bg-pine px-4 py-2 font-bold text-milk">Выбрать файл</span>
-        <span className="truncate">{name}</span>
+      <span className="flex min-h-14 items-center gap-3 rounded-xl border border-line/15 bg-white px-3 py-2">
+        <span className="shrink-0 rounded-lg bg-pine px-4 py-2 font-medium text-milk">Выбрать</span>
+        <span className="min-w-0 break-all leading-snug">{name}</span>
         <input
           className="sr-only"
           type="file"

@@ -39,7 +39,7 @@ export const EventForm = ({
   }
 
   return (
-    <form className="glass space-y-4 p-5" onSubmit={handleSubmit} noValidate>
+    <form className="plaque space-y-4 p-5" onSubmit={handleSubmit} noValidate>
       {notice ? <Notice tone={noticeTone}>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => onChange({ title: event.target.value })} />
@@ -57,7 +57,7 @@ export const EventForm = ({
         <TextInput value={draft.locationText} maxLength={200} onChange={(event) => onChange({ locationText: event.target.value })} />
       </Field>
       <div className="space-y-2">
-        <p className="font-bold">Точка на карте</p>
+        <p className="font-medium">Точка на карте</p>
         <p className="text-base text-ink/70">Улицу можно написать словами и отметить место касанием. Точка необязательна. На телефоне карта слушаёт палец.</p>
         <VillageMap
           events={[]}
@@ -84,7 +84,7 @@ export const EventForm = ({
         {draft.placeLat !== null ? (
           <button
             type="button"
-            className="min-h-12 rounded-full bg-white px-4 font-bold"
+            className="chip bg-white"
             onClick={() => onChange({ placeLat: null, placeLng: null })}
           >
             Убрать точку

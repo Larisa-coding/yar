@@ -49,11 +49,11 @@ export const NotificationsPage = () => {
   ]
 
   return (
-    <div className="glass mx-auto max-w-2xl space-y-5 p-5">
+    <div className="plaque mx-auto max-w-2xl space-y-5 p-5">
       <h1 className="text-4xl text-pine">Уведомления</h1>
       <p>Колокольчик на сайте работает, когда есть база.</p>
       {notice ? <Notice>{notice}</Notice> : null}
-      {!profile ? <Notice>Войдите, чтобы увидеть свои уведомления. Чужие мы не показываем. <Link to="/auth" className="font-bold">Войти</Link></Notice> : null}
+      {!profile ? <Notice>Войдите, чтобы увидеть свои уведомления. Чужие мы не показываем. <Link to="/auth" className="font-medium">Войти</Link></Notice> : null}
       {profile ? (
         <Button tone="quiet" onClick={() => void markAllRead().then((result) => { setNotice(result.ok ? "Отметили прочитанными." : result.message); if (result.ok) void load() })}>
           Прочитать все
@@ -62,11 +62,11 @@ export const NotificationsPage = () => {
       <ul className="space-y-3">
         {items.length === 0 ? <li>Пока пусто.</li> : null}
         {items.map((item) => (
-          <li key={item.id} className="glass p-4">
-            <p className="font-bold">{item.title}</p>
+          <li key={item.id} className="plaque p-4">
+            <p className="font-medium">{item.title}</p>
             <p>{item.message}</p>
             <p className="text-ink/70">{irkutskClock(item.createdAt)}</p>
-            {item.relatedEventId ? <Link to={`/events/${item.relatedEventId}`} className="font-bold text-spruce">Открыть событие</Link> : null}
+            {item.relatedEventId ? <Link to={`/events/${item.relatedEventId}`} className="font-medium text-spruce">Открыть событие</Link> : null}
             {!item.isRead && profile ? (
               <Button className="mt-2" tone="ghost" onClick={() => void markNotificationRead(item.id).then(() => void load())}>
                 Прочитано
@@ -76,8 +76,8 @@ export const NotificationsPage = () => {
         ))}
       </ul>
       {profile ? (
-        <section className="space-y-3 glass p-4">
-          <h2 className="text-2xl font-extrabold">Что присылать</h2>
+        <section className="space-y-3 plaque p-4">
+          <h2 className="text-2xl font-medium">Что присылать</h2>
           <p>Общая болталка не шлёт уведомление на каждое сообщение, чтобы не спамить. Галочка сохранится на будущее.</p>
           {preferenceRows.map(([key, label]) => (
             <label key={key} className="flex min-h-12 items-center gap-3">
@@ -95,8 +95,8 @@ export const NotificationsPage = () => {
         </section>
       ) : null}
       {push || fcm ? (
-      <section className="space-y-3 glass p-4">
-        <h2 className="text-2xl font-extrabold">Уведомления браузера</h2>
+      <section className="space-y-3 plaque p-4">
+        <h2 className="text-2xl font-medium">Уведомления браузера</h2>
         {push && push.state !== "off" ? <p>{push.detail}</p> : null}
         {fcm ? <p>{fcm.message}</p> : null}
         {profile && push?.state === "ready" ? (

@@ -12,11 +12,11 @@ import { useSettings } from "../state/SettingsProvider"
 export const AboutPage = () => {
   usePageTitle("О проекте")
   return (
-    <div className="glass mx-auto max-w-3xl space-y-4 p-5">
+    <div className="plaque mx-auto max-w-3xl space-y-4 p-5">
       <h1 className="text-4xl text-pine">О проекте</h1>
       <p className="text-lg leading-relaxed">Посёлок «Светлый Яр», Голоустненский тракт, 25-й километр.</p>
       <p className="text-lg">Мы живём рядом. Давайте знакомиться.</p>
-      <Link to="/rules" className="font-bold text-spruce">Правила сообщества</Link>
+      <Link to="/rules" className="font-medium text-spruce">Правила сообщества</Link>
     </div>
   )
 }
@@ -25,7 +25,7 @@ export const RulesPage = () => {
   usePageTitle("Правила")
   const { settings } = useSettings()
   return (
-    <div className="glass mx-auto max-w-3xl space-y-4 p-5">
+    <div className="plaque mx-auto max-w-3xl space-y-4 p-5">
       <h1 className="text-4xl text-pine">Правила сообщества</h1>
       <ol className="list-decimal space-y-3 pl-6 text-lg">
         {settings.rules.map((rule) => (
@@ -47,17 +47,17 @@ export const HelpPage = () => {
   }, [])
   if (!settings.sections.help) return <Notice>Раздел помощи выключен.</Notice>
   return (
-    <div className="glass space-y-4 p-5">
+    <div className="plaque space-y-4 p-5">
       <h1 className="text-4xl text-pine">Нужна помощь</h1>
       <p>Это не отдельная доска, а события категории «Помощь и взаимовыручка». Данные детей не собираем.</p>
-      <Link to="/events/new?category=help" className="inline-flex min-h-12 items-center rounded-[18px] bg-pine px-5 font-bold text-milk">
+      <Link to="/events/new?category=help" className="inline-flex min-h-14 items-center rounded-xl bg-pine px-5 font-medium text-milk">
         Попросить или предложить помощь
       </Link>
       {events.length === 0 ? <p>Таких событий пока нет.</p> : null}
       <ul className="space-y-3">
         {events.map((event) => (
           <li key={event.id}>
-            <Link to={`/events/${event.id}`} className="text-xl font-bold text-spruce">{event.title}</Link>
+            <Link to={`/events/${event.id}`} className="text-xl font-medium text-spruce">{event.title}</Link>
             <p>{event.description}</p>
           </li>
         ))}
@@ -89,15 +89,15 @@ export const FavoritesPage = () => {
   }, [profile])
 
   if (!profile) {
-    return <Notice>Избранное хранится в базе. Сейчас вы не вошли, отметка не сохранена. <Link to="/auth" className="font-bold">Войти</Link></Notice>
+    return <Notice>Избранное хранится в базе. Сейчас вы не вошли, отметка не сохранена. <Link to="/auth" className="font-medium">Войти</Link></Notice>
   }
   const eventMarks = favorites.filter((item) => item.targetType === "event")
   const listingMarks = favorites.filter((item) => item.targetType === "listing")
   return (
-    <div className="glass space-y-4 p-5">
+    <div className="plaque space-y-4 p-5">
       <h1 className="text-4xl text-pine">Избранное</h1>
       {message ? <Notice>{message}</Notice> : null}
-      <h2 className="text-2xl font-extrabold">События</h2>
+      <h2 className="text-2xl font-medium">События</h2>
       {eventMarks.length === 0 ? <p>Пусто.</p> : null}
       <ul>
         {eventMarks.map((mark) => {
@@ -105,7 +105,7 @@ export const FavoritesPage = () => {
           return <li key={mark.id}>{event ? <Link to={`/events/${event.id}`}>{event.title}</Link> : "Событие скрыто или удалено"}</li>
         })}
       </ul>
-      <h2 className="text-2xl font-extrabold">Объявления</h2>
+      <h2 className="text-2xl font-medium">Объявления</h2>
       {listingMarks.length === 0 ? <p>Пусто.</p> : null}
       <ul>
         {listingMarks.map((mark) => {
@@ -120,9 +120,9 @@ export const FavoritesPage = () => {
 export const NotFoundPage = () => {
   usePageTitle("Страница не найдена")
   return (
-    <div className="glass space-y-3 p-5">
+    <div className="plaque space-y-3 p-5">
       <h1 className="text-4xl text-pine">Такой страницы нет</h1>
-      <Link to="/" className="font-bold text-spruce">На главную</Link>
+      <Link to="/" className="font-medium text-spruce">На главную</Link>
     </div>
   )
 }

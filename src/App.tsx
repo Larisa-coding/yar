@@ -16,7 +16,6 @@ import { MeetPage, NeighborsPage } from "./pages/NeighborsPage"
 import { NotificationsPage } from "./pages/NotificationsPage"
 import { ProfilePage } from "./pages/ProfilePage"
 import { AuthProvider } from "./state/AuthProvider"
-import { SeasonProvider } from "./state/SeasonProvider"
 import { SettingsProvider } from "./state/SettingsProvider"
 
 const MapPage = lazy(() => import("./pages/MapPage").then((module) => ({ default: module.MapPage })))
@@ -24,8 +23,7 @@ const MapPage = lazy(() => import("./pages/MapPage").then((module) => ({ default
 export const App = () => (
   <ErrorBoundary>
     <SettingsProvider>
-      <SeasonProvider>
-        <AuthProvider>
+      <AuthProvider>
           <BrowserRouter>
             <AppShell>
               <Suspense fallback={<p className="text-lg">Открываем…</p>}>
@@ -55,8 +53,7 @@ export const App = () => (
               </Suspense>
             </AppShell>
           </BrowserRouter>
-        </AuthProvider>
-      </SeasonProvider>
+      </AuthProvider>
     </SettingsProvider>
   </ErrorBoundary>
 )

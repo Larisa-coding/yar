@@ -97,7 +97,7 @@ export const ListingFormPage = () => {
   }
 
   return (
-    <form className="glass mx-auto max-w-2xl space-y-4 p-5" onSubmit={(event) => void handleSubmit(event)} noValidate>
+    <form className="plaque mx-auto max-w-2xl space-y-4 p-5" onSubmit={(event) => void handleSubmit(event)} noValidate>
       <h1 className="text-4xl text-pine">{id ? "Изменить объявление" : "Новое объявление"}</h1>
       {notice ? <Notice>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>

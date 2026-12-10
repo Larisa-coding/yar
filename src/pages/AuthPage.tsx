@@ -65,20 +65,20 @@ export const AuthPage = () => {
     <div className="mx-auto max-w-xl space-y-5 pr-20 md:pr-0">
       <h1 className="text-4xl text-pine">Войти</h1>
       <p>Вход через Яндекс или по почте. Если Яндекс в базе не включён, кнопка прямо говорит об этом.</p>
-      {signedIn ? <Notice tone="ok">Вы уже вошли{email ? ` как ${email}` : ""}. <Link to="/profile" className="font-bold">Открыть профиль</Link></Notice> : null}
+      {signedIn ? <Notice tone="ok">Вы уже вошли{email ? ` как ${email}` : ""}. <Link to="/profile" className="font-medium">Открыть профиль</Link></Notice> : null}
       {notice ? <Notice>{notice}</Notice> : null}
-      <div className="glass space-y-4 p-5">
+      <div className="plaque space-y-4 p-5">
         <Button type="button" onClick={() => void handleYandex()}>Войти через Яндекс</Button>
       </div>
       <h2 className="text-3xl text-pine">Или по почте</h2>
-      <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSend(event)}>
+      <form className="plaque space-y-4 p-5" onSubmit={(event) => void handleSend(event)}>
         <Field label="Электронная почта">
           <TextInput type="email" autoComplete="email" value={address} onChange={(event) => setAddress(event.target.value)} />
         </Field>
         <Button type="submit">Получить письмо</Button>
       </form>
       {sent ? (
-        <form className="glass space-y-4 p-5" onSubmit={(event) => void handleCode(event)}>
+        <form className="plaque space-y-4 p-5" onSubmit={(event) => void handleCode(event)}>
           <Field label="Код из письма" hint="Можно вместо этого просто нажать ссылку в письме.">
             <TextInput inputMode="numeric" value={code} onChange={(event) => setCode(event.target.value)} />
           </Field>

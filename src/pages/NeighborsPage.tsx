@@ -52,16 +52,16 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
     <div className="space-y-5">
       <h1 className="text-4xl text-pine">{title}</h1>
       <p className="max-w-3xl text-lg leading-relaxed">{intro}</p>
-      <label className="block font-bold">
+      <label className="block font-medium">
         Поиск по имени, улице, занятию
-        <input className="mt-2 min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input className="mt-2 min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${filter === "" ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter("")}>
+        <button type="button" className={`chip ${filter === "" ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter("")}>
           Все
         </button>
         {settings.neighborFilters.map((item) => (
-          <button key={item} type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${filter === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter(item)}>
+          <button key={item} type="button" className={`chip ${filter === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter(item)}>
             {item}
           </button>
         ))}
@@ -72,11 +72,11 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shown.map((person) => (
-            <article key={person.id} id={person.id} className="glass p-5 shadow-soft">
+            <article key={person.id} id={person.id} className="plaque p-5 shadow-soft">
               <div className="flex items-center gap-3">
-                {person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-full bg-sage font-bold">Яр</span>}
+                {person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-full bg-sage font-medium">Яр</span>}
                 <div>
-                  <h2 className="text-2xl font-extrabold">{person.displayName}</h2>
+                  <h2 className="text-2xl font-medium">{person.displayName}</h2>
                   <p>{person.streetName || "Улица скрыта"}</p>
                 </div>
               </div>

@@ -13,6 +13,7 @@ import { MarketPage } from "./pages/MarketPage"
 import { MeetPage, NeighborsPage } from "./pages/NeighborsPage"
 import { NotificationsPage } from "./pages/NotificationsPage"
 import { ProfilePage } from "./pages/ProfilePage"
+import { ThanksPage } from "./pages/ThanksPage"
 import { AuthProvider } from "./state/AuthProvider"
 import { SettingsProvider } from "./state/SettingsProvider"
 
@@ -44,6 +45,7 @@ export const App = () => (
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />
+                  <Route path="/thanks" element={<ThanksPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

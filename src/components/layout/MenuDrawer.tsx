@@ -49,7 +49,12 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
         <Link to="/notifications" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
           Уведомления
         </Link>
-        <p className="mt-auto pt-6 text-sm text-muted">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>
+        <div className="mt-auto pt-6">
+          <Link to="/thanks" className="block rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+            Поблагодарить разработчика
+          </Link>
+          <p className="px-3 pt-3 text-sm text-muted">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>
+        </div>
       </nav>
     </div>
   )

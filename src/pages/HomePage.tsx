@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { demoExamples } from "../content/demoExamples"
-import { Grain } from "../components/layout/Grain"
-import { VillageArt } from "../components/layout/VillageArt"
+import { SettlementPlan } from "../components/layout/SettlementPlan"
 import { EventCardView } from "../components/events/EventCardView"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
@@ -33,30 +32,17 @@ export const HomePage = () => {
   })
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-10">
+    <div className="flex w-full min-w-0 flex-col gap-12">
       <section
-        className="relative left-1/2 -mt-4 min-h-[calc(100svh-12.5rem)] w-screen max-w-[100vw] -translate-x-1/2 md:min-h-[calc(100svh-8.5rem)]"
+        className="relative left-1/2 -mt-8 min-h-[calc(100svh-11rem)] w-screen max-w-[100vw] -translate-x-1/2 md:-mt-10 md:min-h-[calc(100svh-8rem)]"
         aria-label="Главный экран"
       >
-        <div className="absolute inset-0 overflow-hidden">
-          <VillageArt cover />
-          <Grain fixed={false} />
-        </div>
-        <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-start px-4 pb-28 pt-1 md:min-h-[calc(100svh-8.5rem)] md:justify-center md:py-6">
-          <div className="w-full max-w-xl rounded-[32px] border border-white/75 bg-milk/50 px-4 py-3 text-center text-ink shadow-[0_24px_60px_rgba(78,91,63,0.12)] backdrop-blur-sm md:px-10 md:py-5">
-            <p className="text-pretty text-base leading-snug text-muted">{settings.heroPhrase}</p>
-            <h1 className="mt-1 text-[1.85rem] leading-[1.25] md:text-[2.9rem] md:leading-[1.2]">{settings.heroTitle}</h1>
-            <h2 className="mt-1 text-[1.28rem] leading-snug md:text-[2rem]">{settings.welcomeTitle}</h2>
-            <div className="flex justify-center py-1.5 md:py-2">
-              <ProposeButton />
-            </div>
-            <p className="mx-auto max-w-prose text-pretty text-base leading-snug md:text-lg">{settings.welcomeText}</p>
-            {visible.length === 0 ? (
-              <p className="mx-auto mt-1 max-w-[11rem] text-pretty text-base leading-snug md:mt-2 md:max-w-prose md:text-lg">
-                Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
-              </p>
-            ) : null}
-          </div>
+        <SettlementPlan />
+        <div className="relative z-10 flex min-h-[calc(100svh-11rem)] flex-col items-center justify-center gap-6 px-4 py-16 md:min-h-[calc(100svh-8rem)]">
+          <h1 className="plaque w-full max-w-lg px-5 py-4 text-center text-lg font-normal leading-snug text-ink md:px-8 md:py-5 md:text-xl">
+            {settings.heroPhrase}
+          </h1>
+          <ProposeButton />
         </div>
       </section>
 
@@ -68,20 +54,26 @@ export const HomePage = () => {
             <EventCardView key={event.id} event={event} />
           ))}
         </section>
-      ) : null}
+      ) : (
+        <div className="plaque mx-auto w-full max-w-xl px-6 py-8 text-center">
+          <p className="text-lg leading-relaxed">
+            Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
+          </p>
+        </div>
+      )}
 
       {demoExamplesEnabled ? (
-        <section aria-label="Учебные примеры" className="w-full space-y-3 text-center">
+        <section aria-label="Учебные примеры" className="w-full space-y-4">
           <h2 className="text-2xl">Учебные примеры</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {demoExamples.map((example) => (
-              <article key={example.id} className="glass border-2 border-dashed border-gold p-5 text-left">
-                <p className="font-bold text-clay">Пример, не публикация</p>
+              <article key={example.id} className="plaque border-dashed p-5 text-left">
+                <p className="font-medium text-spruce">Пример, не публикация</p>
                 <h3 className="mt-2 text-xl">{example.title}</h3>
                 <p className="mt-2">{example.when}</p>
                 <p>{example.place}</p>
                 <p className="mt-2">{example.summary}</p>
-                <p className="mt-2 font-semibold">{example.people}</p>
+                <p className="mt-2 font-medium">{example.people}</p>
               </article>
             ))}
           </div>
@@ -94,10 +86,12 @@ export const HomePage = () => {
 const ProposeButton = () => (
   <Link
     to="/events/new"
-    className="flex h-[128px] w-[128px] shrink-0 flex-col items-center justify-center rounded-full border border-white/85 bg-white/35 px-3 text-center text-pine shadow-[0_18px_40px_rgba(78,91,63,0.16)] backdrop-blur-2xl transition duration-300 hover:-translate-y-1 hover:bg-white/55 md:h-[176px] md:w-[176px]"
+    className="inline-flex min-h-[4.5rem] w-full max-w-lg items-center justify-center gap-3 rounded-2xl bg-pine px-6 text-lg font-medium text-milk shadow-soft transition hover:bg-spruce"
     aria-label="Предложить событие"
   >
-    <span className="font-display text-5xl leading-none md:text-6xl">+</span>
-    <span className="mt-1 max-w-[9rem] text-sm font-bold leading-tight md:max-w-[11rem] md:text-base">Предложить событие</span>
+    <span className="text-3xl font-light leading-none" aria-hidden>
+      +
+    </span>
+    <span>Предложить событие</span>
   </Link>
 )

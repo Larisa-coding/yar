@@ -1,0 +1,38 @@
+.leaflet-container {
+  background: #e6ebf2;
+  font-family: Onest, system-ui, sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  border: 1px solid rgba(20, 24, 32, 0.12);
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(20, 24, 32, 0.08);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  color: #141820;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+}
+
+.leaflet-bar {
+  overflow: hidden;
+  border: 1px solid rgba(20, 24, 32, 0.14) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 20px rgba(20, 24, 32, 0.06) !important;
+}
+
+.leaflet-bar a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  color: #141820 !important;
+  border-color: rgba(20, 24, 32, 0.12) !important;
+}

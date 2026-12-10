@@ -67,7 +67,7 @@ export const MapPage = () => {
             key={id}
             type="button"
             aria-pressed={active[id]}
-            className={`min-h-12 rounded-full px-4 py-2 font-bold ${active[id] ? "bg-pine text-milk" : "bg-white"}`}
+            className={`chip ${active[id] ? "bg-pine text-milk" : "bg-white"}`}
             onClick={() => setActive((current) => ({ ...current, [id]: !current[id] }))}
           >
             {label}
@@ -96,11 +96,11 @@ export const MapPage = () => {
       />
       {settings.mapAdminNote ? <p>{settings.mapAdminNote}</p> : null}
       <section>
-        <h2 className="text-2xl font-extrabold">События без точки</h2>
+        <h2 className="text-2xl font-medium">События без точки</h2>
         {unplaced.length === 0 ? <p className="mt-2">Все опубликованные события либо на карте, либо их ещё нет.</p> : null}
         <ul className="mt-2 space-y-2">
           {unplaced.map((event) => (
-            <li key={event.id} className="glass p-3">
+            <li key={event.id} className="plaque p-3">
               {event.title}. {event.locationText}. Улица текстом не превращается в координату.
             </li>
           ))}

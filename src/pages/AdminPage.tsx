@@ -57,7 +57,7 @@ export const AdminPage = () => {
 
   if (!configured) {
     return (
-      <div className="glass space-y-3 p-5">
+      <div className="plaque space-y-3 p-5">
         <h1 className="text-4xl text-pine">Админка закрыта</h1>
         <Notice tone="warn">База не подключена. Роль администратора отсюда назначить нельзя, и панель не открывается.</Notice>
       </div>
@@ -66,16 +66,16 @@ export const AdminPage = () => {
   if (loading) return <Notice>Проверяем права…</Notice>
   if (!profile) {
     return (
-      <div className="glass space-y-3 p-5">
+      <div className="plaque space-y-3 p-5">
         <h1 className="text-4xl text-pine">Админка закрыта</h1>
         <Notice>Войдите под учётной записью с ролью администратора. Назначить её себе при регистрации нельзя.</Notice>
-        <Link to="/auth" className="font-bold text-spruce">Войти</Link>
+        <Link to="/auth" className="font-medium text-spruce">Войти</Link>
       </div>
     )
   }
   if (profile.role !== "admin") {
     return (
-      <div className="glass space-y-3 p-5">
+      <div className="plaque space-y-3 p-5">
         <h1 className="text-4xl text-pine">Недостаточно прав</h1>
         <Notice>Эта страница только для роли admin в базе. Имя и почта сами её не открывают.</Notice>
       </div>
@@ -83,11 +83,11 @@ export const AdminPage = () => {
   }
 
   return (
-    <div className="glass space-y-5 p-5">
+    <div className="plaque space-y-5 p-5">
       <h1 className="text-4xl text-pine">Админка</h1>
       <div className="flex flex-wrap gap-2">
         {tabs.map((item) => (
-          <button key={item} type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${tab === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(item)}>
+          <button key={item} type="button" className={`chip ${tab === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(item)}>
             {item}
           </button>
         ))}
@@ -95,21 +95,21 @@ export const AdminPage = () => {
       {notice ? <Notice>{notice}</Notice> : null}
       {tab === "обзор" ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <article className="glass p-4"><p className="text-3xl font-extrabold">{people.length}</p><p>Жителей в базе</p></article>
-          <article className="glass p-4"><p className="text-3xl font-extrabold">{pendingEvents.length}</p><p>Событий ждут проверки</p></article>
-          <article className="glass p-4"><p className="text-3xl font-extrabold">{pendingListings.length}</p><p>Объявлений ждут проверки</p></article>
-          <article className="glass p-4"><p className="text-3xl font-extrabold">{reports.filter((item) => item.status === "open").length}</p><p>Открытых жалоб</p></article>
+          <article className="plaque p-4"><p className="text-3xl font-medium">{people.length}</p><p>Жителей в базе</p></article>
+          <article className="plaque p-4"><p className="text-3xl font-medium">{pendingEvents.length}</p><p>Событий ждут проверки</p></article>
+          <article className="plaque p-4"><p className="text-3xl font-medium">{pendingListings.length}</p><p>Объявлений ждут проверки</p></article>
+          <article className="plaque p-4"><p className="text-3xl font-medium">{reports.filter((item) => item.status === "open").length}</p><p>Открытых жалоб</p></article>
         </div>
       ) : null}
       {tab === "события" ? (
-        <div className="glass space-y-3 p-5">
+        <div className="plaque space-y-3 p-5">
           <Field label="Причина отказа">
             <TextInput value={reason} onChange={(event) => setReason(event.target.value)} />
           </Field>
           {pendingEvents.length === 0 ? <p>Очередь пуста.</p> : null}
           {pendingEvents.map((event) => (
-            <article key={event.id} className="space-y-2 glass p-4">
-              <h2 className="text-xl font-extrabold">{event.title}</h2>
+            <article key={event.id} className="space-y-2 plaque p-4">
+              <h2 className="text-xl font-medium">{event.title}</h2>
               <p>{eventStatusLabel[event.status]}</p>
               <p>{event.description}</p>
               <div className="flex flex-wrap gap-2">
@@ -123,10 +123,10 @@ export const AdminPage = () => {
         </div>
       ) : null}
       {tab === "жители" ? (
-        <div className="glass space-y-3 p-5">
+        <div className="plaque space-y-3 p-5">
           {people.map((person) => (
-            <article key={person.id} className="space-y-2 glass p-4">
-              <h2 className="text-xl font-extrabold">{person.displayName}</h2>
+            <article key={person.id} className="space-y-2 plaque p-4">
+              <h2 className="text-xl font-medium">{person.displayName}</h2>
               <p>{person.role} · {person.status} · {person.profilePublished ? "карточка открыта" : "карточка скрыта"}</p>
               <p>Телефон и номер дома здесь не показываются.</p>
               <div className="flex flex-wrap gap-2">
@@ -149,10 +149,10 @@ export const AdminPage = () => {
         </div>
       ) : null}
       {tab === "объявления" ? (
-        <div className="glass space-y-3 p-5">
+        <div className="plaque space-y-3 p-5">
           {pendingListings.map((item) => (
-            <article key={item.id} className="space-y-2 glass p-4">
-              <h2 className="text-xl font-extrabold">{item.title}</h2>
+            <article key={item.id} className="space-y-2 plaque p-4">
+              <h2 className="text-xl font-medium">{item.title}</h2>
               <p>{listingStatusLabel[item.status]}</p>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => void setListingStatus(item.id, "published").then((result) => { setNotice(result.ok ? "Объявление опубликовано." : result.message); if (result.ok) void load() })}>Опубликовать</Button>
@@ -168,7 +168,7 @@ export const AdminPage = () => {
           {messages.map((line) => {
             const id = line.split(" ")[0]
             return (
-              <li key={line} className="glass p-3">
+              <li key={line} className="plaque p-3">
                 <p>{line}</p>
                 <Button tone="quiet" onClick={() => void moderateMessage(id, "hidden", "Скрыто председателем").then((result) => setNotice(result.ok ? "Сообщение скрыто." : result.message))}>Скрыть</Button>
               </li>
@@ -179,7 +179,7 @@ export const AdminPage = () => {
       {tab === "жалобы" ? (
         <ul className="space-y-2">
           {reports.map((report) => (
-            <li key={report.id} className="glass p-3">
+            <li key={report.id} className="plaque p-3">
               <p>{report.targetType}: {report.reason}</p>
               <p>{report.status}</p>
               <Button tone="quiet" onClick={() => void setReportStatus(report.id, "reviewed").then(() => void load())}>Разобрано</Button>
@@ -188,13 +188,7 @@ export const AdminPage = () => {
         </ul>
       ) : null}
       {tab === "настройки" ? (
-        <div className="glass space-y-3 p-5">
-          <Field label="Зима или лето для всех">
-            <select className="min-h-12 w-full rounded-[18px] border border-line/30 bg-milk px-4" value={draft.seasonTheme} onChange={(event) => setDraft({ ...draft, seasonTheme: event.target.value === "summer" ? "summer" : "winter" })}>
-              <option value="winter">Зима</option>
-              <option value="summer">Лето</option>
-            </select>
-          </Field>
+        <div className="plaque space-y-3 p-5">
           <Field label="Приветствие">
             <TextArea value={draft.welcomeText} onChange={(event) => setDraft({ ...draft, welcomeText: event.target.value })} />
           </Field>

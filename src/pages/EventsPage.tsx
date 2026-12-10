@@ -50,7 +50,7 @@ export const EventsPage = () => {
             ["mine", "Мои"]
           ] as const
         ).map(([id, label]) => (
-          <button key={id} type="button" className={`min-h-12 rounded-full px-4 py-2 font-bold ${tab === id ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(id)}>
+          <button key={id} type="button" className={`chip ${tab === id ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(id)}>
             {label}
           </button>
         ))}
@@ -58,7 +58,7 @@ export const EventsPage = () => {
       {message ? <Notice tone="bad">{message}</Notice> : null}
       {tab === "mine" && !profile ? <Notice>Войдите, чтобы увидеть свои события. Список не подменяем.</Notice> : null}
       {shown.length === 0 ? (
-        <EmptyState title="Здесь пока пусто" text="Когда появятся публикации, они встанут в эту ленту." action={<Link to="/events/new" className="font-bold text-spruce">Предложить событие</Link>} />
+        <EmptyState title="Здесь пока пусто" text="Когда появятся публикации, они встанут в эту ленту." action={<Link to="/events/new" className="font-medium text-spruce">Предложить событие</Link>} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shown.map((event) => (

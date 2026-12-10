@@ -6,6 +6,7 @@ import { villageBounds, villageCenter, villagePolygon } from "../../content/vill
 import type { EventCard, HouseMarker, MapMode, PublicNeighbor, SchemaBounds, Street } from "../../domain/models"
 import { formatEventWhen } from "../../lib/time"
 import "leaflet/dist/leaflet.css"
+import "./leaflet-theme.css"
 
 type VillageMapProps = {
   events: EventCard[]
@@ -26,12 +27,12 @@ type VillageMapProps = {
   heightClass?: string
 }
 
-const markerIcon = (label: string, background: string) =>
+const markerIcon = (label: string, background: string, color = "#141820") =>
   L.divIcon({
     className: "",
-    html: `<div style="display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:${background};color:#24312c;font-weight:800;box-shadow:0 8px 18px rgba(36,49,44,.15)">${label}</div>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 18]
+    html: `<div style="display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:${background};color:${color};font:500 13px Onest,sans-serif;border:1px solid rgba(20,24,32,.28);box-shadow:0 6px 16px rgba(20,24,32,.08)">${label}</div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
   })
 
 const isFresh = (event: EventCard) => Date.now() - new Date(event.createdAt).getTime() < 7 * 24 * 60 * 60 * 1000
@@ -100,7 +101,7 @@ export const VillageMap = ({
   const overlayBounds = schemaBounds ?? villageBounds
 
   return (
-    <div className="glass relative overflow-hidden">
+    <div className="plaque relative overflow-hidden">
       <MapContainer
         center={[villageCenter.lat, villageCenter.lng]}
         zoom={15}
@@ -120,7 +121,7 @@ export const VillageMap = ({
           />
         ) : null}
         {showTiles ? <AttributionControl position="bottomleft" prefix={false} /> : null}
-        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#3E6B58", weight: 2, fillOpacity: 0.08 }} /> : null}
+        {mode !== "schema" ? <Polygon positions={villagePolygon} pathOptions={{ color: "#2f5fe0", weight: 1.5, fillOpacity: 0.06 }} /> : null}
         {schemaUrl && mode !== "osm" ? (
           <ImageOverlay url={schemaUrl} bounds={[[overlayBounds.south, overlayBounds.west], [overlayBounds.north, overlayBounds.east]]} opacity={0.92} />
         ) : null}
@@ -129,7 +130,7 @@ export const VillageMap = ({
             <Polyline
               key={street.id}
               positions={street.geometry.coordinates.map(([lng, lat]) => [lat, lng])}
-              pathOptions={{ color: "#2F5344", weight: 4 }}
+              pathOptions={{ color: "#141820", weight: 2 }}
             />
           ) : null
         )}
@@ -137,7 +138,7 @@ export const VillageMap = ({
           <Marker
             key={house.id}
             position={[house.approximateLat, house.approximateLng]}
-            icon={markerIcon(house.houseLabel.slice(0, 2), "#E8D9C6")}
+            icon={markerIcon(house.houseLabel.slice(0, 2), "#ffffff")}
             draggable={Boolean(onHouseMove)}
             eventHandlers={onHouseMove ? {
               dragend: (event) => {
@@ -157,14 +158,14 @@ export const VillageMap = ({
           const first = group[0]
           if (first.streetLat === null || first.streetLng === null) return null
           return (
-            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={markerIcon(group.length > 1 ? String(group.length) : "★", isFresh(first) ? "#C4A15A" : "#F6F3EE")}>
+            <Marker key={first.streetId ?? first.id} position={[first.streetLat, first.streetLng]} icon={markerIcon(group.length > 1 ? String(group.length) : "●", isFresh(first) ? "#2f5fe0" : "#ffffff", isFresh(first) ? "#ffffff" : "#141820")}>
               <Popup>
                 {group.map((event) => (
                   <div key={event.id} className="mb-2">
                     <strong>{event.title}</strong>
                     <p>{formatEventWhen(event)}</p>
                     <p>{event.authorName}</p>
-                    <p>{event.description.slice(0, 140)}</p>
+                    <p>{event.description}</p>
                     <Link to={`/events/${event.id}`}>Подробнее</Link>
                   </div>
                 ))}
@@ -173,7 +174,7 @@ export const VillageMap = ({
           )
         })}
         {homes.map((person) => (
-          <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("⌂", "#B7CBBC")}>
+          <Marker key={person.id} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("⌂", "#ffffff")}>
             <Popup>
               <strong>{person.displayName}</strong>
               <p>{person.streetName || "Улица скрыта"}</p>
@@ -187,7 +188,7 @@ export const VillageMap = ({
         {services
           .filter(() => !showHomes)
           .map((person) => (
-            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("✦", "#F6E7B2")}>
+            <Marker key={`service-${person.id}`} position={[person.approximateMapLat ?? 0, person.approximateMapLng ?? 0]} icon={markerIcon("✦", "#e6eefc")}>
               <Popup>
                 <strong>{person.displayName}</strong>
                 <p>{person.services}</p>
@@ -195,7 +196,7 @@ export const VillageMap = ({
               </Popup>
             </Marker>
           ))}
-        {pin ? <Marker position={[pin.lat, pin.lng]} icon={markerIcon("●", "#ea5617")} /> : null}
+        {pin ? <Marker position={[pin.lat, pin.lng]} icon={markerIcon("●", "#141820", "#ffffff")} /> : null}
         {pin ? <Recenter lat={pin.lat} lng={pin.lng} /> : null}
         {onMapClick ? (
           <ClickCatcher
@@ -206,7 +207,7 @@ export const VillageMap = ({
       {coarse && !active ? (
         <button
           type="button"
-          className="absolute left-16 right-3 top-3 z-[500] rounded-full bg-white px-4 py-3 text-center font-bold text-spruce shadow-soft"
+          className="absolute left-16 right-3 top-3 z-[500] rounded-xl border border-line/15 bg-white px-4 py-3 text-center font-medium text-ink shadow-soft"
           onClick={() => setActive(true)}
         >
           Нажмите, чтобы двигать карту

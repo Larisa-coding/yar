@@ -106,14 +106,14 @@ export const ChatPage = () => {
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <h1 className="text-4xl text-pine">Болталка</h1>
       <label className="block space-y-2">
-        <span className="block text-lg font-bold text-ink">Поиск по сообщениям</span>
+        <span className="block text-lg font-medium text-ink">Поиск по сообщениям</span>
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Слово из ленты"
           aria-label="Поиск по сообщениям"
-          className="min-h-14 w-full rounded-[18px] border-2 border-pine/40 bg-white px-4 py-3 text-lg text-ink outline-none focus-visible:border-spruce"
+          className="min-h-14 w-full rounded-xl border border-line/15 bg-white px-4 py-3 text-lg text-ink outline-none focus-visible:border-spruce"
         />
       </label>
       {!supabaseConfigured ? (
@@ -121,7 +121,7 @@ export const ChatPage = () => {
       ) : null}
       {!profile ? (
         <Notice>
-          Гость читает публичные сообщения и может их искать. Писать нельзя. <Link to="/auth" className="font-bold">Войти</Link>
+          Гость читает публичные сообщения и может их искать. Писать нельзя. <Link to="/auth" className="font-medium">Войти</Link>
         </Notice>
       ) : null}
       {profile ? <p>{live ? "Лента обновляется сама." : "Живое обновление ещё не подтвердилось. Лента читается при открытии."}</p> : null}
@@ -133,8 +133,8 @@ export const ChatPage = () => {
       <div className="space-y-3">
         {!needle && visible.length === 0 ? <p>{profile ? "Пока тишина. Можно написать первым." : "Публичных сообщений пока нет."}</p> : null}
         {visible.map((item) => (
-          <article key={item.id} className="glass p-4 shadow-soft">
-            <p className="font-bold">{item.authorName}</p>
+          <article key={item.id} className="plaque p-4 shadow-soft">
+            <p className="font-medium">{item.authorName}</p>
             <p className="whitespace-pre-wrap">{item.message}</p>
             <p className="mt-1 text-ink/70">{irkutskClock(item.createdAt)}</p>
             {profile ? (
@@ -160,11 +160,11 @@ export const ChatPage = () => {
           </article>
         ))}
       </div>
-      <div className="glass space-y-3 p-4">
-        <label className="block font-bold">
+      <div className="plaque space-y-3 p-4">
+        <label className="block font-medium">
           Сообщение
           <textarea
-            className="mt-2 min-h-24 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3 disabled:opacity-60"
+            className="mt-2 min-h-32 w-full rounded-xl border border-line/15 bg-white px-4 py-3 disabled:opacity-60"
             value={text}
             maxLength={1000}
             disabled={!profile}

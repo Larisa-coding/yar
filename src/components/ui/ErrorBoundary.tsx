@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children
     return (
       <div className="mx-auto max-w-xl px-4 py-10">
-        <h1 className="text-3xl font-extrabold text-spruce">Страница споткнулась</h1>
+        <h1 className="text-3xl font-medium text-spruce">Страница споткнулась</h1>
         <p className="mt-3 text-lg">Обновите её. Из-за этой ошибки ничего не опубликовано.</p>
         <Button className="mt-5" onClick={() => window.location.reload()}>
           Обновить

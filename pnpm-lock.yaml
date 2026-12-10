@@ -8,12 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/cormorant-garamond':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/ubuntu':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource/onest':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@supabase/supabase-js':
         specifier: ^2.88.0
         version: 2.120.0
@@ -312,11 +309,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/cormorant-garamond@5.3.1':
-    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
-
-  '@fontsource/ubuntu@5.3.1':
-    resolution: {integrity: sha512-AZ5H+B8rfUn9to13UsIG5olX+PX4f6kEMXqcHdL37n4cQqui8eL5aFvv/DnpLjJkpmZU4vK90yuUuGkUISlANQ==}
+  '@fontsource/onest@5.3.2':
+    resolution: {integrity: sha512-71KtKtNMC+9uKX7A6y4pOnfO9SKfiIb7zpOpTFme1ZnTo3V2kxgMrsw990kAogutUBUqW0kntA59ruDl/0z2pw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1288,9 +1282,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/cormorant-garamond@5.3.1': {}
-
-  '@fontsource/ubuntu@5.3.1': {}
+  '@fontsource/onest@5.3.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

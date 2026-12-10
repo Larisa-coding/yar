@@ -13,8 +13,7 @@
     "test:phone": "node --test server/phone-auth.test.mjs"
   },
   "dependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.1",
-    "@fontsource/ubuntu": "^5.3.1",
+    "@fontsource/onest": "^5.3.2",
     "@supabase/supabase-js": "^2.88.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.561.0",

@@ -103,9 +103,10 @@ export const EventPage = () => {
 
   const mine = profile?.id === event.authorId
   return (
-    <article className="glass mx-auto max-w-3xl space-y-5 p-5">
-      <p className="font-bold text-spruce">{eventStatusLabel[event.status] ?? event.status}</p>
-      <h1 className="text-4xl font-extrabold">{event.title}</h1>
+    <article className="plaque mx-auto max-w-3xl space-y-5 p-5">
+      {event.coverUrl ? <img src={event.coverUrl} alt="" className="aspect-[16/9] w-full rounded-lg object-cover" /> : null}
+      <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p>
+      <h1 className="text-4xl font-medium">{event.title}</h1>
       <p className="text-xl">{formatEventWhen(event)}</p>
       <p>{event.streetName || event.locationText}</p>
       <p>Ведёт {event.authorName}{event.authorStreetLabel ? `, ${event.authorStreetLabel}` : ""}</p>
@@ -130,7 +131,7 @@ export const EventPage = () => {
         >
           {favoriteId ? "В избранном" : "В избранное"}
         </Button>
-        {mine ? <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-bold">Изменить</Link> : null}
+        {mine ? <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-xl border border-line/15 bg-white px-5 font-medium">Изменить</Link> : null}
         {mine && (event.status === "pending" || event.status === "published") ? (
           <Button tone="quiet" onClick={() => void handleStatus("cancelled")}>Отменить событие</Button>
         ) : null}
@@ -143,11 +144,11 @@ export const EventPage = () => {
       </div>
       {(mine || profile?.role === "admin") && roster.length > 0 ? (
         <section>
-          <h2 className="text-2xl font-extrabold">Кто откликнулся</h2>
+          <h2 className="text-2xl font-medium">Кто откликнулся</h2>
           <ul className="mt-3 space-y-2">
             {roster.map((person) => (
-              <li key={person.participantId} className="glass p-3">
-                <span className="font-bold">{person.displayName}</span>
+              <li key={person.participantId} className="plaque p-3">
+                <span className="font-medium">{person.displayName}</span>
                 <span className="block">{person.responseStatus === "going" ? "Придёт" : person.responseStatus === "interested" ? "Интересно" : "Не сможет"}</span>
                 <span className="block text-ink/70">{irkutskClock(person.signedAt)}</span>
               </li>
@@ -156,18 +157,18 @@ export const EventPage = () => {
         </section>
       ) : null}
       <section className="space-y-3">
-        <h2 className="text-2xl font-extrabold">Фото после встречи</h2>
+        <h2 className="text-2xl font-medium">Фото после встречи</h2>
         {photos.length === 0 ? <p>Пока пусто.</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           {photos.map((photo) => (
-            <img key={photo.id} src={photo.imageUrl} alt={photo.caption || event.title} className="w-full rounded-3xl" />
+            <img key={photo.id} src={photo.imageUrl} alt={photo.caption || event.title} className="w-full rounded-xl" />
           ))}
         </div>
         {mine ? <FileField label="Добавить фото" accept="image/jpeg,image/png,image/webp" onFile={(file) => void handlePhoto(file)} /> : null}
       </section>
       <section className="space-y-2">
-        <h2 className="text-2xl font-extrabold">Пожаловаться</h2>
-        <textarea className="min-h-24 w-full rounded-[18px] border border-line/30 bg-milk px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
+        <h2 className="text-2xl font-medium">Пожаловаться</h2>
+        <textarea className="min-h-32 w-full rounded-xl border border-line/15 bg-white px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
         <Button
           tone="quiet"
           onClick={() => {

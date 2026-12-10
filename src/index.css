@@ -13,15 +13,15 @@
     @apply bg-milk font-sans text-ink antialiased;
     max-width: 100%;
     overflow-x: clip;
+    font-variant-numeric: tabular-nums;
   }
 
   h1,
   h2,
   h3 {
-    font-family: "Cormorant Garamond", Georgia, serif;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.22;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
   }
 
   button,
@@ -29,28 +29,42 @@
   input,
   textarea,
   select {
-    @apply transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spruce;
+    @apply transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spruce;
   }
 
   ::selection {
-    background: #c3dca9;
-    color: #3b462c;
+    background: #d9e3f8;
+    color: #141820;
   }
 }
 
 @layer components {
-  .glass {
-    border-radius: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.96);
-    background-color: rgba(250, 248, 237, 0.97);
-    box-shadow: 0 20px 48px rgba(78, 91, 63, 0.1);
-    backdrop-filter: blur(18px);
+  .plaque {
+    min-width: 0;
+    overflow-wrap: break-word;
+    border-radius: 14px;
+    border: 1px solid rgba(20, 24, 32, 0.12);
+    background-color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 12px 32px rgba(20, 24, 32, 0.05);
   }
 
-  .glass .glass {
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.72);
+  .plaque .plaque {
+    background-color: #f7f9fb;
     box-shadow: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid rgba(20, 24, 32, 0.14);
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    line-height: 1.25;
   }
 }
 
@@ -87,15 +101,15 @@ html.desk-cursor select {
 }
 
 .cursor-dot {
-  width: 6px;
-  height: 6px;
-  background: #4e5b3f;
+  width: 5px;
+  height: 5px;
+  background: #2f5fe0;
 }
 
 .cursor-ring {
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(78, 91, 63, 0.55);
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(20, 24, 32, 0.4);
   transition: transform 0.35s ease;
 }
 
@@ -104,7 +118,8 @@ html.desk-cursor select {
 }
 
 .cursor-anchor.is-hot .cursor-ring {
-  transform: translate(-50%, -50%) scale(0.68);
+  transform: translate(-50%, -50%) scale(0.72);
+  border-color: #2f5fe0;
 }
 
 @media (prefers-reduced-motion: reduce) {

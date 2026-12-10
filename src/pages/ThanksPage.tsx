@@ -19,15 +19,21 @@ export const ThanksPage = () => {
           @larissa_malio
         </a>
       </p>
-      <section aria-label="Кнопка оплаты Prodamus" className="cover-glass space-y-4 px-5 py-6 text-center">
+      <section aria-label="Поблагодарить" className="cover-glass space-y-4 px-5 py-6 text-center">
         <h2 className="pb-1 text-3xl leading-[1.15]">Сказать спасибо</h2>
-        {/* PRODAMUS: вставьте свою кнопку в этот блок. Адрес оплаты сюда не подставлен. */}
-        <div
-          id="prodamus-pay"
-          className="mx-auto flex min-h-14 w-full max-w-xs items-center justify-center rounded-full border border-dashed border-[#14241c]/40 px-5 text-center font-medium"
-        >
-          Кнопка Prodamus
-        </div>
+        <img
+          src="/thanks/ozon-qr.jpg"
+          alt="QR-код для благодарности"
+          width={600}
+          height={600}
+          className="mx-auto w-full max-w-64 rounded-2xl bg-white p-2"
+        />
+        <p className="text-lg leading-relaxed">
+          или по телефону{" "}
+          <a href="tel:+79136599316" className="font-medium underline decoration-[#14241c]/40 underline-offset-4">
+            89136599316
+          </a>
+        </p>
       </section>
     </article>
   )

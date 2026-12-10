@@ -4,6 +4,7 @@ import type { Profile, ProfilePrivate } from "../domain/models"
 import { supabaseConfigured } from "../lib/env"
 import { supabase } from "../lib/supabase"
 import { createMyProfile, loadMyPrivate, loadMyProfile } from "../services/profileService"
+import { captureOAuthReturn } from "../services/sessionReturn"
 
 type AuthValue = {
   configured: boolean
@@ -13,6 +14,7 @@ type AuthValue = {
   profile: Profile | null
   privateProfile: ProfilePrivate | null
   profileError: string
+  authError: string
   refresh: () => Promise<void>
   signOut: () => Promise<string>
 }
@@ -32,6 +34,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [privateProfile, setPrivateProfile] = useState<ProfilePrivate | null>(null)
   const [profileError, setProfileError] = useState("")
+  const [authError, setAuthError] = useState("")
 
   const applySession = useCallback(async (session: Session | null) => {
     const user = session?.user ?? null
@@ -62,21 +65,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const refresh = useCallback(async () => {
+    const captured = await captureOAuthReturn()
+    setAuthError(captured.error)
     if (!supabase) {
+      setSignedIn(false)
       setLoading(false)
       return
     }
-    const { data, error } = await supabase.auth.getSession()
-    if (error) console.error(error)
-    await applySession(data.session)
+    await applySession(captured.session)
   }, [applySession])
 
   useEffect(() => {
-    void refresh()
-    if (!supabase) return
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (!supabase) {
+      void refresh()
+      return
+    }
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return
       void applySession(session)
     })
+    void refresh()
     return () => data.subscription.unsubscribe()
   }, [applySession, refresh])
 
@@ -92,12 +100,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setProfile(null)
     setPrivateProfile(null)
     setProfileError("")
+    setAuthError("")
     return ""
   }
 
   const value = useMemo(
-    () => ({ configured: supabaseConfigured, loading, signedIn, email, profile, privateProfile, profileError, refresh, signOut }),
-    [loading, signedIn, email, profile, privateProfile, profileError, refresh]
+    () => ({ configured: supabaseConfigured, loading, signedIn, email, profile, privateProfile, profileError, authError, refresh, signOut }),
+    [loading, signedIn, email, profile, privateProfile, profileError, authError, refresh]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

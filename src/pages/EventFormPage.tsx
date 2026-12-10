@@ -15,7 +15,7 @@ export const EventFormPage = () => {
   const { id } = useParams()
   const [search] = useSearchParams()
   const navigate = useNavigate()
-  const { profile, loading } = useAuth()
+  const { profile, loading, signedIn, profileError } = useAuth()
   usePageTitle(id ? "Изменить событие" : "Предложить событие")
   const [draft, setDraft] = useState<EventDraft>(emptyEventDraft(search.get("category") ?? ""))
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -83,8 +83,18 @@ export const EventFormPage = () => {
       setTone("bad")
       return
     }
-    if (!profile) {
+    if (loading) {
+      setNotice("Проверяем вход. Событие пока не отправлено.")
+      setTone("info")
+      return
+    }
+    if (!signedIn) {
       setNotice("Чтобы опубликовать событие, войдите. Сейчас вы гость, событие не отправлено.")
+      setTone("bad")
+      return
+    }
+    if (!profile) {
+      setNotice(profileError || "Сессия есть, карточки нет. Событие не отправлено.")
       setTone("bad")
       return
     }

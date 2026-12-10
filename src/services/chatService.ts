@@ -3,6 +3,29 @@ import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/resul
 import { supabase } from "../lib/supabase"
 import { validateChatMessage } from "../lib/validators"
 
+type ChatRow = {
+  id: string
+  author_id: string
+  message: string
+  created_at: string
+  author_name: string
+  avatar_url: string | null
+}
+
+const mapChat = (row: ChatRow): ChatItem => ({
+  id: row.id,
+  authorId: row.author_id,
+  message: row.message,
+  createdAt: row.created_at,
+  authorName: row.author_name,
+  avatarUrl: row.avatar_url
+})
+
+const likeNeedle = (raw: string) => {
+  const trimmed = raw.trim().slice(0, 80)
+  return `%${trimmed.replace(/[\\%_]/g, (char) => `\\${char}`)}%`
+}
+
 export const listChat = async (): Promise<Result<ChatItem[]>> => {
   if (!supabase) return ok([])
   const { data, error } = await supabase
@@ -11,16 +34,21 @@ export const listChat = async (): Promise<Result<ChatItem[]>> => {
     .order("created_at", { ascending: true })
     .limit(200)
   if (error) return fromSupabaseError(error)
-  return ok(
-    (data ?? []).map((row) => ({
-      id: row.id as string,
-      authorId: row.author_id as string,
-      message: row.message as string,
-      createdAt: row.created_at as string,
-      authorName: row.author_name as string,
-      avatarUrl: (row.avatar_url as string | null) ?? null
-    }))
-  )
+  return ok((data ?? []).map((row) => mapChat(row as ChatRow)))
+}
+
+export const searchChat = async (query: string): Promise<Result<ChatItem[]>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const needle = query.trim()
+  if (!needle) return ok([])
+  const { data, error } = await supabase
+    .from("chat_feed")
+    .select("id, author_id, message, created_at, author_name, avatar_url")
+    .ilike("message", likeNeedle(needle))
+    .order("created_at", { ascending: true })
+    .limit(200)
+  if (error) return fromSupabaseError(error)
+  return ok((data ?? []).map((row) => mapChat(row as ChatRow)))
 }
 
 export const sendChat = async (authorId: string, text: string): Promise<Result<null>> => {

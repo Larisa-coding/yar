@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Notice } from "../ui/Notice"
 import { demoExamplesEnabled } from "../../lib/env"
 import { takeYandexReturnMessage } from "../../services/yandexAuth"
+import { useAuth } from "../../state/AuthProvider"
 import { useSeason } from "../../state/SeasonProvider"
 import { CalendarDock } from "../calendar/CalendarDock"
 import { DeskCursor } from "./DeskCursor"
@@ -13,6 +14,7 @@ import { MobileNav } from "./MobileNav"
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
   const { season } = useSeason()
+  const { authError } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [yandexNotice, setYandexNotice] = useState("")
 
@@ -45,6 +47,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       ) : null}
       <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-6 md:pb-24 md:pt-8">
         {yandexNotice ? <div className="mb-4"><Notice>{yandexNotice}</Notice></div> : null}
+        {authError ? <div className="mb-4"><Notice tone="bad">{authError}</Notice></div> : null}
         {children}
       </main>
       <MobileNav />

@@ -7,7 +7,8 @@ export const supabase: SupabaseClient | null = supabaseConfigured
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
-        flowType: "pkce"
+        flowType: "pkce",
+        ...(typeof window === "undefined" ? {} : { storage: window.localStorage })
       }
     })
   : null

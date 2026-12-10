@@ -6,7 +6,7 @@ import { useSettings } from "../../state/SettingsProvider"
 
 export const Header = ({ onMenu }: { onMenu: () => void }) => {
   const { settings } = useSettings()
-  const { signedIn, profile } = useAuth()
+  const { loading, signedIn, profile } = useAuth()
   const unreadLabel = profile ? "Уведомления" : "Уведомления"
 
   return (
@@ -24,7 +24,11 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
           >
             <Bell aria-hidden />
           </Link>
-          {signedIn ? (
+          {loading ? (
+            <span className="grid h-11 min-w-11 place-items-center px-2 text-sm text-muted" aria-live="polite">
+              …
+            </span>
+          ) : signedIn ? (
             <Link to="/profile" className="hidden border border-line/20 bg-white px-4 py-2 font-semibold tracking-tight text-ink sm:inline">
               {profile?.displayName || "Профиль"}
             </Link>

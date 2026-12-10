@@ -42,19 +42,23 @@ export const HomePage = () => {
           <VillageArt cover />
           <Grain fixed={false} />
         </div>
-        <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-start gap-6 px-4 pb-28 pt-6 md:min-h-[calc(100svh-8.5rem)] md:justify-center md:gap-8 md:py-10">
-          <div className="glass w-full max-w-xl px-5 py-5 text-center text-ink md:px-10 md:py-9">
-            <p className="text-pretty text-base leading-snug text-muted md:leading-relaxed">{settings.heroPhrase}</p>
-            <h1 className="mt-2 text-[2.05rem] leading-[1.25] md:mt-4 md:text-[3.4rem] md:leading-[1.28]">{settings.heroTitle}</h1>
-            <h2 className="mt-2 text-[1.45rem] leading-snug md:mt-3 md:text-[2.35rem]">{settings.welcomeTitle}</h2>
-            <p className="mx-auto mt-3 max-w-prose text-pretty text-base leading-snug md:mt-4 md:text-lg md:leading-relaxed">{settings.welcomeText}</p>
-            {visible.length === 0 ? (
-              <p className="mx-auto mt-3 max-w-prose text-pretty text-base leading-snug md:mt-4 md:text-lg md:leading-relaxed">
-                Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
-              </p>
-            ) : null}
+        <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-start px-4 pb-28 pt-6 md:min-h-[calc(100svh-8.5rem)] md:justify-center md:py-10">
+          <div className="relative w-full max-w-xl">
+            <div className="glass w-full px-5 py-5 text-center text-ink md:px-10 md:py-9">
+              <p className="text-pretty text-base leading-snug text-muted md:leading-relaxed">{settings.heroPhrase}</p>
+              <h1 className="mt-2 text-[2.05rem] leading-[1.25] md:mt-4 md:text-[3.4rem] md:leading-[1.28]">{settings.heroTitle}</h1>
+              <h2 className="mt-2 text-[1.45rem] leading-snug md:mt-3 md:text-[2.35rem]">{settings.welcomeTitle}</h2>
+              <p className="mx-auto mt-3 max-w-prose text-pretty text-base leading-snug md:mt-4 md:text-lg md:leading-relaxed">{settings.welcomeText}</p>
+              {visible.length === 0 ? (
+                <p className="mx-auto mt-3 max-w-prose text-pretty text-base leading-snug md:mt-4 md:text-lg md:leading-relaxed">
+                  Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
+                </p>
+              ) : null}
+            </div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center md:bottom-5">
+              <ProposeButton />
+            </div>
           </div>
-          <ProposeButton />
         </div>
       </section>
 
@@ -90,14 +94,12 @@ export const HomePage = () => {
 }
 
 const ProposeButton = () => (
-  <span className="inline-flex motion-safe:animate-sway">
-    <Link
-      to="/events/new"
-      className="mx-auto flex h-[148px] w-[148px] shrink-0 flex-col items-center justify-center rounded-full border border-white bg-milk px-4 text-center text-pine shadow-[0_16px_36px_rgba(78,91,63,0.16)] transition duration-300 hover:-translate-y-1 hover:bg-white md:h-[168px] md:w-[168px]"
-      aria-label="Предложить событие"
-    >
-      <span className="font-display text-5xl leading-none">+</span>
-      <span className="mt-1 text-sm font-bold leading-tight">Предложить событие</span>
-    </Link>
-  </span>
+  <Link
+    to="/events/new"
+    className="pointer-events-auto flex h-40 w-40 shrink-0 flex-col items-center justify-center rounded-full border border-white/80 bg-milk/40 px-4 text-center text-pine shadow-[0_16px_36px_rgba(78,91,63,0.16)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:bg-milk/55 md:h-52 md:w-52"
+    aria-label="Предложить событие"
+  >
+    <span className="font-display text-5xl leading-none md:text-6xl">+</span>
+    <span className="mt-1 max-w-[9.5rem] text-sm font-bold leading-tight md:max-w-[12rem] md:text-base">Предложить событие</span>
+  </Link>
 )

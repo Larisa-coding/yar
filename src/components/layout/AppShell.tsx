@@ -33,9 +33,9 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="min-h-screen bg-milk">
-      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(195,220,169,0.5),transparent_58%)]" />
-      {motionOk ? <Grain /> : null}
-      {motionOk ? <DeskCursor /> : null}
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(195,220,169,0.28),transparent_62%)]" />
+      <Grain />
+      <DeskCursor />
       {season === "winter" && motionOk ? <Snowfall /> : null}
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
         К содержанию
@@ -47,7 +47,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
           Включены учебные примеры. Это не публикации соседей, на карту и в календарь они не попадают.
         </p>
       ) : null}
-      <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-4 md:pb-24">
+      <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-6 md:pb-24 md:pt-8">
         {children}
       </main>
       <MobileNav />

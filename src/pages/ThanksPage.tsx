@@ -19,6 +19,12 @@ export const ThanksPage = () => {
           @larissa_malio
         </a>
       </p>
+      <p className="text-lg leading-relaxed">
+        Почта:{" "}
+        <a className="font-medium text-spruce underline decoration-spruce/50 underline-offset-4" href="mailto:larisamalioris@gmail.com">
+          larisamalioris@gmail.com
+        </a>
+      </p>
       <section aria-label="Поблагодарить" className="cover-glass space-y-4 px-5 py-6 text-center">
         <h2 className="pb-1 text-3xl leading-[1.15]">Сказать спасибо</h2>
         <img

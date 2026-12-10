@@ -42,6 +42,10 @@ export default {
           "0%": { transform: "rotate(-0.8deg)" },
           "100%": { transform: "rotate(0.8deg)" }
         },
+        drift: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "50%": { transform: "translateX(28px)" }
+        },
         grain: {
           "0%": { backgroundPosition: "0 0" },
           "100%": { backgroundPosition: "120px 70px" }
@@ -51,6 +55,7 @@ export default {
         fall: "fall linear infinite",
         twinkle: "twinkle 2.4s ease-in-out infinite",
         sway: "sway 7s ease-in-out infinite alternate",
+        drift: "drift 22s ease-in-out infinite",
         grain: "grain 18s linear infinite"
       }
     }

@@ -127,12 +127,14 @@ export const createListing = async (
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const message = firstError(validateListingDraft(draft))
   if (message) return fail("validation", message)
-  const { data, error } = await supabase
-    .from("listings")
-    .insert({ ...toPayload(draft, authorId, imageUrl), status: "pending" })
-    .select("id, status")
-    .single()
-  if (error) return fromSupabaseError(error)
+  const row = { ...toPayload(draft, authorId, imageUrl), status: "published" as const }
+  let { data, error } = await supabase.from("listings").insert(row).select("id, status").single()
+  if (error && String(error.message).includes("moderation_required")) {
+    const retry = await supabase.from("listings").insert({ ...row, status: "pending" }).select("id, status").single()
+    data = retry.data
+    error = retry.error
+  }
+  if (error || !data) return fromSupabaseError(error ?? { message: "empty" })
   return ok({ id: data.id as string, status: data.status as ListingStatus })
 }
 

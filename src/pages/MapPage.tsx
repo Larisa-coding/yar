@@ -3,11 +3,12 @@ import { VillageMap } from "../components/map/VillageMap"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, HouseMarker, PublicNeighbor, Street } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listPublicEvents } from "../services/eventService"
+import { listShownEvents } from "../services/eventService"
 import { listHouses, listStreets } from "../services/mapService"
 import { loadNeighbors } from "../services/profileService"
 import { useSettings } from "../state/SettingsProvider"
 import { subscribeToEvents } from "../services/eventService"
+import { useAuth } from "../state/AuthProvider"
 
 const filters = [
   ["events", "Все события"],
@@ -19,6 +20,7 @@ const filters = [
 export const MapPage = () => {
   usePageTitle("Карта жителей")
   const { settings } = useSettings()
+  const { profile } = useAuth()
   const [events, setEvents] = useState<EventCard[]>([])
   const [neighbors, setNeighbors] = useState<PublicNeighbor[]>([])
   const [streets, setStreets] = useState<Street[]>([])
@@ -33,7 +35,7 @@ export const MapPage = () => {
 
   const load = async () => {
     const [eventResult, people, streetResult, houseResult] = await Promise.all([
-      listPublicEvents(),
+      listShownEvents(profile?.id),
       loadNeighbors(),
       listStreets(),
       listHouses()
@@ -50,13 +52,17 @@ export const MapPage = () => {
     return subscribeToEvents(() => {
       void load()
     })
-  }, [])
+  }, [profile?.id])
 
   if (!settings.sections.map) {
-    return <Notice>Карта сейчас выключена председателем.</Notice>
+    return <Notice>Карта сейчас выключена.</Notice>
   }
 
-  const unplaced = events.filter((event) => event.status === "published" && (event.streetLat === null || event.streetLng === null))
+  const unplaced = events.filter(
+    (event) =>
+      (event.status === "published" || event.status === "pending") &&
+      (event.streetLat === null || event.streetLng === null)
+  )
 
   return (
     <div className="space-y-4">
@@ -101,7 +107,7 @@ export const MapPage = () => {
         <ul className="mt-2 space-y-2">
           {unplaced.map((event) => (
             <li key={event.id} className="plaque p-3">
-              {event.title}. {event.locationText}. Улица текстом не превращается в координату.
+              {event.title}. {event.locationText}
             </li>
           ))}
         </ul>

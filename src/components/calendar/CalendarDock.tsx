@@ -4,10 +4,12 @@ import { Link } from "react-router-dom"
 import type { EventCard } from "../../domain/models"
 import { buildMonthGrid, weekdayLabels } from "../../lib/calendar"
 import { addMonths, currentMonthInIrkutsk, formatCivilDate, formatEventWhen, formatMonthTitle, irkutskToday } from "../../lib/time"
-import { listPublicEvents } from "../../services/eventService"
+import { listShownEvents } from "../../services/eventService"
+import { useAuth } from "../../state/AuthProvider"
 import { Button } from "../ui/Button"
 
 export const CalendarDock = () => {
+  const { profile } = useAuth()
   const [open, setOpen] = useState(false)
   const [cursor, setCursor] = useState(currentMonthInIrkutsk)
   const [events, setEvents] = useState<EventCard[]>([])
@@ -23,7 +25,7 @@ export const CalendarDock = () => {
 
   useEffect(() => {
     if (!open) return
-    void listPublicEvents().then((result) => {
+    void listShownEvents(profile?.id).then((result) => {
       if (result.ok) {
         setEvents(result.data)
         setMessage("")
@@ -31,11 +33,15 @@ export const CalendarDock = () => {
         setMessage(result.message)
       }
     })
-  }, [open])
+  }, [open, profile?.id])
 
   const cells = useMemo(() => buildMonthGrid(cursor.year, cursor.month), [cursor])
-  const dated = events.filter((event) => event.status === "published" && event.dateIsConfirmed && event.eventDate)
-  const undated = events.filter((event) => event.status === "published" && (!event.dateIsConfirmed || !event.eventDate))
+  const dated = events.filter(
+    (event) => (event.status === "published" || event.status === "pending") && event.dateIsConfirmed && event.eventDate
+  )
+  const undated = events.filter(
+    (event) => (event.status === "published" || event.status === "pending") && (!event.dateIsConfirmed || !event.eventDate)
+  )
   const upcoming = dated.filter((event) => (event.eventDate ?? "") >= today)
   const dayEvents = dated.filter((event) => event.eventDate === selected)
   const marks = new Set(dated.map((event) => event.eventDate))

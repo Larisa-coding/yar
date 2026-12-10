@@ -6,33 +6,28 @@ import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
 import { irkutskToday } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listMyEvents, listPublicEvents } from "../services/eventService"
+import { listShownEvents } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
 
 export const EventsPage = () => {
   usePageTitle("Все события")
   const { profile } = useAuth()
   const [events, setEvents] = useState<EventCard[]>([])
-  const [mine, setMine] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
   const [tab, setTab] = useState<"upcoming" | "undated" | "archive" | "mine">("upcoming")
 
   useEffect(() => {
-    void listPublicEvents().then((result) => {
-      if (result.ok) setEvents(result.data)
-      else setMessage(result.message)
+    void listShownEvents(profile?.id).then((result) => {
+      if (result.ok) {
+        setEvents(result.data)
+        setMessage("")
+      } else setMessage(result.message)
     })
-  }, [])
-
-  useEffect(() => {
-    if (!profile) return
-    void listMyEvents(profile.id).then((result) => {
-      if (result.ok) setMine(result.data)
-    })
-  }, [profile])
+  }, [profile?.id])
 
   const today = irkutskToday()
-  const published = events.filter((event) => event.status === "published")
+  const mine = events.filter((event) => profile && event.authorId === profile.id)
+  const published = events.filter((event) => event.status === "published" || event.status === "pending")
   const upcoming = published.filter((event) => event.dateIsConfirmed && event.eventDate && event.eventDate >= today)
   const undated = published.filter((event) => !event.dateIsConfirmed || !event.eventDate)
   const archive = events.filter((event) => event.status === "completed" || (event.dateIsConfirmed && event.eventDate && event.eventDate < today))

@@ -5,7 +5,7 @@ import { useSettings } from "../../state/SettingsProvider"
 
 export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { settings } = useSettings()
-  const { loading, signedIn, email, profile } = useAuth()
+  const { loading, signedIn, email } = useAuth()
   if (!open) return null
 
   const links = menuLinks.filter((link) => {
@@ -40,21 +40,15 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
         </Link>
         {settings.sections.help ? (
           <Link to="/help" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
-            Нужна помощь
+            Где нужна помощь
           </Link>
         ) : null}
         <Link to="/favorites" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
           Избранное
         </Link>
-        {profile?.role === "admin" ? (
-          <Link to="/admin" className="rounded-xl px-3 py-3.5 text-lg font-medium text-spruce hover:bg-mist" onClick={onClose}>
-            Админка
-          </Link>
-        ) : (
-          <Link to="/admin" className="rounded-xl px-3 py-3.5 text-lg text-muted hover:bg-mist" onClick={onClose}>
-            Админка закрыта
-          </Link>
-        )}
+        <Link to="/notifications" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+          Уведомления
+        </Link>
         <p className="mt-auto pt-6 text-sm text-muted">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>
       </nav>
     </div>

@@ -105,14 +105,12 @@ export const EventPage = () => {
   return (
     <article className="plaque mx-auto max-w-3xl space-y-5 p-5">
       {event.coverUrl ? <img src={event.coverUrl} alt="" className="aspect-[16/9] w-full rounded-lg object-cover" /> : null}
-      <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p>
+      {event.status !== "published" ? <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p> : null}
       <h1 className="text-4xl font-medium">{event.title}</h1>
       <p className="text-xl">{formatEventWhen(event)}</p>
-      <p>{event.streetName || event.locationText}</p>
-      <p>Ведёт {event.authorName}{event.authorStreetLabel ? `, ${event.authorStreetLabel}` : ""}</p>
-      <p className="text-lg leading-relaxed">{event.description}</p>
-      <p className="font-semibold">{event.goingCount} хотят прийти · {event.interestedCount} интересно</p>
-      {event.moderationNote ? <Notice tone="warn">Комментарий председателя: {event.moderationNote}</Notice> : null}
+      {event.locationText ? <p>{event.locationText}</p> : null}
+      <p>Ведёт {event.authorName}</p>
+      {event.description ? <p className="text-lg leading-relaxed">{event.description}</p> : null}
       {message ? <Notice>{message}</Notice> : null}
       {event.status === "published" ? <RsvpBar value={response} pending={pending} onPick={(value) => void handleResponse(value)} /> : null}
       <div className="flex flex-wrap gap-2">
@@ -176,7 +174,7 @@ export const EventPage = () => {
               setMessage("Жалоба уходит только от вошедшего жителя. Сейчас она не отправлена.")
               return
             }
-            void sendReport(profile.id, "event", event.id, reason).then((result) => setMessage(result.ok ? "Жалоба отправлена председателю." : result.message))
+            void sendReport(profile.id, "event", event.id, reason).then((result) => setMessage(result.ok ? "Жалоба отправлена." : result.message))
           }}
         >
           Отправить жалобу

@@ -70,7 +70,7 @@ export const enablePush = async (profileId: string): Promise<Result<string>> => 
   )
   if (error) return fromSupabaseError(error)
   return ok(
-    "Подписка записана в базу. На экран блокировки сообщения пойдут, когда председатель развернёт серверную функцию. Пока они живут в колокольчике на сайте."
+    "Подписка записана. Список уведомлений на сайте работает и без push."
   )
 }
 

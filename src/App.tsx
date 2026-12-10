@@ -3,7 +3,6 @@ import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { AppShell } from "./components/layout/AppShell"
 import { ErrorBoundary } from "./components/ui/ErrorBoundary"
 import { AboutPage, FavoritesPage, HelpPage, NotFoundPage, RulesPage } from "./pages/SimplePages"
-import { AdminPage } from "./pages/AdminPage"
 import { AuthPage } from "./pages/AuthPage"
 import { EventFormPage } from "./pages/EventFormPage"
 import { EventPage } from "./pages/EventPage"
@@ -45,7 +44,6 @@ export const App = () => (
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />
-                  <Route path="/admin" element={<AdminPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

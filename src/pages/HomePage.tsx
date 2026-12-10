@@ -1,102 +1,146 @@
 import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { demoExamples } from "../content/demoExamples"
-import { SalonCover } from "../components/layout/SalonCover"
 import { EventCardView } from "../components/events/EventCardView"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
 import { demoExamplesEnabled } from "../lib/env"
-import { irkutskToday } from "../lib/time"
+import { formatCivilDate, irkutskToday } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listPublicEvents } from "../services/eventService"
+import { listShownEvents } from "../services/eventService"
+import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 
 export const HomePage = () => {
   usePageTitle("Главная")
   const { settings } = useSettings()
+  const { profile } = useAuth()
   const [events, setEvents] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
 
   useEffect(() => {
-    void listPublicEvents().then((result) => {
-      if (result.ok) setEvents(result.data)
-      else setMessage(result.message)
+    void listShownEvents(profile?.id).then((result) => {
+      if (result.ok) {
+        setEvents(result.data)
+        setMessage("")
+      } else setMessage(result.message)
     })
-  }, [])
+  }, [profile?.id])
 
   const today = irkutskToday()
   const visible = events.filter((event) => {
-    if (event.status !== "published") return false
+    if (event.status !== "published" && event.status !== "pending") return false
     if (!event.eventDate || !event.dateIsConfirmed) return true
     return event.eventDate >= today
   })
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-14">
+    <div className="flex w-full min-w-0 flex-col">
+      <CoverFilm />
       <section
-        className="relative left-1/2 -mt-8 min-h-[calc(100svh-11rem)] w-screen max-w-[100vw] -translate-x-1/2 md:-mt-10 md:min-h-[calc(100svh-8rem)]"
+        className="relative z-10 flex min-h-[calc(100svh-13rem)] flex-col items-center justify-center gap-5 py-4 md:min-h-[calc(100svh-9.5rem)]"
         aria-label="Главный экран"
       >
-        <SalonCover />
-        <div className="relative z-10 flex min-h-[calc(100svh-11rem)] flex-col items-center justify-center px-5 py-16 text-center md:min-h-[calc(100svh-8rem)]">
-          <p className="text-xs font-medium uppercase tracking-[0.42em] text-muted">Посёлок</p>
-          <h1 className="mt-4 max-w-5xl text-balance text-[clamp(3.1rem,11vw,7.25rem)] font-medium leading-[0.9] text-ink">
+        <div className="cover-glass w-full max-w-xl px-5 py-4 text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.38em] text-[#3d5248]">Посёлок</p>
+          <h1 className="mt-2 text-balance pb-1 text-[clamp(2.35rem,8vw,4.25rem)] font-medium leading-[1.15] text-[#14241c]">
             {settings.heroTitle}
           </h1>
-          <div className="mt-6 h-px w-20 bg-line/30" />
-          <p className="mt-6 max-w-xl text-lg font-sans font-normal leading-snug text-ink md:text-xl">{settings.heroPhrase}</p>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{settings.heroSubtitle}</p>
-          <ProposeButton />
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <Link to="/map" className="chip">
-              Карта жителей
-            </Link>
-            <Link to="/events" className="chip">
-              События
-            </Link>
-          </div>
+          <p className="mt-3 text-lg font-sans font-normal leading-snug text-[#1c2e26] md:text-xl">{settings.heroPhrase}</p>
+          <p className="mt-2 text-base leading-relaxed text-[#3d5248]">{settings.heroSubtitle}</p>
         </div>
+        <BubbleStage events={visible} />
       </section>
 
-      {message ? <Notice tone="bad">{message}</Notice> : null}
+      <div className="relative left-1/2 z-10 w-screen max-w-[100vw] -translate-x-1/2 bg-milk px-4 pb-4 pt-16 md:px-6">
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-14">
+          {message ? <Notice tone="bad">{message}</Notice> : null}
 
-      {visible.length > 0 ? (
-        <section aria-label="События посёлка" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          {visible.map((event) => (
-            <EventCardView key={event.id} event={event} />
-          ))}
-        </section>
-      ) : (
-        <div className="plaque mx-auto w-full max-w-xl px-6 py-8 text-center">
-          <p className="text-lg leading-relaxed">
-            Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
-          </p>
+          {visible.length > 0 ? (
+            <section aria-label="События посёлка" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+              {visible.map((event) => (
+                <EventCardView key={event.id} event={event} />
+              ))}
+            </section>
+          ) : (
+            <div className="plaque mx-auto w-full max-w-xl px-6 py-8 text-center">
+              <p className="text-lg leading-relaxed">
+                Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
+              </p>
+            </div>
+          )}
+
+          {demoExamplesEnabled ? (
+            <section aria-label="Учебные примеры" className="w-full space-y-4">
+              <h2 className="text-4xl">Учебные примеры</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {demoExamples.map((example) => (
+                  <article key={example.id} className="plaque p-5 text-left">
+                    <p className="font-sans text-sm font-medium uppercase tracking-[0.18em] text-spruce">Пример, не публикация</p>
+                    <h3 className="mt-2 text-3xl">{example.title}</h3>
+                    <p className="mt-2 font-sans">{example.when}</p>
+                    <p className="font-sans">{example.place}</p>
+                    <p className="mt-2 font-sans">{example.summary}</p>
+                    <p className="mt-2 font-sans font-medium">{example.people}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
-      )}
-
-      {demoExamplesEnabled ? (
-        <section aria-label="Учебные примеры" className="w-full space-y-4">
-          <h2 className="text-4xl">Учебные примеры</h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {demoExamples.map((example) => (
-              <article key={example.id} className="plaque p-5 text-left">
-                <p className="font-sans text-sm font-medium uppercase tracking-[0.18em] text-spruce">Пример, не публикация</p>
-                <h3 className="mt-2 text-3xl">{example.title}</h3>
-                <p className="mt-2 font-sans">{example.when}</p>
-                <p className="font-sans">{example.place}</p>
-                <p className="mt-2 font-sans">{example.summary}</p>
-                <p className="mt-2 font-sans font-medium">{example.people}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      </div>
     </div>
   )
 }
 
-const ProposeButton = () => (
-  <Link to="/events/new" className="sage-pill mt-8 text-base" aria-label="Предложить событие">
-    Предложить событие
-  </Link>
+const CoverFilm = () => {
+  if (typeof document === "undefined") return null
+  return createPortal(
+    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
+      <img src="/cover/home.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <video
+        className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster="/cover/home.jpg"
+        src="/cover/home.mp4"
+      />
+    </div>,
+    document.body,
+  )
+}
+
+const BubbleStage = ({ events }: { events: EventCard[] }) => (
+  <div className="bubble-stage relative mx-auto w-full max-w-3xl">
+    <Link to="/events/new" className="glass-orb" aria-label="Предложить событие">
+      Предложить событие
+    </Link>
+    {events.map((event, index) => {
+      const turn = -Math.PI / 2 + (index * 2 * Math.PI) / events.length
+      const date = event.dateIsConfirmed && event.eventDate ? formatCivilDate(event.eventDate) : "Дата уточняется"
+      const time = event.eventTime ? `${event.eventTime.slice(0, 5)} Иркутск` : "Время не указано"
+      return (
+        <Link
+          key={event.id}
+          to={`/events/${event.id}`}
+          className="event-bubble"
+          style={{
+            ["--dx" as string]: Math.cos(turn).toFixed(4),
+            ["--dy" as string]: Math.sin(turn).toFixed(4),
+            ["--drift-x" as string]: `${Math.cos(turn + 1) * 12}px`,
+            ["--drift-y" as string]: `${Math.sin(turn) * 14}px`,
+            animationDelay: `${index * -1.15}s`
+          }}
+          aria-label={`${event.title}. ${date}. ${time}`}
+        >
+          <span className="font-medium leading-tight">{event.title}</span>
+          <span className="mt-1 leading-tight">{date}</span>
+          <span className="leading-tight">{time}</span>
+        </Link>
+      )
+    })}
+  </div>
 )

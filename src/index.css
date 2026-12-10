@@ -82,6 +82,107 @@
     box-shadow: inset 1px 0 0 rgba(215, 228, 207, 0.14);
   }
 
+  .cover-glass {
+    min-width: 0;
+    overflow-wrap: break-word;
+    border-radius: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    background: linear-gradient(180deg, rgba(246, 249, 242, 0.5), rgba(214, 226, 206, 0.34));
+    color: #14241c;
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.62),
+      0 18px 48px rgba(8, 18, 14, 0.2);
+  }
+
+  .bubble-stage {
+    --orbit-x: 34%;
+    --orbit-y: 32%;
+    height: min(68svh, 36rem);
+    min-height: 22rem;
+  }
+
+  .glass-orb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    width: min(46vw, 16.5rem);
+    height: min(46vw, 16.5rem);
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    background: rgba(236, 244, 232, 0.5);
+    padding: 1.35rem;
+    color: #14241c;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.62),
+      0 18px 42px rgba(8, 18, 14, 0.16);
+    transform: translate(-50%, -50%);
+  }
+
+  .event-bubble {
+    position: absolute;
+    z-index: 3;
+    left: calc(50% + var(--dx) * var(--orbit-x));
+    top: calc(50% + var(--dy) * var(--orbit-y));
+    display: flex;
+    width: min(28vw, 8.4rem);
+    min-height: min(28vw, 8.4rem);
+    max-width: 9rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: rgba(244, 248, 240, 0.46);
+    padding: 0.7rem;
+    color: #14241c;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-align: center;
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 10px 24px rgba(8, 18, 14, 0.12);
+    animation: bubble-drift 8.5s ease-in-out infinite;
+  }
+
+  @keyframes bubble-drift {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate(-50%, -50%) translate3d(var(--drift-x), var(--drift-y), 0);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bubble-stage {
+      --orbit-x: 31%;
+      --orbit-y: 28%;
+      min-height: 20rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event-bubble {
+      animation: none;
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .sage-pill {
     display: inline-flex;
     min-height: 3.5rem;

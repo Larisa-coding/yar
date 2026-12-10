@@ -14,16 +14,12 @@ export const validateEventDraft = (draft: EventDraft): FieldErrors => {
   const description = draft.description.trim()
   const locationText = draft.locationText.trim()
 
-  if (title.length < 3) errors.title = "Напишите название, хотя бы 3 буквы."
+  if (title.length < 1) errors.title = "Напишите название."
   else if (title.length > 120) errors.title = "Название нужно короче 120 букв."
-  if (authorName.length < 2) errors.authorName = "Как к вам обращаться на карточке?"
-  else if (authorName.length > 80) errors.authorName = "Имя слишком длинное."
-  if (authorStreet.length < 2) errors.authorStreet = "Укажите вашу улицу. Если её нет на схеме, напишите, как её знают соседи."
-  else if (authorStreet.length > 120) errors.authorStreet = "Название улицы слишком длинное."
-  if (description.length < 10) errors.description = "Добавьте описание, хотя бы пару предложений."
-  else if (description.length > 4000) errors.description = "Описание слишком длинное."
-  if (locationText.length < 2) errors.locationText = "Где встречаемся?"
-  else if (locationText.length > 200) errors.locationText = "Место нужно описать короче."
+  if (authorName.length > 80) errors.authorName = "Имя слишком длинное."
+  if (authorStreet.length > 120) errors.authorStreet = "Название улицы слишком длинное."
+  if (description.length > 280) errors.description = "Короткий текст, до 280 знаков."
+  if (locationText.length > 160) errors.locationText = "Место нужно описать короче."
   if (draft.eventTime && !draft.eventDate) errors.eventTime = "Время можно указать вместе с датой."
   if (draft.eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(draft.eventDate)) {
     errors.eventDate = "Дата не похожа на календарную."
@@ -51,14 +47,10 @@ export const eventDraftHasErrors = (draft: EventDraft) => hasErrors(validateEven
 
 export const validateListingDraft = (draft: ListingDraft): FieldErrors => {
   const errors: FieldErrors = {}
-  if (draft.title.trim().length < 3) errors.title = "Напишите, что предлагаете или ищете."
+  if (draft.title.trim().length < 1) errors.title = "Напишите, что предлагаете или ищете."
   else if (draft.title.trim().length > 120) errors.title = "Заголовок слишком длинный."
-  if (draft.description.trim().length < 10) errors.description = "Добавьте описание, чтобы сосед понял подробности."
-  else if (draft.description.trim().length > 4000) errors.description = "Описание слишком длинное."
-  if (!draft.category) errors.category = "Выберите категорию."
-  if (draft.contactMethod.trim().length < 2) {
-    errors.contactMethod = "Напишите, как с вами связаться. Телефон из профиля сам не подставится."
-  }
+  if (draft.description.trim().length > 200) errors.description = "Описание короче: до 200 знаков."
+  if (draft.contactMethod.trim().length > 160) errors.contactMethod = "Контакт слишком длинный."
   if (draft.price.trim()) {
     const value = Number(draft.price.replace(",", "."))
     if (!Number.isFinite(value) || value < 0 || value > 100000000) {

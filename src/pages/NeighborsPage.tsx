@@ -3,26 +3,9 @@ import { EmptyState } from "../components/ui/EmptyState"
 import { Notice } from "../components/ui/Notice"
 import type { PublicNeighbor } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
+import { matchesNeighborFilter } from "../lib/neighborMatch"
 import { loadNeighbors } from "../services/profileService"
 import { useSettings } from "../state/SettingsProvider"
-
-const words: Record<string, string[]> = {
-  Творчество: ["твор"],
-  Обучение: ["обуч", "урок", "репет"],
-  Ремонт: ["ремонт"],
-  Дети: ["дет"],
-  Спорт: ["спорт", "прогул"],
-  "Домашнее хозяйство": ["хозяй", "сад", "огород"],
-  Услуги: ["услуг"]
-}
-
-const matchesFilter = (person: PublicNeighbor, filter: string) => {
-  const haystack = person.searchText.toLowerCase()
-  if (filter === "Другое") {
-    return !Object.values(words).some((list) => list.some((word) => haystack.includes(word)))
-  }
-  return (words[filter] ?? [filter.toLowerCase()]).some((word) => haystack.includes(word))
-}
 
 export const NeighborBrowser = ({ title, intro }: { title: string; intro: string }) => {
   usePageTitle(title)
@@ -43,7 +26,7 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
     const needle = query.trim().toLowerCase()
     return people.filter((person) => {
       const textOk = !needle || person.searchText.toLowerCase().includes(needle)
-      const filterOk = !filter || matchesFilter(person, filter)
+      const filterOk = !filter || matchesNeighborFilter(person, filter)
       return textOk && filterOk
     })
   }, [people, query, filter])
@@ -53,7 +36,7 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
       <h1 className="text-4xl text-pine">{title}</h1>
       <p className="max-w-3xl text-lg leading-relaxed">{intro}</p>
       <label className="block font-medium">
-        Поиск по имени, улице, занятию
+        Поиск
         <input className="mt-2 min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -77,18 +60,10 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
                 {person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-full bg-sage font-medium">Яр</span>}
                 <div>
                   <h2 className="text-2xl font-medium">{person.displayName}</h2>
-                  <p>{person.streetName || "Улица скрыта"}</p>
                 </div>
               </div>
-              {person.occupation ? <p className="mt-3 font-semibold">{person.occupation}</p> : null}
-              {person.about ? <p className="mt-2">{person.about}</p> : null}
-              {person.services ? <p className="mt-2">Может помочь: {person.services}</p> : null}
-              {person.skills.length > 0 ? <p className="mt-2">Умения: {person.skills.join(", ")}</p> : null}
-              {person.interests.length > 0 ? <p className="mt-2">Интересы: {person.interests.join(", ")}</p> : null}
-              {person.freeTime ? <p className="mt-2">Свободное время: {person.freeTime}</p> : null}
-              {person.howHelpful ? <p className="mt-2">Чем полезен: {person.howHelpful}</p> : null}
+              {person.about || person.occupation ? <p className="mt-3">{person.about || person.occupation}</p> : null}
               {person.contactMethods ? <p className="mt-2">Связь: {person.contactMethods}</p> : null}
-              <p className="mt-2">{person.openToChat ? "Готов общаться" : "Пока не ищет общения"}</p>
             </article>
           ))}
         </div>

@@ -2,13 +2,11 @@ import { useEffect, useState } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { emptyEventDraft, EventForm } from "../components/events/EventForm"
 import { Notice } from "../components/ui/Notice"
-import type { EventDraft, Street } from "../domain/models"
+import type { EventDraft } from "../domain/models"
 import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { validateEventDraft, type FieldErrors } from "../lib/validators"
 import { createEvent, getEvent, updateEvent } from "../services/eventService"
-import { listStreets } from "../services/mapService"
-import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 
 export const EventFormPage = () => {
@@ -19,25 +17,17 @@ export const EventFormPage = () => {
   usePageTitle(id ? "Изменить событие" : "Предложить событие")
   const [draft, setDraft] = useState<EventDraft>(emptyEventDraft(search.get("category") ?? ""))
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [streets, setStreets] = useState<Street[]>([])
-  const [cover, setCover] = useState<File | null>(null)
   const [existingCover, setExistingCover] = useState<string | null>(null)
   const [notice, setNotice] = useState("")
   const [tone, setTone] = useState<"info" | "bad" | "ok">("info")
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    void listStreets().then((result) => {
-      if (result.ok) setStreets(result.data)
-    })
-  }, [])
-
-  useEffect(() => {
     if (!profile) return
     setDraft((current) => ({
       ...current,
-      authorName: current.authorName || profile.displayName,
-      authorStreet: current.authorStreet
+      authorName: current.authorName || profile.displayName || "Сосед",
+      authorStreet: current.authorStreet || "посёлок"
     }))
   }, [profile])
 
@@ -106,25 +96,20 @@ export const EventFormPage = () => {
       return
     }
     setPending(true)
-    let coverUrl = existingCover
-    if (cover) {
-      const uploaded = await uploadImage("covers", cover)
-      if (!uploaded.ok) {
-        setNotice(uploaded.message)
-        setTone("bad")
-        setPending(false)
-        return
-      }
-      coverUrl = uploaded.data
+    const coverUrl = existingCover
+    const ready = {
+      ...draft,
+      authorName: draft.authorName.trim() || profile.displayName || "Сосед",
+      authorStreet: draft.authorStreet.trim() || "посёлок"
     }
     if (id) {
-      const updated = await updateEvent(id, draft, profile.id, coverUrl)
+      const updated = await updateEvent(id, ready, profile.id, coverUrl)
       setPending(false)
       setNotice(updated.ok ? "Изменения записаны. Если событие уже было опубликовано, соседей предупредим о дате и месте." : updated.message)
       setTone(updated.ok ? "ok" : "bad")
       return
     }
-    const created = await createEvent(draft, profile.id, coverUrl)
+    const created = await createEvent(ready, profile.id, coverUrl)
     setPending(false)
     if (!created.ok) {
       setNotice(created.message)
@@ -132,29 +117,22 @@ export const EventFormPage = () => {
       return
     }
     setTone("ok")
-    setNotice(
-      created.data.status === "published"
-        ? "Событие опубликовано."
-        : "Событие отправлено на проверку. На главной, карте и в календаре оно появится после публикации."
-    )
+    setNotice(created.data.status === "published" ? "Событие опубликовано. Оно уже в списке, в календаре и на карте." : `Событие записано со статусом «${created.data.status}».`)
     navigate(`/events/${created.data.id}`)
   }
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-4xl text-pine">{id ? "Изменить событие" : "Предложить событие"}</h1>
-      <p>Новые события смотрит председатель. Дата может отсутствовать.</p>
+      <p>Название, пара слов и при желании точка на карте. Событие сразу видно соседям.</p>
       {loading ? <Notice>Проверяем вход…</Notice> : null}
       <EventForm
         draft={draft}
         errors={errors}
-        streets={streets}
         notice={notice}
         noticeTone={tone}
         pending={pending}
-        coverNote={supabaseConfigured ? "Необязательно. Можно не заполнять. JPEG, PNG или WebP, до 5 МБ." : "Необязательно. Без базы файл всё равно не уходит."}
         onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
-        onCover={setCover}
         onSubmit={() => void handleSubmit()}
       />
     </div>

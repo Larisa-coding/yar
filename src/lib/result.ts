@@ -25,29 +25,42 @@ export const messages = {
   generic: "Не получилось сохранить. Проверьте соединение и попробуйте ещё раз."
 }
 
-export const humanizeError = (error: { message?: string; code?: string }) => {
+const serverText = (error: { message?: string; details?: string | null; hint?: string | null }) =>
+  [error.message, error.details, error.hint]
+    .map((part) => part?.trim() ?? "")
+    .filter((part) => part.length > 0)
+    .join(" — ")
+
+export const humanizeError = (error: { message?: string; code?: string; details?: string | null; hint?: string | null }) => {
   const text = error.message ?? ""
-  if (error.code === "23505") return "Такая запись уже есть."
-  if (text.includes("too_fast")) return "Слишком часто. Подождите немного и отправьте снова."
-  if (text.includes("muted")) return "Отправка сообщений временно ограничена."
-  if (text.includes("blocked")) return "Учётная запись ограничена."
-  if (text.includes("capacity")) return "Свободных мест больше нет."
-  if (text.includes("moderation_required")) return "Это действие доступно председателю. Статус сам не сменился."
-  if (text.includes("consent_required")) return "Чтобы показать карточку соседям, нужно согласие на публикацию."
-  if (text.includes("cannot_self_assign_admin")) return "Назначить себе роль администратора нельзя."
-  if (text.includes("not_authenticated")) return messages.needAuth
-  if (error.code === "unknown_table" || text.includes("не найдена") || text.includes("unknown_table")) {
-    return "В базе нет таблицы событий. Запись не сохранена, это не обрыв связи."
-  }
-  if (text.includes("row-level security") || text.includes("permission denied") || error.code === "42501") {
-    return "База не пустила запись. Событие не сохранено."
-  }
-  if (text.includes("JWT")) return "Сессия не подошла. Войдите ещё раз."
-  return messages.generic
+  const real = serverText(error)
+  let friendly = ""
+  if (error.code === "23505") friendly = "Такая запись уже есть."
+  else if (text.includes("too_fast")) friendly = "Слишком часто. Подождите немного и отправьте снова."
+  else if (text.includes("muted")) friendly = "Отправка сообщений временно ограничена."
+  else if (text.includes("blocked")) friendly = "Учётная запись ограничена."
+  else if (text.includes("capacity")) friendly = "Свободных мест больше нет."
+  else if (text.includes("moderation_required")) friendly = "Публикация не прошла. Статус не сменился."
+  else if (text.includes("consent_required")) friendly = "Чтобы показать карточку соседям, нужно согласие на публикацию."
+  else if (text.includes("cannot_self_assign_admin")) friendly = "Назначить себе роль администратора нельзя."
+  else if (text.includes("not_authenticated")) friendly = messages.needAuth
+  else if (error.code === "unknown_table" || text.includes("не найдена") || text.includes("unknown_table")) {
+    friendly = "В базе нет таблицы событий. Запись не сохранена, это не обрыв связи."
+  } else if (text.includes("row-level security") || text.includes("permission denied") || error.code === "42501") {
+    friendly = "База не пустила запись. Событие не сохранено."
+  } else if (text.includes("JWT")) friendly = "Сессия не подошла. Войдите ещё раз."
+  if (!real) return friendly || messages.generic
+  if (!friendly || friendly === real) return real
+  return `${friendly} ${real}`
 }
 
-export const fromSupabaseError = (error: { message?: string; code?: string }): Result<never> => {
+export const fromSupabaseError = (error: {
+  message?: string
+  code?: string
+  details?: string | null
+  hint?: string | null
+}): Result<never> => {
   const message = humanizeError(error)
-  if (message === messages.generic) console.error(error)
-  return fail(message === "Свободных мест больше нет." ? "capacity" : "error", message)
+  console.error(error)
+  return fail(message.includes("Свободных мест больше нет.") ? "capacity" : "error", message)
 }

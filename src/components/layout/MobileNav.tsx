@@ -24,7 +24,7 @@ export const MobileNav = () => {
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center rounded-2xl text-sm font-bold ${isActive ? "bg-spruce text-white" : "text-ink"}`
+                  `flex min-h-14 flex-col items-center justify-center rounded-[2px] text-sm font-semibold tracking-tight ${isActive ? "bg-ink text-acid" : "text-ink"}`
                 }
               >
                 <Icon aria-hidden className="h-5 w-5" />

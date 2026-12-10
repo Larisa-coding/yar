@@ -11,34 +11,34 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
   const unreadLabel = profile ? "Уведомления" : "Уведомления"
 
   return (
-    <header className="sticky top-0 z-20 border-b border-sage/60 bg-milk">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <Link to="/" className="min-w-0" aria-label="На главную">
-          <span className="block text-base font-extrabold leading-tight tracking-wide text-spruce sm:text-xl">СВЕТЛЫЙ ЯР</span>
-          <span className="hidden text-base text-ink/70 sm:block">{settings.heroSubtitle}</span>
+    <header className="sticky top-0 z-20 border-b border-line/20 bg-milk/90 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+        <Link to="/" className="min-w-0 shrink" aria-label="На главную">
+          <span className="block truncate font-display text-sm tracking-tight text-ink sm:text-base">СВЕТЛЫЙ ЯР</span>
+          <span className="hidden truncate text-sm text-muted sm:block">{settings.heroSubtitle}</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <MusicPlayer enabled={settings.musicEnabled} trackUrl={settings.musicTrackUrl} />
           <Link
             to="/notifications"
-            className="grid h-11 w-11 place-items-center rounded-full bg-white text-spruce"
+            className="grid h-11 w-11 place-items-center border border-line/20 bg-white text-ink"
             aria-label={unreadLabel}
           >
             <Bell aria-hidden />
           </Link>
           {email ? (
-            <Link to="/profile" className="hidden rounded-full bg-white px-4 py-2 font-bold text-spruce sm:inline">
+            <Link to="/profile" className="hidden border border-line/20 bg-white px-4 py-2 font-semibold tracking-tight text-ink sm:inline">
               {profile?.displayName || "Профиль"}
             </Link>
           ) : (
-            <Link to="/auth" className="grid h-11 w-11 place-items-center rounded-full bg-spruce text-white sm:w-auto sm:px-4" aria-label="Войти">
+            <Link to="/auth" className="grid h-11 w-11 place-items-center bg-ink text-milk sm:w-auto sm:px-4" aria-label="Войти">
               <LogIn className="sm:hidden" aria-hidden />
               <span className="hidden sm:inline">Войти</span>
             </Link>
           )}
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full bg-white text-spruce"
+            className="grid h-11 w-11 place-items-center border border-line/20 bg-white text-ink"
             aria-label="Открыть меню"
             onClick={onMenu}
           >

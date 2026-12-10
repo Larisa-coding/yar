@@ -5,10 +5,21 @@
 @layer base {
   html {
     font-size: 18px;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-milk font-sans text-ink antialiased;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: Unbounded, Manrope, sans-serif;
+    letter-spacing: -0.03em;
   }
 
   button,
@@ -16,6 +27,11 @@
   input,
   textarea,
   select {
-    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spruce;
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid;
+  }
+
+  ::selection {
+    background: #d6ff3c;
+    color: #141311;
   }
 }

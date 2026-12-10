@@ -37,12 +37,12 @@ export const HomePage = () => {
   const right = visible.filter((_, index) => index % 2 === 1)
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="order-1 grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <p className="font-bold text-spruce lg:text-lg">{settings.heroPhrase}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-wide text-spruce lg:mt-2 lg:text-6xl">{settings.heroTitle}</h1>
-          <p className="mt-2 text-lg font-bold lg:mt-3 lg:text-2xl">{settings.heroSubtitle}</p>
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center gap-8">
+      <section className="grid w-full min-w-0 items-center gap-6 lg:grid-cols-2">
+        <div className="order-2 w-full text-center lg:order-1 lg:text-left">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted">{settings.heroPhrase}</p>
+          <h1 className="mt-2 text-4xl text-ink lg:text-6xl">{settings.heroTitle}</h1>
+          <p className="mt-3 font-editorial text-xl lg:text-2xl">{settings.heroSubtitle}</p>
           <div className="mt-6 hidden lg:block">
             <WelcomeCopy
               title={settings.welcomeTitle}
@@ -52,44 +52,38 @@ export const HomePage = () => {
             />
           </div>
         </div>
-        <div className="hidden lg:block">
+        <div className="order-1 w-full min-w-0 lg:order-2">
           <VillageArt winter={season === "winter"} />
         </div>
       </section>
 
-      {message ? (
-        <div className="order-2">
-          <Notice tone="bad">{message}</Notice>
-        </div>
-      ) : null}
+      {message ? <Notice tone="bad">{message}</Notice> : null}
 
-      <section aria-label="События посёлка" className="order-3">
+      <section aria-label="События посёлка" className="w-full min-w-0">
         {visible.length === 0 ? (
-          <div className="space-y-6">
-            <div className="flex justify-center">
-              <ProposeButton />
-            </div>
+          <div className="flex w-full flex-col items-center gap-6">
+            <ProposeButton />
             <EmptyState
               title="Пока новых событий нет"
               text="Может быть, именно ты организуешь первую встречу?"
               action={
-                <Link to="/events/new" className="inline-flex min-h-12 items-center rounded-full bg-spruce px-5 font-bold text-white">
+                <Link to="/events/new" className="inline-flex min-h-12 items-center bg-spruce px-5 font-semibold tracking-tight text-white">
                   Предложить событие
                 </Link>
               }
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_170px_minmax(0,1fr)]">
-            <div className="order-2 hidden flex-col gap-4 lg:order-none lg:flex">
+          <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div className="hidden min-w-0 flex-col gap-4 lg:flex">
               {left.map((event) => (
                 <EventCardView key={event.id} event={event} />
               ))}
             </div>
-            <div className="order-1 flex justify-center lg:order-none">
+            <div className="flex justify-center">
               <ProposeButton />
             </div>
-            <div className="order-3 flex flex-col gap-4 lg:order-none">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-4 lg:hidden">
                 {visible.map((event) => (
                   <EventCardView key={event.id} event={event} />
@@ -105,18 +99,17 @@ export const HomePage = () => {
         )}
       </section>
 
-      <section className="order-4 space-y-4 lg:hidden">
+      <section className="w-full space-y-4 text-center lg:hidden">
         <WelcomeCopy
           title={settings.welcomeTitle}
           text={settings.welcomeText}
           winter={season === "winter"}
           onToggle={() => setChoice(season === "winter" ? "summer" : "winter")}
         />
-        <VillageArt winter={season === "winter"} />
       </section>
 
       {demoExamplesEnabled ? (
-        <section aria-label="Учебные примеры" className="order-5 space-y-3">
+        <section aria-label="Учебные примеры" className="w-full space-y-3 text-center">
           <h2 className="text-2xl font-extrabold">Учебные примеры</h2>
           <div className="grid gap-4 md:grid-cols-3">
             {demoExamples.map((example) => (
@@ -148,8 +141,8 @@ const WelcomeCopy = ({
   onToggle: () => void
 }) => (
   <>
-    <h2 className="text-2xl font-extrabold lg:text-3xl">{title}</h2>
-    <p className="mt-3 max-w-2xl text-lg leading-relaxed">{text}</p>
+    <h2 className="text-2xl lg:text-3xl">{title}</h2>
+    <p className="mx-auto mt-3 max-w-2xl font-editorial text-lg leading-relaxed lg:mx-0">{text}</p>
     <button type="button" className="mt-5 font-bold text-spruce underline" onClick={onToggle}>
       {winter ? "Убрать снег на этом устройстве" : "Вернуть новогоднее оформление"}
     </button>
@@ -159,10 +152,10 @@ const WelcomeCopy = ({
 const ProposeButton = () => (
   <Link
     to="/events/new"
-    className="flex h-[120px] w-[120px] flex-col items-center justify-center rounded-full bg-spruce px-3 text-center text-white shadow-soft transition duration-200 hover:scale-105 hover:shadow-glow md:h-[152px] md:w-[152px]"
+    className="mx-auto flex h-[168px] w-[168px] shrink-0 flex-col items-center justify-center rounded-full border border-white/80 bg-white/40 px-5 text-center text-ink shadow-[0_10px_36px_rgba(20,19,17,0.08)] backdrop-blur-md transition duration-200 hover:bg-white/60 md:h-[200px] md:w-[200px]"
     aria-label="Предложить событие"
   >
-    <span className="text-5xl leading-none">+</span>
-    <span className="mt-1 text-sm font-bold leading-tight">Предложить событие</span>
+    <span className="font-display text-5xl leading-none">+</span>
+    <span className="mt-2 text-sm font-semibold leading-tight tracking-tight">Предложить событие</span>
   </Link>
 )

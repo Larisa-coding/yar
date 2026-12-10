@@ -4,12 +4,12 @@ export const ThanksPage = () => {
   usePageTitle("Поблагодарить разработчика")
   return (
     <article className="plaque mx-auto max-w-xl space-y-6 p-6 sm:p-8">
-      <h1 className="pb-1 text-4xl leading-[1.15] text-pine">Поблагодарить разработчика</h1>
+      <h1 className="pb-1 text-4xl leading-[1.15] text-pine">Если хотите сказать спасибо</h1>
       <p className="text-lg leading-relaxed">
-        Она сделала этот сайт бесплатно: для души и для нашего дружного посёлка. Поблагодарить её будет приятно.
+        Я сделала этот сайт бесплатно: для души и для нашего дружного посёлка. Если скажете спасибо, мне будет приятно.
       </p>
       <p className="text-lg leading-relaxed">
-        Сотрудничество и просто написать:{" "}
+        Для сотрудничества и просто так пишите мне:{" "}
         <a
           href="https://t.me/larissa_malio"
           className="font-medium text-spruce underline decoration-spruce/50 underline-offset-4"

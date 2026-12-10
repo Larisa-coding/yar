@@ -300,7 +300,7 @@ export const listEventPhotos = async (eventId: string): Promise<Result<EventPhot
   if (!supabase) return ok([])
   const { data, error } = await supabase
     .from("event_photos")
-    .select("id, event_id, image_url, caption, created_at")
+    .select("id, event_id, author_id, image_url, caption, created_at")
     .eq("event_id", eventId)
     .order("created_at", { ascending: false })
   if (error) return fromSupabaseError(error)
@@ -308,11 +308,33 @@ export const listEventPhotos = async (eventId: string): Promise<Result<EventPhot
     (data ?? []).map((row) => ({
       id: row.id as string,
       eventId: row.event_id as string,
+      authorId: (row.author_id as string | null) ?? "",
       imageUrl: row.image_url as string,
       caption: (row.caption as string) ?? "",
       createdAt: row.created_at as string
     }))
   )
+}
+
+const photoStoragePath = (imageUrl: string) => {
+  const marker = "/object/public/photos/"
+  const index = imageUrl.indexOf(marker)
+  if (index < 0) return ""
+  const path = imageUrl.slice(index + marker.length).split("?")[0] ?? ""
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
+}
+
+export const deleteEventPhoto = async (photoId: string, imageUrl: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("event_photos").delete().eq("id", photoId)
+  if (error) return fromSupabaseError(error)
+  const path = photoStoragePath(imageUrl)
+  if (path) await supabase.storage.from("photos").remove([path])
+  return ok(null)
 }
 
 export const addEventPhoto = async (

@@ -8,7 +8,7 @@ import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
 import { irkutskClock, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { addEventPhoto, deleteEvent, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
+import { addEventPhoto, deleteEvent, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
 import { sendReport, toggleFavorite, listFavorites } from "../services/favoriteService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
@@ -75,6 +75,43 @@ export const EventPage = () => {
     const result = await setEventStatus(event.id, status)
     setMessage(result.ok ? "Статус обновлён." : result.message)
     if (result.ok) void reload()
+  }
+
+  const photoFileName = (url: string) => {
+    const leaf = decodeURIComponent(url.split("?")[0]?.split("/").pop() ?? "")
+    const match = leaf.match(/\.(jpe?g|png|webp)$/i)
+    return `svetly-yar${match ? match[0].toLowerCase() : ".jpg"}`
+  }
+
+  const handleDownload = async (photo: EventPhoto) => {
+    setMessage("")
+    try {
+      const response = await fetch(photo.imageUrl)
+      if (!response.ok) throw new Error("fetch")
+      const blob = await response.blob()
+      const file = new File([blob], photoFileName(photo.imageUrl), { type: blob.type || "image/jpeg" })
+      const phone = window.matchMedia("(pointer: coarse)").matches
+      if (phone && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: event?.title ?? "Фото" })
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = file.name
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return
+      window.open(photo.imageUrl, "_blank", "noopener")
+      setMessage("Фото открыто. На телефоне его можно сохранить в галерею долгим нажатием.")
+    }
+  }
+
+  const handleDeletePhoto = async (photo: EventPhoto) => {
+    const result = await deleteEventPhoto(photo.id, photo.imageUrl)
+    setMessage(result.ok ? "Фото удалено." : result.message)
+    if (result.ok) setPhotos((current) => current.filter((item) => item.id !== photo.id))
   }
 
   const handlePhoto = async (file: File | null) => {
@@ -157,9 +194,21 @@ export const EventPage = () => {
       <section className="space-y-3">
         <h2 className="text-2xl font-medium">Фото после встречи</h2>
         {photos.length === 0 ? <p>Пока пусто.</p> : null}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           {photos.map((photo) => (
-            <img key={photo.id} src={photo.imageUrl} alt={photo.caption || event.title} className="w-full rounded-xl" />
+            <figure key={photo.id} className="min-w-0 space-y-2">
+              <img src={photo.imageUrl} alt={photo.caption || event.title} className="w-full max-w-full rounded-xl" />
+              <div className="flex flex-wrap gap-2">
+                <Button tone="quiet" aria-label="Скачать фото и сохранить в галерею" onClick={() => void handleDownload(photo)}>
+                  Скачать
+                </Button>
+                {profile?.id === photo.authorId ? (
+                  <Button tone="danger" aria-label="Удалить своё фото" onClick={() => void handleDeletePhoto(photo)}>
+                    Удалить
+                  </Button>
+                ) : null}
+              </div>
+            </figure>
           ))}
         </div>
         {mine ? <FileField label="Добавить фото" accept="image/jpeg,image/png,image/webp" onFile={(file) => void handlePhoto(file)} /> : null}

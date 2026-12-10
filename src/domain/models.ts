@@ -231,4 +231,11 @@ export type ReportItem = {
   createdAt: string
 }
 
-export type EventPhoto = { id: string; eventId: string; imageUrl: string; caption: string; createdAt: string }
+export type EventPhoto = {
+  id: string
+  eventId: string
+  authorId: string
+  imageUrl: string
+  caption: string
+  createdAt: string
+}

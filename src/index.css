@@ -113,8 +113,8 @@
   }
 
   .bubble-stage {
-    --orbit-x: 46%;
-    --orbit-y: 44%;
+    --orbit-x: 40%;
+    --orbit-y: 38%;
     height: min(68svh, 36rem);
     min-height: 24rem;
   }
@@ -186,8 +186,8 @@
 
   @media (max-width: 767px) {
     .bubble-stage {
-      --orbit-x: 50%;
-      --orbit-y: 44%;
+      --orbit-x: 46%;
+      --orbit-y: 36%;
       height: min(64svh, 32rem);
       min-height: 24rem;
     }

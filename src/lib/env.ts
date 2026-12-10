@@ -1,11 +1,32 @@
 const trimmed = (value: string | undefined) => value?.trim() ?? ""
 
-const missing = (value: string) =>
-  value.length === 0 || value.includes("your-project") || value.startsWith("YOUR_")
+const placeholder = (value: string) =>
+  value.length === 0 ||
+  value.includes("your-project") ||
+  value.startsWith("YOUR_") ||
+  value.includes("…") ||
+  value.endsWith("...") ||
+  value === "pk_live_" ||
+  value === "sk_live_"
 
-export const supabaseUrl = trimmed(import.meta.env.VITE_SUPABASE_URL)
-export const supabaseAnonKey = trimmed(import.meta.env.VITE_SUPABASE_ANON_KEY)
-export const supabaseConfigured = !missing(supabaseUrl) && !missing(supabaseAnonKey)
+const secretKey = (value: string) => value.startsWith("sk_") || value.startsWith("sb_secret")
+
+const publicKey = (value: string) => !placeholder(value) && !secretKey(value)
+
+/** Публичный адрес Data API базы yar-base. Пароля в нём нет. */
+const dataApiUrl = "https://data.layero.ru/yarbase"
+
+const layeroUrl = trimmed(import.meta.env.VITE_LAYERO_DATA_URL)
+const layeroKey = trimmed(import.meta.env.VITE_LAYERO_DATA_KEY)
+const legacyUrl = trimmed(import.meta.env.VITE_SUPABASE_URL)
+const legacyKey = trimmed(import.meta.env.VITE_SUPABASE_ANON_KEY)
+
+const layeroReady = publicKey(layeroKey)
+const legacyReady = publicKey(legacyKey) && !placeholder(legacyUrl)
+
+export const supabaseUrl = layeroReady ? (placeholder(layeroUrl) ? dataApiUrl : layeroUrl) : legacyUrl
+export const supabaseAnonKey = layeroReady ? layeroKey : legacyReady ? legacyKey : ""
+export const supabaseConfigured = layeroReady || legacyReady
 export const demoExamplesEnabled = import.meta.env.VITE_SHOW_DEMO_EXAMPLES === "true"
 export const vapidPublicKey = trimmed(import.meta.env.VITE_VAPID_PUBLIC_KEY)
 

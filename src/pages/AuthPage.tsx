@@ -32,7 +32,7 @@ export const AuthPage = () => {
     })
     if (error) {
       console.error(error)
-      setNotice("Письмо не ушло. Проверьте адрес и настройки почты в Supabase.")
+      setNotice("Письмо не ушло. Проверьте адрес и почту базы. Вход не создан.")
       return
     }
     setSent(true)

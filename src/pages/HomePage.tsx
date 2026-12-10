@@ -44,9 +44,7 @@ export const HomePage = () => {
             {settings.heroTitle}
           </h1>
           <div className="mt-6 h-px w-20 bg-line/30" />
-          <p className="plaque mt-6 w-full max-w-xl px-6 py-5 text-lg font-sans leading-snug text-ink md:text-xl">
-            {settings.heroPhrase}
-          </p>
+          <p className="mt-6 max-w-xl text-lg font-sans font-normal leading-snug text-ink md:text-xl">{settings.heroPhrase}</p>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{settings.heroSubtitle}</p>
           <ProposeButton />
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -98,11 +96,7 @@ export const HomePage = () => {
 }
 
 const ProposeButton = () => (
-  <Link
-    to="/events/new"
-    className="mt-8 inline-flex min-h-[4.5rem] w-full max-w-xl items-center justify-center rounded-full bg-pine px-8 text-lg font-medium text-milk"
-    aria-label="Предложить событие"
-  >
+  <Link to="/events/new" className="sage-pill mt-8 text-base" aria-label="Предложить событие">
     Предложить событие
   </Link>
 )

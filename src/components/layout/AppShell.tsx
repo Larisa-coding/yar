@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { Notice } from "../ui/Notice"
 import { demoExamplesEnabled } from "../../lib/env"
+import { takeYandexReturnMessage } from "../../services/yandexAuth"
 import { useSeason } from "../../state/SeasonProvider"
 import { CalendarDock } from "../calendar/CalendarDock"
 import { DeskCursor } from "./DeskCursor"
@@ -14,6 +16,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   const { season } = useSeason()
   const [menuOpen, setMenuOpen] = useState(false)
   const [motionOk, setMotionOk] = useState(true)
+  const [yandexNotice, setYandexNotice] = useState("")
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -21,6 +24,10 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     apply()
     media.addEventListener("change", apply)
     return () => media.removeEventListener("change", apply)
+  }, [])
+
+  useEffect(() => {
+    setYandexNotice(takeYandexReturnMessage())
   }, [])
 
   useEffect(() => {
@@ -48,6 +55,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
         </p>
       ) : null}
       <main id="content" className="relative z-10 mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pb-40 pt-6 md:pb-24 md:pt-8">
+        {yandexNotice ? <div className="mb-4"><Notice>{yandexNotice}</Notice></div> : null}
         {children}
       </main>
       <MobileNav />

@@ -6,6 +6,7 @@ import { Notice } from "../components/ui/Notice"
 import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { supabase } from "../lib/supabase"
+import { requestPhoneCode, verifyPhoneCode } from "../services/phoneAuth"
 import { useAuth } from "../state/AuthProvider"
 
 export const AuthPage = () => {
@@ -13,8 +14,11 @@ export const AuthPage = () => {
   const { email, refresh } = useAuth()
   const [address, setAddress] = useState("")
   const [code, setCode] = useState("")
+  const [phone, setPhone] = useState("+7")
+  const [smsCode, setSmsCode] = useState("")
   const [notice, setNotice] = useState("")
   const [sent, setSent] = useState(false)
+  const [smsSent, setSmsSent] = useState(false)
 
   const handleSend = async (event: FormEvent) => {
     event.preventDefault()
@@ -55,12 +59,60 @@ export const AuthPage = () => {
     setNotice("Вы вошли. Можно заполнить карточку.")
   }
 
+  const handlePhone = async (event: FormEvent) => {
+    event.preventDefault()
+    const result = await requestPhoneCode(phone)
+    if (!result.ok) {
+      setSmsSent(false)
+      setNotice(result.message)
+      return
+    }
+    setSmsSent(true)
+    setNotice("Если кабинет принял номер, SMS уже уходит. Код действует 5 минут.")
+  }
+
+  const handleSmsCode = async (event: FormEvent) => {
+    event.preventDefault()
+    const result = await verifyPhoneCode(phone, smsCode)
+    if (!result.ok || !result.session) {
+      setNotice(result.message)
+      return
+    }
+    if (!supabase) {
+      setNotice("Код на сервере принят, но браузер не подключён к базе. Сессия не сохранена.")
+      return
+    }
+    const { error } = await supabase.auth.setSession(result.session)
+    if (error) {
+      console.error(error)
+      setNotice("Сессия не сохранилась. Вход не выполнен.")
+      return
+    }
+    await refresh()
+    setNotice("Вы вошли. Можно заполнить карточку.")
+  }
+
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="mx-auto max-w-xl space-y-5 pr-20 md:pr-0">
       <h1 className="text-4xl text-pine">Войти</h1>
-      <p>Мы отправим письмо со ссылкой и кодом. Пароль не нужен, SMS не используем.</p>
+      <p>Пароль не нужен. Код по SMS уходит только через бизнес-кабинет. Пока ключ не задан, кнопка прямо говорит, что SMS не отправляются. Почта остаётся.</p>
       {email ? <Notice tone="ok">Вы уже вошли как {email}. <Link to="/profile" className="font-bold">Открыть профиль</Link></Notice> : null}
       {notice ? <Notice>{notice}</Notice> : null}
+      <form className="glass space-y-4 p-5" onSubmit={(event) => void handlePhone(event)}>
+        <Field label="Мобильный телефон" hint="Формат +7. Личный номер как имя отправителя не используется.">
+          <TextInput type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </Field>
+        <Button type="submit">Получить код по SMS</Button>
+      </form>
+      {smsSent ? (
+        <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSmsCode(event)}>
+          <Field label="Код из SMS">
+            <TextInput inputMode="numeric" autoComplete="one-time-code" value={smsCode} onChange={(event) => setSmsCode(event.target.value)} />
+          </Field>
+          <Button type="submit">Войти по коду из SMS</Button>
+        </form>
+      ) : null}
+      <h2 className="text-3xl text-pine">Или по почте</h2>
       <form className="glass space-y-4 p-5" onSubmit={(event) => void handleSend(event)}>
         <Field label="Электронная почта">
           <TextInput type="email" autoComplete="email" value={address} onChange={(event) => setAddress(event.target.value)} />

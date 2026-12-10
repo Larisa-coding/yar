@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, Favorite, ListingCard } from "../domain/models"
+import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listEventsByIds, listPublicEvents } from "../services/eventService"
 import { listFavorites } from "../services/favoriteService"
@@ -111,30 +112,74 @@ export const FavoritesPage = () => {
   }, [profile])
 
   if (!profile) {
-    return <Notice>Избранное хранится в базе. Сейчас вы не вошли, отметка не сохранена. <Link to="/auth" className="font-medium">Войти</Link></Notice>
+    return (
+      <div className="mx-auto max-w-xl space-y-4">
+        <h1 className="text-4xl text-pine">Избранное</h1>
+        <div className="glass-card space-y-3 p-4">
+          <p>Избранное хранится в базе. Сейчас вы не вошли, отметка не сохранена.</p>
+          <Link to="/auth" className="inline-block font-medium text-spruce">Войти</Link>
+        </div>
+      </div>
+    )
   }
   const eventMarks = favorites.filter((item) => item.targetType === "event")
   const listingMarks = favorites.filter((item) => item.targetType === "listing")
   return (
-    <div className="plaque space-y-4 p-5">
+    <div className="mx-auto max-w-xl space-y-8">
       <h1 className="text-4xl text-pine">Избранное</h1>
       {message ? <Notice>{message}</Notice> : null}
-      <h2 className="text-2xl font-medium">События</h2>
-      {eventMarks.length === 0 ? <p>Пусто.</p> : null}
-      <ul>
-        {eventMarks.map((mark) => {
-          const event = events.find((item) => item.id === mark.targetId)
-          return <li key={mark.id}>{event ? <Link to={`/events/${event.id}`}>{event.title}</Link> : "Событие скрыто или удалено"}</li>
-        })}
-      </ul>
-      <h2 className="text-2xl font-medium">Объявления</h2>
-      {listingMarks.length === 0 ? <p>Пусто.</p> : null}
-      <ul>
-        {listingMarks.map((mark) => {
-          const item = listings.find((entry) => entry.id === mark.targetId)
-          return <li key={mark.id}>{item ? item.title : "Объявление уже не в общей ленте"}</li>
-        })}
-      </ul>
+      <section className="space-y-3" aria-label="Сохранённые события">
+        <h2 className="text-lg font-medium">События</h2>
+        {eventMarks.length === 0 ? <p className="glass-card p-4 text-sm">Сохранённых событий нет.</p> : null}
+        <ul className="space-y-3">
+          {eventMarks.map((mark) => {
+            const event = events.find((item) => item.id === mark.targetId)
+            const when = event ? formatEventWhen(event) : ""
+            const place = event ? event.locationText || event.streetName : ""
+            return (
+              <li key={mark.id}>
+                <article className="glass-card p-4">
+                  <p className="text-xs uppercase tracking-[0.16em] text-spruce">Событие</p>
+                  {event ? (
+                    <>
+                      <Link to={`/events/${event.id}`} className="mt-2 block text-xl font-medium text-ink">{event.title}</Link>
+                      {when ? <p className="mt-2 text-sm"><span className="text-muted">Когда. </span>{when}</p> : null}
+                      {place ? <p className="mt-1 text-sm"><span className="text-muted">Где. </span>{place}</p> : null}
+                    </>
+                  ) : (
+                    <p className="mt-2">Этой записи уже нет.</p>
+                  )}
+                </article>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <section className="space-y-3" aria-label="Сохранённые объявления">
+        <h2 className="text-lg font-medium">Объявления</h2>
+        {listingMarks.length === 0 ? <p className="glass-card p-4 text-sm">Сохранённых объявлений нет.</p> : null}
+        <ul className="space-y-3">
+          {listingMarks.map((mark) => {
+            const item = listings.find((entry) => entry.id === mark.targetId)
+            return (
+              <li key={mark.id}>
+                <article className="glass-card p-4">
+                  <p className="text-xs uppercase tracking-[0.16em] text-spruce">Объявление</p>
+                  {item ? (
+                    <>
+                      <p className="mt-2 text-xl font-medium">{item.title}</p>
+                      {item.price !== null ? <p className="mt-2 text-sm"><span className="text-muted">Цена. </span>{item.price} ₽</p> : null}
+                      {item.authorName ? <p className="mt-1 text-sm"><span className="text-muted">Кто. </span>{item.authorName}</p> : null}
+                    </>
+                  ) : (
+                    <p className="mt-2">Этого объявления уже нет в ленте.</p>
+                  )}
+                </article>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </div>
   )
 }

@@ -49,6 +49,7 @@ export const HomePage = () => {
           </h1>
           <p className="mt-3 text-lg font-sans font-normal leading-snug text-[#1c2e26] md:text-xl">{settings.heroPhrase}</p>
           <p className="mt-2 text-sm leading-snug text-[#3d5248]">Наши соседи, наши события, наша жизнь</p>
+          <p className="mt-1 text-xs leading-snug text-[#3d5248]">Не стесняйтесь добавлять свои события.</p>
         </div>
         <BubbleStage events={visible} />
       </section>
@@ -88,7 +89,6 @@ export const HomePage = () => {
               </div>
             </section>
           ) : null}
-          <p className="text-center text-sm text-ink/75">Не стесняйтесь добавлять свои события.</p>
         </div>
       </div>
     </div>

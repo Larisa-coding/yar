@@ -130,6 +130,8 @@ export type EventDraft = {
   category: string
   capacity: string
   streetId: string
+  placeLat: number | null
+  placeLng: number | null
 }
 
 export type RosterEntry = {

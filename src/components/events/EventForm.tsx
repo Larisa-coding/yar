@@ -2,6 +2,7 @@ import type { FormEvent } from "react"
 import type { EventDraft, Street } from "../../domain/models"
 import type { FieldErrors } from "../../lib/validators"
 import { useSettings } from "../../state/SettingsProvider"
+import { VillageMap } from "../map/VillageMap"
 import { Button } from "../ui/Button"
 import { Field, FileField, SelectInput, TextArea, TextInput } from "../ui/Field"
 import { Notice } from "../ui/Notice"
@@ -55,9 +56,49 @@ export const EventForm = ({
       <Field label="Где встречаемся" error={errors.locationText}>
         <TextInput value={draft.locationText} maxLength={200} onChange={(event) => onChange({ locationText: event.target.value })} />
       </Field>
-      <Field label="Улица на схеме" hint={streets.length ? "Необязательно. На карту попадёт только улица, которую нанёс председатель." : "Улицы посёлка ещё не размечены. Точка на карте не появится, пока нет схемы."}>
+      <div className="space-y-2">
+        <p className="font-bold">Точка на карте</p>
+        <p className="text-base text-ink/70">Улицу можно написать словами и отметить место касанием. Точка необязательна. На телефоне карта слушаёт палец.</p>
+        <VillageMap
+          events={[]}
+          neighbors={[]}
+          streets={streets}
+          houses={[]}
+          mode={settings.mapMode}
+          schemaUrl={settings.schemaImageUrl}
+          schemaBounds={settings.schemaBounds}
+          showEvents={false}
+          showNew={false}
+          showHomes={false}
+          showServices={false}
+          interactive
+          heightClass="h-72 min-h-64 w-full"
+          pin={draft.placeLat !== null && draft.placeLng !== null ? { lat: draft.placeLat, lng: draft.placeLng } : null}
+          onMapClick={(lat, lng) => onChange({ placeLat: Number(lat.toFixed(5)), placeLng: Number(lng.toFixed(5)) })}
+        />
+        <p>
+          {draft.placeLat !== null && draft.placeLng !== null
+            ? `Точка: ${draft.placeLat}, ${draft.placeLng}`
+            : "Точка ещё не отмечена."}
+        </p>
+        {draft.placeLat !== null ? (
+          <button
+            type="button"
+            className="min-h-12 rounded-full bg-white px-4 font-bold"
+            onClick={() => onChange({ placeLat: null, placeLng: null })}
+          >
+            Убрать точку
+          </button>
+        ) : null}
+        {errors.place ? (
+          <p className="font-semibold text-clay" role="alert">
+            {errors.place}
+          </p>
+        ) : null}
+      </div>
+      <Field label="Улица на схеме" hint={streets.length ? "Необязательно. Свою точку можно поставить на карте ниже." : "Списка улиц нет. Точку всё равно можно поставить на карте ниже."}>
         <SelectInput value={draft.streetId} onChange={(event) => onChange({ streetId: event.target.value })}>
-          <option value="">Без точки на карте</option>
+          <option value="">Без улицы из списка</option>
           {streets.map((street) => (
             <option key={street.id} value={street.id}>
               {street.name}
@@ -106,5 +147,7 @@ export const emptyEventDraft = (category = ""): EventDraft => ({
   eventTime: "",
   category,
   capacity: "",
-  streetId: ""
+  streetId: "",
+  placeLat: null,
+  placeLng: null
 })

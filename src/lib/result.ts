@@ -36,7 +36,13 @@ export const humanizeError = (error: { message?: string; code?: string }) => {
   if (text.includes("consent_required")) return "Чтобы показать карточку соседям, нужно согласие на публикацию."
   if (text.includes("cannot_self_assign_admin")) return "Назначить себе роль администратора нельзя."
   if (text.includes("not_authenticated")) return messages.needAuth
-  if (text.includes("JWT") || text.includes("not found")) return "Сессия не подошла. Войдите ещё раз."
+  if (error.code === "unknown_table" || text.includes("не найдена") || text.includes("unknown_table")) {
+    return "В базе нет таблицы событий. Запись не сохранена, это не обрыв связи."
+  }
+  if (text.includes("row-level security") || text.includes("permission denied") || error.code === "42501") {
+    return "База не пустила запись. Событие не сохранено."
+  }
+  if (text.includes("JWT")) return "Сессия не подошла. Войдите ещё раз."
   return messages.generic
 }
 

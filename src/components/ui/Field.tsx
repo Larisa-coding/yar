@@ -47,7 +47,7 @@ export const FileField = ({
   accept: string
   onFile: (file: File | null) => void
 }) => {
-  const [name, setName] = useState("Файл не выбран")
+  const [name, setName] = useState("Не выбрана")
   return (
     <Field label={label} hint={hint}>
       <span className="flex min-h-12 items-center gap-3 rounded-[18px] border border-line/30 bg-milk px-3 py-2">
@@ -59,7 +59,7 @@ export const FileField = ({
           accept={accept}
           onChange={(event) => {
             const file = event.target.files?.[0] ?? null
-            setName(file?.name ?? "Файл не выбран")
+            setName(file?.name ?? "Не выбрана")
             onFile(file)
           }}
         />

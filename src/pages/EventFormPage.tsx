@@ -61,7 +61,9 @@ export const EventFormPage = () => {
         eventTime: event.eventTime?.slice(0, 5) ?? "",
         category: event.category ?? "",
         capacity: event.capacity ? String(event.capacity) : "",
-        streetId: event.streetId ?? ""
+        streetId: event.streetId ?? "",
+        placeLat: event.streetLat,
+        placeLng: event.streetLng
       })
     })
   }, [id])
@@ -150,7 +152,7 @@ export const EventFormPage = () => {
         notice={notice}
         noticeTone={tone}
         pending={pending}
-        coverNote={supabaseConfigured ? "JPEG, PNG или WebP, до 5 МБ." : "Загрузка обложки включится вместе с базой. Сейчас файл не уходит."}
+        coverNote={supabaseConfigured ? "Необязательно. Можно не заполнять. JPEG, PNG или WebP, до 5 МБ." : "Необязательно. Без базы файл всё равно не уходит."}
         onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         onCover={setCover}
         onSubmit={() => void handleSubmit()}

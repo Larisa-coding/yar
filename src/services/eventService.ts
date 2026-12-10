@@ -7,7 +7,7 @@ const cardColumns =
   "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, status, created_at, updated_at, going_count, interested_count"
 
 const ownColumns =
-  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, status, created_at, updated_at"
+  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, place_lat, place_lng, status, created_at, updated_at"
 
 type CardRow = {
   id: string
@@ -75,6 +75,8 @@ const mapOwn = (row: {
   date_is_confirmed: boolean
   capacity: number | null
   cover_url: string | null
+  place_lat: number | null
+  place_lng: number | null
   status: EventStatus
   created_at: string
   updated_at: string
@@ -83,8 +85,8 @@ const mapOwn = (row: {
     ...row,
     author_name: row.author_display_name,
     street_name: null,
-    street_lat: null,
-    street_lng: null,
+    street_lat: row.place_lat,
+    street_lng: row.place_lng,
     going_count: 0,
     interested_count: 0
   })
@@ -151,7 +153,9 @@ const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string 
   event_time: draft.eventTime || null,
   date_is_confirmed: Boolean(draft.eventDate),
   capacity: draft.capacity.trim() ? Number(draft.capacity) : null,
-  cover_url: coverUrl
+  cover_url: coverUrl,
+  place_lat: draft.placeLat,
+  place_lng: draft.placeLng
 })
 
 export const createEvent = async (

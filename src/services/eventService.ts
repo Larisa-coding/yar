@@ -98,7 +98,7 @@ export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
   const { data, error } = await supabase
     .from("events")
     .select(feedColumns)
-    .in("status", ["published", "completed"])
+    .in("status", ["pending", "published", "completed"])
     .order("event_date", { ascending: true, nullsFirst: false })
     .limit(200)
   if (error) return fromSupabaseError(error)
@@ -193,13 +193,19 @@ const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string 
 
 export const createEvent = async (
   draft: EventDraft,
-  authorId: string,
+  authorId: string | null,
   coverUrl: string | null
 ): Promise<Result<{ id: string; status: EventStatus }>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const message = firstError(validateEventDraft(draft))
   if (message) return fail("validation", message)
-  const row = { ...payloadFromDraft(draft, authorId, coverUrl), status: "published" as const }
+  const row = {
+    ...payloadFromDraft(draft, authorId ?? "", coverUrl),
+    author_id: authorId,
+    author_display_name: draft.authorName.trim() || "Сосед",
+    author_street_label: draft.authorStreet.trim() || "посёлок",
+    status: "published" as const
+  }
   let { data, error } = await supabase.from("events").insert(row).select("id, status").single()
   if (error && String(error.message).includes("moderation_required")) {
     const retry = await supabase.from("events").insert({ ...row, status: "pending" }).select("id, status").single()

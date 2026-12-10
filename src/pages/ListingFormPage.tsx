@@ -17,7 +17,7 @@ const emptyDraft = (): ListingDraft => ({
   price: "",
   streetId: "",
   streetLabel: "",
-  contactMethod: ""
+  contactMethod: "договоримся"
 })
 
 export const ListingFormPage = () => {
@@ -83,12 +83,15 @@ export const ListingFormPage = () => {
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
       </Field>
-      <Field label="Коротко" error={errors.description}>
-        <TextInput value={draft.description} maxLength={200} onChange={(event) => setDraft({ ...draft, description: event.target.value })} />
+      <Field label="Цена, ₽" error={errors.price}>
+        <TextInput
+          inputMode="decimal"
+          value={draft.price}
+          placeholder="₽"
+          onChange={(event) => setDraft({ ...draft, price: event.target.value })}
+        />
       </Field>
-      <Field label="Как связаться" error={errors.contactMethod}>
-        <TextInput value={draft.contactMethod} maxLength={160} onChange={(event) => setDraft({ ...draft, contactMethod: event.target.value })} />
-      </Field>
+      <p>Связь: договоримся</p>
       <Button type="submit">Опубликовать</Button>
     </form>
   )

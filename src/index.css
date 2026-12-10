@@ -75,8 +75,20 @@
   }
 
   .plaque .plaque {
-    background: rgba(255, 255, 255, 0.03);
+    margin: 0.85rem;
+    background: rgba(255, 255, 255, 0.04);
     box-shadow: none;
+  }
+
+  .event-glass {
+    border-radius: 22px;
+    border: 1px solid rgba(214, 236, 230, 0.34);
+    background: rgba(18, 48, 54, 0.28);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 16px 36px rgba(4, 16, 24, 0.2);
   }
 
   .drawer {
@@ -101,10 +113,10 @@
   }
 
   .bubble-stage {
-    --orbit-x: 34%;
-    --orbit-y: 32%;
+    --orbit-x: 46%;
+    --orbit-y: 44%;
     height: min(68svh, 36rem);
-    min-height: 22rem;
+    min-height: 24rem;
   }
 
   .glass-orb {
@@ -135,7 +147,7 @@
 
   .event-bubble {
     position: absolute;
-    z-index: 3;
+    z-index: 1;
     left: calc(50% + var(--dx) * var(--orbit-x));
     top: calc(50% + var(--dy) * var(--orbit-y));
     display: flex;
@@ -174,10 +186,10 @@
 
   @media (max-width: 767px) {
     .bubble-stage {
-      --orbit-x: 31%;
-      --orbit-y: 28%;
-      height: 16.5rem;
-      min-height: 16.5rem;
+      --orbit-x: 50%;
+      --orbit-y: 44%;
+      height: min(64svh, 32rem);
+      min-height: 24rem;
     }
   }
 

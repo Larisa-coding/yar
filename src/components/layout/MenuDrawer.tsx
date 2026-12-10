@@ -1,19 +1,22 @@
 import { X } from "lucide-react"
 import { Link } from "react-router-dom"
-import { menuLinks } from "../../content/defaults"
 import { useAuth } from "../../state/AuthProvider"
 import { useSettings } from "../../state/SettingsProvider"
+
+const itemClass = "rounded-xl px-3 py-2.5 font-sans text-xl font-normal leading-snug text-ink hover:bg-white/10"
 
 export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const { settings } = useSettings()
   const { loading, signedIn, email } = useAuth()
   if (!open) return null
 
-  const links = menuLinks.filter((link) => {
-    if (link.to === "/market" && !settings.sections.market) return false
-    if (link.to === "/map" && !settings.sections.map) return false
-    return true
-  })
+  const top = [
+    { to: "/events", label: "События" },
+    settings.sections.market ? { to: "/market", label: "Куплю-продам" } : null,
+    settings.sections.help ? { to: "/help", label: "Где нужна помощь" } : null,
+    settings.sections.map ? { to: "/map", label: "Схема" } : null,
+    { to: "/neighbors", label: "Наши соседи" }
+  ].filter((link): link is { to: string; label: string } => link !== null)
 
   return (
     <div className="fixed inset-0 z-40">
@@ -23,43 +26,32 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
         aria-label="Разделы"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="font-display text-3xl leading-none text-pine">Меню</p>
+          <p className="font-display text-3xl font-normal leading-none text-ink">Меню</p>
           <button
             type="button"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/35 bg-white/10 text-pine backdrop-blur-xl"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/35 bg-white/10 text-ink backdrop-blur-xl"
             aria-label="Закрыть меню"
             onClick={onClose}
           >
-            <X aria-hidden className="h-4 w-4" strokeWidth={1.75} />
+            <X aria-hidden className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
-        {links.map((link) => (
-          <Link key={link.to} to={link.to} className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
+        {top.map((link) => (
+          <Link key={link.to} to={link.to} className={itemClass} onClick={onClose}>
             {link.label}
           </Link>
         ))}
-        <Link to="/meet" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
-          Познакомимся?
-        </Link>
-        <Link to="/rules" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
-          Правила
-        </Link>
-        {settings.sections.help ? (
-          <Link to="/help" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
-            Где нужна помощь
+        <div className="mt-auto flex flex-col pt-8">
+          <Link to="/rules" className={itemClass} onClick={onClose}>
+            Правила
           </Link>
-        ) : null}
-        <Link to="/favorites" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
-          Избранное
-        </Link>
-        <Link to="/notifications" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
-          Уведомления
-        </Link>
-        <div className="mt-auto pt-6">
-          <Link to="/thanks" className="block rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
+          <Link to="/notifications" className={itemClass} onClick={onClose}>
+            Уведомления
+          </Link>
+          <Link to="/thanks" className={itemClass} onClick={onClose}>
             Поблагодарить разработчика
           </Link>
-          <p className="px-3 pt-3 text-sm text-muted">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>
+          <p className="px-3 pt-3 text-sm text-ink/70">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>
         </div>
       </nav>
     </div>

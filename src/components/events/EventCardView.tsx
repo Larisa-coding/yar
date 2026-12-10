@@ -5,7 +5,7 @@ import { formatEventWhen } from "../../lib/time"
 export const EventCardView = ({ event }: { event: EventCard }) => {
   const place = event.locationText || event.streetName
   return (
-    <article className="plaque flex h-full w-full min-w-0 flex-col p-5">
+    <article className="event-glass flex h-full w-full min-w-0 flex-col p-5">
       {event.coverUrl ? (
         <img src={event.coverUrl} alt="" className="mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
       ) : null}

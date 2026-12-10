@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { VillageMap } from "../components/map/VillageMap"
+import { SchemeBoard } from "../components/map/SchemeBoard"
 import { Button } from "../components/ui/Button"
+import { Modal } from "../components/ui/Modal"
 import { Field, FileField, TextArea, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import type { ProfileDraft } from "../services/profileService"
 import { supabaseConfigured } from "../lib/env"
+import { readSchemePoint, storeSchemePoint } from "../lib/schemePoint"
 import { usePageTitle } from "../lib/usePageTitle"
 import { deleteMyData, saveMyProfile } from "../services/profileService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
-import { useSettings } from "../state/SettingsProvider"
 
 const draftFromProfile = (profile: NonNullable<ReturnType<typeof useAuth>["profile"]>, phone: string, house: string): ProfileDraft => ({
   displayName: profile.displayName,
@@ -43,8 +44,8 @@ const draftFromProfile = (profile: NonNullable<ReturnType<typeof useAuth>["profi
 
 export const ProfilePage = () => {
   usePageTitle("Профиль")
-  const { settings } = useSettings()
   const { configured, loading, signedIn, email, profile, privateProfile, profileError, refresh, signOut } = useAuth()
+  const [privacyOpen, setPrivacyOpen] = useState(false)
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [notice, setNotice] = useState("")
   const [confirmDelete, setConfirmDelete] = useState("")
@@ -118,7 +119,7 @@ export const ProfilePage = () => {
       <Field label="Имя">
         <TextInput value={draft.displayName} onChange={(event) => patch({ displayName: event.target.value })} />
       </Field>
-      <Field label="О себе" hint="Можно списком через запятую или обычным текстом. Сайт сам разложит.">
+      <Field label="О себе" hint="Списком через запятую или обычным текстом.">
         <TextArea value={draft.about || draft.occupation} onChange={(event) => patch({ about: event.target.value, occupation: event.target.value })} />
       </Field>
       <Field label="Как связаться">
@@ -131,32 +132,38 @@ export const ProfilePage = () => {
         onFile={setFile}
       />
       <div className="space-y-2">
-        <p className="font-medium">Точка на карте</p>
-        <p>Необязательно. Нажмите на карту, если хотите показать примерное место.</p>
-        <VillageMap
-          events={[]}
-          neighbors={[]}
-          streets={[]}
-          houses={[]}
-          mode={settings.mapMode}
-          schemaUrl={settings.schemaImageUrl}
-          schemaBounds={settings.schemaBounds}
-          showEvents={false}
-          showNew={false}
-          showHomes={false}
-          showServices={false}
-          onMapClick={(lat, lng) =>
-            patch({ showOnMap: true, approximateMapLat: Number(lat.toFixed(5)), approximateMapLng: Number(lng.toFixed(5)) })
-          }
+        <p className="font-medium">Где вы живёте</p>
+        <p>Необязательно. Ткните точку на схеме, если хотите её показать.</p>
+        <SchemeBoard
+          pin={readSchemePoint(draft.approximateMapLat, draft.approximateMapLng)}
+          onPick={(point) => {
+            const stored = storeSchemePoint(point)
+            patch({ showOnMap: true, approximateMapLat: stored.lat, approximateMapLng: stored.lng })
+          }}
         />
         <p>
           {draft.approximateMapLat && draft.approximateMapLng ? "Точка сохранена." : "Точки нет, на карте вас не будет."}
         </p>
       </div>
-      <label className="flex items-start gap-3">
-        <input type="checkbox" checked={draft.consentPersonalData} onChange={(event) => patch({ consentPersonalData: event.target.checked })} />
-        <span>Согласен на обработку персональных данных. {settings.privacyText}</span>
-      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" checked={draft.consentPersonalData} onChange={(event) => patch({ consentPersonalData: event.target.checked })} />
+          <span>Согласен на обработку персональных данных.</span>
+        </label>
+        <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setPrivacyOpen(true)}>
+          Прочитать
+        </button>
+      </div>
+      <Modal title="Персональные данные" open={privacyOpen} onClose={() => setPrivacyOpen(false)}>
+        <div className="space-y-3 text-base leading-relaxed">
+          <p>Оператор: Малиорис Лариса Геннадьевна.</p>
+          <p>Адрес: Иркутск, ул. Трилиссера, д. 62/2, кв. 27.</p>
+          <p>
+            Сайт посёлка «Светлый Яр» хранит только то, что вы сами написали: события, объявления, карточку «о себе», почту или телеграм для связи.
+            Телефон и номер дома в общий список не попадают. Без согласия карточка соседям не показывается. Свои данные можно удалить в профиле.
+          </p>
+        </div>
+      </Modal>
       <label className="flex items-start gap-3">
         <input
           type="checkbox"

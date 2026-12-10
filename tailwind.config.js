@@ -50,6 +50,14 @@ export default {
           "0%, 100%": { opacity: "0.45", transform: "scale(1)" },
           "50%": { opacity: "0.8", transform: "scale(1.08)" }
         },
+        driftFar: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "50%": { transform: "translateX(14px)" }
+        },
+        shaft: {
+          "0%, 100%": { opacity: "0.28" },
+          "50%": { opacity: "0.55" }
+        },
         grain: {
           "0%": { backgroundPosition: "0 0" },
           "100%": { backgroundPosition: "120px 70px" }
@@ -61,6 +69,8 @@ export default {
         sway: "sway 7s ease-in-out infinite alternate",
         drift: "drift 22s ease-in-out infinite",
         breathe: "breathe 16s ease-in-out infinite",
+        "drift-far": "driftFar 36s ease-in-out infinite",
+        shaft: "shaft 11s ease-in-out infinite",
         grain: "grain 18s linear infinite"
       }
     }

@@ -42,12 +42,8 @@ export const HomePage = () => {
           <VillageArt cover />
           <Grain fixed={false} />
         </div>
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-[8%] top-[18%] h-64 w-64 rounded-full bg-white/50 blur-3xl motion-safe:animate-breathe" />
-          <div className="absolute right-[6%] top-[28%] h-40 w-40 rounded-full bg-sage/30 blur-2xl motion-safe:animate-drift" />
-        </div>
         <div className="relative z-10 flex min-h-[calc(100svh-12.5rem)] flex-col items-center justify-start px-4 pb-28 pt-1 md:min-h-[calc(100svh-8.5rem)] md:justify-center md:py-6">
-          <div className="w-full max-w-xl rounded-[32px] border border-white/80 bg-milk/55 px-4 py-3 text-center text-ink shadow-[0_24px_60px_rgba(78,91,63,0.1)] backdrop-blur-md md:px-10 md:py-5">
+          <div className="w-full max-w-xl rounded-[32px] border border-white/75 bg-milk/50 px-4 py-3 text-center text-ink shadow-[0_24px_60px_rgba(78,91,63,0.12)] backdrop-blur-sm md:px-10 md:py-5">
             <p className="text-pretty text-base leading-snug text-muted">{settings.heroPhrase}</p>
             <h1 className="mt-1 text-[1.85rem] leading-[1.25] md:text-[2.9rem] md:leading-[1.2]">{settings.heroTitle}</h1>
             <h2 className="mt-1 text-[1.28rem] leading-snug md:text-[2rem]">{settings.welcomeTitle}</h2>

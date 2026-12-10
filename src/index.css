@@ -80,6 +80,24 @@
     box-shadow: none;
   }
 
+  .plaque input,
+  .plaque textarea,
+  .plaque select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    color: #f8fbf6;
+  }
+
+  .plaque input[type="date"],
+  .plaque input[type="time"] {
+    min-inline-size: 0;
+    -webkit-min-logical-width: 0;
+    overflow: hidden;
+  }
+
   .event-glass {
     border-radius: 22px;
     border: 1px solid rgba(214, 236, 230, 0.34);

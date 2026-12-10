@@ -2,7 +2,7 @@ import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttr
 import { cn } from "../../lib/cn"
 
 export const controlClass =
-  "glass min-h-14 w-full rounded-2xl border border-line/15 px-4 py-3 text-base text-ink outline-none focus-visible:border-pine"
+  "glass box-border block h-14 w-full min-w-0 max-w-full rounded-2xl border border-line/15 bg-transparent px-4 text-base leading-normal text-ink outline-none focus-visible:border-pine"
 
 type FieldProps = {
   label: string
@@ -12,7 +12,7 @@ type FieldProps = {
 }
 
 export const Field = ({ label, hint, error, children }: FieldProps) => (
-  <label className="block space-y-2">
+  <label className="block min-w-0 max-w-full space-y-2">
     <span className="block text-base font-medium text-ink">{label}</span>
     {children}
     {hint ? <span className="block text-base leading-snug text-muted">{hint}</span> : null}
@@ -29,7 +29,7 @@ export const TextInput = ({ className, ...props }: InputHTMLAttributes<HTMLInput
 )
 
 export const TextArea = ({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
-  <textarea className={cn(controlClass, "min-h-32", className)} {...props} />
+  <textarea className={cn(controlClass, "h-auto min-h-32 py-3", className)} {...props} />
 )
 
 export const SelectInput = ({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) => (

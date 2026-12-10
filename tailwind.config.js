@@ -6,17 +6,17 @@ export default {
       colors: {
         milk: "#071e24",
         snow: "#0d1c19",
-        spruce: "#b7c9b0",
-        pine: "#d7e4cf",
+        spruce: "#e4efe0",
+        pine: "#eef4e6",
         sage: "#1a2c28",
         mist: "#13221f",
         beige: "#10201c",
         gold: "#d7e4cf",
-        ink: "#e7efe4",
+        ink: "#f8fbf6",
         clay: "#d98984",
         acid: "#16302a",
         signal: "#d7e4cf",
-        muted: "#8ea398",
+        muted: "#d5e6dc",
         line: "#e7efe4"
       },
       fontFamily: {

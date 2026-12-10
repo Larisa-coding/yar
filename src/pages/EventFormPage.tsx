@@ -14,8 +14,10 @@ export const EventFormPage = () => {
   const [search] = useSearchParams()
   const navigate = useNavigate()
   const { profile, loading, signedIn, profileError } = useAuth()
-  usePageTitle(id ? "Изменить событие" : "Предложить событие")
-  const [draft, setDraft] = useState<EventDraft>(emptyEventDraft(search.get("category") ?? ""))
+  const helpRequest = search.get("help") === "1"
+  const [draft, setDraft] = useState<EventDraft>(emptyEventDraft(helpRequest ? "help" : (search.get("category") ?? "")))
+  const helpForm = helpRequest || draft.category === "help"
+  usePageTitle(id ? "Изменить событие" : helpForm ? "Где нужна помощь" : "Предложить событие")
   const [errors, setErrors] = useState<FieldErrors>({})
   const [existingCover, setExistingCover] = useState<string | null>(null)
   const [notice, setNotice] = useState("")
@@ -123,9 +125,13 @@ export const EventFormPage = () => {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-4xl text-pine">{id ? "Изменить событие" : "Предложить событие"}</h1>
-      <p>Название, пара слов и при желании точка на карте. Событие сразу видно соседям.</p>
+    <div className="mx-auto min-w-0 max-w-2xl space-y-4">
+      <h1 className="text-4xl text-pine">{id ? "Изменить событие" : helpForm ? "Где нужна помощь" : "Предложить событие"}</h1>
+      <p>
+        {helpForm
+          ? "Название и где это нужно. Соседи увидят запись сразу."
+          : "Название, пара слов и при желании точка на карте. Событие сразу видно соседям."}
+      </p>
       {loading ? <Notice>Проверяем вход…</Notice> : null}
       <EventForm
         draft={draft}
@@ -133,6 +139,7 @@ export const EventFormPage = () => {
         notice={notice}
         noticeTone={tone}
         pending={pending}
+        showBrief={!helpForm}
         onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         onSubmit={() => void handleSubmit()}
       />

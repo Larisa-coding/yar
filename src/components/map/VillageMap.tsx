@@ -187,7 +187,7 @@ export const VillageMap = ({
                 {group.map((event) => (
                   <div key={event.id} className="mb-2">
                     <strong>{event.title}</strong>
-                    <p>{formatEventWhen(event)}</p>
+                    {formatEventWhen(event) ? <p>{formatEventWhen(event)}</p> : null}
                     <p>{event.authorName}</p>
                     <p>{event.description}</p>
                     <Link to={`/events/${event.id}`}>Подробнее</Link>

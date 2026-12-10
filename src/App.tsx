@@ -4,7 +4,6 @@ import { AppShell } from "./components/layout/AppShell"
 import { ErrorBoundary } from "./components/ui/ErrorBoundary"
 import { AboutPage, FavoritesPage, HelpPage, NotFoundPage, RulesPage } from "./pages/SimplePages"
 import { AuthPage } from "./pages/AuthPage"
-import { EventFormPage } from "./pages/EventFormPage"
 import { EventPage } from "./pages/EventPage"
 import { EventsPage } from "./pages/EventsPage"
 import { HomePage } from "./pages/HomePage"
@@ -12,12 +11,13 @@ import { ListingFormPage } from "./pages/ListingFormPage"
 import { MarketPage } from "./pages/MarketPage"
 import { MeetPage, NeighborsPage } from "./pages/NeighborsPage"
 import { NotificationsPage } from "./pages/NotificationsPage"
-import { ProfilePage } from "./pages/ProfilePage"
 import { ThanksPage } from "./pages/ThanksPage"
 import { AuthProvider } from "./state/AuthProvider"
 import { SettingsProvider } from "./state/SettingsProvider"
 
 const MapPage = lazy(() => import("./pages/MapPage").then((module) => ({ default: module.MapPage })))
+const EventFormPage = lazy(() => import("./pages/EventFormPage").then((module) => ({ default: module.EventFormPage })))
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then((module) => ({ default: module.ProfilePage })))
 
 export const App = () => (
   <ErrorBoundary>

@@ -1,3 +1,4 @@
+import { X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { menuLinks } from "../../content/defaults"
 import { useAuth } from "../../state/AuthProvider"
@@ -22,35 +23,40 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
         aria-label="Разделы"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-lg font-medium">Меню</p>
-          <button type="button" className="chip" onClick={onClose}>
-            Закрыть
+          <p className="font-display text-3xl leading-none text-pine">Меню</p>
+          <button
+            type="button"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/35 bg-white/10 text-pine backdrop-blur-xl"
+            aria-label="Закрыть меню"
+            onClick={onClose}
+          >
+            <X aria-hidden className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
         {links.map((link) => (
-          <Link key={link.to} to={link.to} className="rounded-xl px-3 py-3.5 text-lg font-medium hover:bg-mist" onClick={onClose}>
+          <Link key={link.to} to={link.to} className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
             {link.label}
           </Link>
         ))}
-        <Link to="/meet" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+        <Link to="/meet" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
           Познакомимся?
         </Link>
-        <Link to="/rules" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+        <Link to="/rules" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
           Правила
         </Link>
         {settings.sections.help ? (
-          <Link to="/help" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+          <Link to="/help" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
             Где нужна помощь
           </Link>
         ) : null}
-        <Link to="/favorites" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+        <Link to="/favorites" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
           Избранное
         </Link>
-        <Link to="/notifications" className="rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+        <Link to="/notifications" className="rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
           Уведомления
         </Link>
         <div className="mt-auto pt-6">
-          <Link to="/thanks" className="block rounded-xl px-3 py-3.5 text-lg hover:bg-mist" onClick={onClose}>
+          <Link to="/thanks" className="block rounded-xl px-3 py-2.5 font-display text-[1.65rem] leading-snug text-pine hover:bg-white/5" onClick={onClose}>
             Поблагодарить разработчика
           </Link>
           <p className="px-3 pt-3 text-sm text-muted">{loading ? "Проверяем вход…" : signedIn ? email || "Вы вошли" : "Вы гость"}</p>

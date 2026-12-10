@@ -10,7 +10,7 @@ export const EventCardView = ({ event }: { event: EventCard }) => {
         <img src={event.coverUrl} alt="" className="mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
       ) : null}
       <h3 className="min-w-0 text-xl text-ink">{event.title}</h3>
-      <p className="mt-2 font-medium text-spruce">{formatEventWhen(event)}</p>
+      {formatEventWhen(event) ? <p className="mt-2 font-medium text-spruce">{formatEventWhen(event)}</p> : null}
       {place ? <p className="mt-1">{place}</p> : null}
       {event.description ? <p className="mt-3 whitespace-pre-wrap leading-relaxed text-ink/80">{event.description}</p> : null}
       <p className="mt-3">{event.authorName}</p>

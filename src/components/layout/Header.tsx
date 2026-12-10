@@ -3,11 +3,10 @@ import { Link } from "react-router-dom"
 import { supabaseConfigured } from "../../lib/env"
 import { useAuth } from "../../state/AuthProvider"
 import { useSettings } from "../../state/SettingsProvider"
-import { MusicPlayer } from "../music/MusicPlayer"
 
 export const Header = ({ onMenu }: { onMenu: () => void }) => {
   const { settings } = useSettings()
-  const { email, profile } = useAuth()
+  const { signedIn, profile } = useAuth()
   const unreadLabel = profile ? "Уведомления" : "Уведомления"
 
   return (
@@ -18,7 +17,6 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
           <span className="hidden truncate text-sm text-muted sm:block">{settings.heroSubtitle}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <MusicPlayer enabled={settings.musicEnabled} trackUrl={settings.musicTrackUrl} />
           <Link
             to="/notifications"
             className="grid h-11 w-11 place-items-center rounded-[18px] border border-line/30 bg-white text-ink hover:-translate-y-0.5"
@@ -26,7 +24,7 @@ export const Header = ({ onMenu }: { onMenu: () => void }) => {
           >
             <Bell aria-hidden />
           </Link>
-          {email ? (
+          {signedIn ? (
             <Link to="/profile" className="hidden border border-line/20 bg-white px-4 py-2 font-semibold tracking-tight text-ink sm:inline">
               {profile?.displayName || "Профиль"}
             </Link>

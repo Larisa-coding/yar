@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { VillageMap } from "../components/map/VillageMap"
 import { Notice } from "../components/ui/Notice"
-import { villageSourceNote } from "../content/villageGeo"
 import type { EventCard, HouseMarker, PublicNeighbor, Street } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listPublicEvents } from "../services/eventService"
@@ -76,9 +75,9 @@ export const MapPage = () => {
         ))}
       </div>
       {message ? <Notice tone="bad">{message}</Notice> : null}
-      <p className="text-base">
+      <p className="text-sm text-muted">
         Карта ©{" "}
-        <a className="font-bold text-spruce underline" href="https://www.openstreetmap.org/copyright">
+        <a className="underline" href="https://www.openstreetmap.org/copyright">
           участники OpenStreetMap
         </a>
       </p>
@@ -95,7 +94,6 @@ export const MapPage = () => {
         showHomes={active.homes}
         showServices={active.services}
       />
-      <p className="text-base leading-relaxed">{villageSourceNote}</p>
       {settings.mapAdminNote ? <p>{settings.mapAdminNote}</p> : null}
       <section>
         <h2 className="text-2xl font-extrabold">События без точки</h2>

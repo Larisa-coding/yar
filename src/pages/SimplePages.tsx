@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Notice } from "../components/ui/Notice"
-import { villageAddress, villageSourceNote } from "../content/villageGeo"
 import type { EventCard, Favorite, ListingCard } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listPublicEvents } from "../services/eventService"
@@ -12,14 +11,11 @@ import { useSettings } from "../state/SettingsProvider"
 
 export const AboutPage = () => {
   usePageTitle("О проекте")
-  const { settings } = useSettings()
   return (
     <div className="glass mx-auto max-w-3xl space-y-4 p-5">
       <h1 className="text-4xl text-pine">О проекте</h1>
-      <p className="text-lg leading-relaxed">{settings.aboutText}</p>
-      <p className="text-lg">{villageAddress}</p>
-      <p>Мы живём рядом. Давайте знакомиться.</p>
-      <p>{villageSourceNote}</p>
+      <p className="text-lg leading-relaxed">Посёлок «Светлый Яр», Голоустненский тракт, 25-й километр.</p>
+      <p className="text-lg">Мы живём рядом. Давайте знакомиться.</p>
       <Link to="/rules" className="font-bold text-spruce">Правила сообщества</Link>
     </div>
   )

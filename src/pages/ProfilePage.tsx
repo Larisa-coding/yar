@@ -156,14 +156,14 @@ export const ProfilePage = () => {
       <Field label="Номер дома" hint="Скрыт. Его не видно ни соседям, ни в админке сайта.">
         <TextInput value={draft.houseNumber} onChange={(event) => patch({ houseNumber: event.target.value })} />
       </Field>
-      <Field label="Телефон" hint={privateProfile?.phoneVerified ? "Телефон подтверждён." : "Подтверждение по SMS недоступно: провайдер не подключён."}>
+      <Field label="Телефон" hint={privateProfile?.phoneVerified ? "Телефон подтверждён." : "Код уходит только из бизнес-кабинета. Без ключа в проекте SMS не отправляются."}>
         <TextInput value={draft.phone} onChange={(event) => patch({ phone: event.target.value })} />
       </Field>
       <Button
         tone="quiet"
         onClick={() =>
           void smsAdapter.sendVerificationCode(draft.phone).then((result) => {
-            if (!result.ok) setNotice(result.message)
+            setNotice(result.ok ? "Если кабинет принял номер, SMS уже уходит. Код действует 5 минут." : result.message)
           })
         }
       >

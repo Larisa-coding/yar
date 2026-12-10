@@ -92,7 +92,6 @@ export const menuLinks = [
   { to: "/map", label: "Карта жителей" },
   { to: "/neighbors", label: "Наши соседи" },
   { to: "/events", label: "Все события" },
-  { to: "/chat", label: "Болталка" },
   { to: "/market", label: "Куплю / продам" },
   { to: "/about", label: "О проекте" }
 ]

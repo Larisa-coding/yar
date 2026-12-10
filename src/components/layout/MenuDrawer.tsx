@@ -9,7 +9,6 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
   if (!open) return null
 
   const links = menuLinks.filter((link) => {
-    if (link.to === "/chat" && !settings.sections.chat) return false
     if (link.to === "/market" && !settings.sections.market) return false
     if (link.to === "/map" && !settings.sections.map) return false
     return true
@@ -17,14 +16,14 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
 
   return (
     <div className="fixed inset-0 z-40">
-      <button type="button" className="absolute inset-0 bg-ink/30" aria-label="Закрыть меню" onClick={onClose} />
+      <button type="button" className="absolute inset-0 bg-black/60" aria-label="Закрыть меню" onClick={onClose} />
       <nav
-        className="absolute right-0 top-0 flex h-full w-[min(100%,22rem)] flex-col gap-1 overflow-auto border-l border-line/10 bg-white p-5"
+        className="drawer absolute right-0 top-0 flex h-full w-[min(100%,22rem)] flex-col gap-1 overflow-auto border-l border-line/15 p-5"
         aria-label="Разделы"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-lg font-medium">Меню</p>
-          <button type="button" className="chip bg-white" onClick={onClose}>
+          <button type="button" className="chip" onClick={onClose}>
             Закрыть
           </button>
         </div>

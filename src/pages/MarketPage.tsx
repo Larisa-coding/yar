@@ -67,22 +67,22 @@ export const MarketPage = () => {
         </Link>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={`chip ${!showOld ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setShowOld(false)}>
+        <button type="button" className={`chip ${!showOld ? "bg-pine text-milk" : "glass"}`} onClick={() => setShowOld(false)}>
           Актуальные
         </button>
-        <button type="button" className={`chip ${showOld ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setShowOld(true)}>
+        <button type="button" className={`chip ${showOld ? "bg-pine text-milk" : "glass"}`} onClick={() => setShowOld(true)}>
           Неактуальные
         </button>
-        <button type="button" className={`chip ${category === "" ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setCategory("")}>
+        <button type="button" className={`chip ${category === "" ? "bg-pine text-milk" : "glass"}`} onClick={() => setCategory("")}>
           Все категории
         </button>
         {settings.listingCategories.map((item) => (
-          <button key={item.id} type="button" className={`chip ${category === item.id ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setCategory(item.id)}>
+          <button key={item.id} type="button" className={`chip ${category === item.id ? "bg-pine text-milk" : "glass"}`} onClick={() => setCategory(item.id)}>
             {item.label}
           </button>
         ))}
       </div>
-      <input className="min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
+      <input className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
       {message ? <Notice>{message}</Notice> : null}
       {shown.length === 0 ? <EmptyState title="Объявлений нет" text="Когда соседи что-то предложат, карточки появятся здесь." /> : null}
       <div className="grid gap-4 md:grid-cols-2">

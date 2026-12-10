@@ -6,7 +6,6 @@ import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel, listingStatusLabel } from "../content/defaults"
 import type { EventCard, ListingCard, Profile, ReportItem, SiteSettings } from "../domain/models"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listModerationMessages, moderateMessage } from "../services/chatService"
 import { deleteEvent, listEventsByStatus, setEventStatus } from "../services/eventService"
 import { listReports, setReportStatus } from "../services/favoriteService"
 import { deleteListing, listListingsByStatus, setListingStatus } from "../services/listingService"
@@ -16,7 +15,7 @@ import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 import { AdminMapPanel } from "./admin/AdminMapPanel"
 
-const tabs = ["обзор", "события", "жители", "объявления", "болталка", "жалобы", "настройки", "схема"] as const
+const tabs = ["обзор", "события", "жители", "объявления", "жалобы", "настройки", "схема"] as const
 
 export const AdminPage = () => {
   usePageTitle("Админка")
@@ -28,26 +27,23 @@ export const AdminPage = () => {
   const [people, setPeople] = useState<Profile[]>([])
   const [pendingListings, setPendingListings] = useState<ListingCard[]>([])
   const [reports, setReports] = useState<ReportItem[]>([])
-  const [messages, setMessages] = useState<string[]>([])
   const [draft, setDraft] = useState<SiteSettings>(settings)
   const [reason, setReason] = useState("")
 
   useEffect(() => setDraft(settings), [settings])
 
   const load = async () => {
-    const [events, residents, listings, reportResult, chat] = await Promise.all([
+    const [events, residents, listings, reportResult] = await Promise.all([
       listEventsByStatus("pending"),
       listResidentsAdmin(),
       listListingsByStatus("pending"),
-      listReports(),
-      listModerationMessages()
+      listReports()
     ])
     if (events.ok) setPendingEvents(events.data)
     if (residents.ok) setPeople(residents.data)
     if (listings.ok) setPendingListings(listings.data)
     if (reportResult.ok) setReports(reportResult.data)
-    if (chat.ok) setMessages(chat.data.map((item) => `${item.id} ${item.message}`))
-    const failed = [events, residents, listings, reportResult, chat].find((item) => !item.ok)
+    const failed = [events, residents, listings, reportResult].find((item) => !item.ok)
     if (failed && !failed.ok) setNotice(failed.message)
   }
 
@@ -87,7 +83,7 @@ export const AdminPage = () => {
       <h1 className="text-4xl text-pine">Админка</h1>
       <div className="flex flex-wrap gap-2">
         {tabs.map((item) => (
-          <button key={item} type="button" className={`chip ${tab === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setTab(item)}>
+          <button key={item} type="button" className={`chip ${tab === item ? "bg-pine text-milk" : "glass"}`} onClick={() => setTab(item)}>
             {item}
           </button>
         ))}
@@ -140,9 +136,6 @@ export const AdminPage = () => {
                     {person.role === "admin" ? "Снять админа" : "Сделать админом"}
                   </Button>
                 ) : null}
-                <Button tone="ghost" onClick={() => void updateResidentAdmin(person.id, { chatMutedUntil: new Date(Date.now() + 86400000).toISOString() }).then(() => void load())}>
-                  Ограничить болталку на сутки
-                </Button>
               </div>
             </article>
           ))}
@@ -162,19 +155,6 @@ export const AdminPage = () => {
             </article>
           ))}
         </div>
-      ) : null}
-      {tab === "болталка" ? (
-        <ul className="space-y-2">
-          {messages.map((line) => {
-            const id = line.split(" ")[0]
-            return (
-              <li key={line} className="plaque p-3">
-                <p>{line}</p>
-                <Button tone="quiet" onClick={() => void moderateMessage(id, "hidden", "Скрыто председателем").then((result) => setNotice(result.ok ? "Сообщение скрыто." : result.message))}>Скрыть</Button>
-              </li>
-            )
-          })}
-        </ul>
       ) : null}
       {tab === "жалобы" ? (
         <ul className="space-y-2">

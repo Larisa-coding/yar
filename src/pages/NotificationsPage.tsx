@@ -44,8 +44,7 @@ export const NotificationsPage = () => {
     ["newEvents", "Новые мероприятия"],
     ["rsvp", "Записи и интерес к моим событиям"],
     ["eventChanges", "Изменения даты, времени и места"],
-    ["listings", "Новые объявления барахолки"],
-    ["chat", "Сообщения болталки"]
+    ["listings", "Новые объявления барахолки"]
   ]
 
   return (
@@ -78,7 +77,6 @@ export const NotificationsPage = () => {
       {profile ? (
         <section className="space-y-3 plaque p-4">
           <h2 className="text-2xl font-medium">Что присылать</h2>
-          <p>Общая болталка не шлёт уведомление на каждое сообщение, чтобы не спамить. Галочка сохранится на будущее.</p>
           {preferenceRows.map(([key, label]) => (
             <label key={key} className="flex min-h-12 items-center gap-3">
               <input

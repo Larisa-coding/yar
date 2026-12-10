@@ -54,14 +54,14 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
       <p className="max-w-3xl text-lg leading-relaxed">{intro}</p>
       <label className="block font-medium">
         Поиск по имени, улице, занятию
-        <input className="mt-2 min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input className="mt-2 min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={`chip ${filter === "" ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter("")}>
+        <button type="button" className={`chip ${filter === "" ? "bg-pine text-milk" : "glass"}`} onClick={() => setFilter("")}>
           Все
         </button>
         {settings.neighborFilters.map((item) => (
-          <button key={item} type="button" className={`chip ${filter === item ? "bg-pine text-milk" : "bg-white"}`} onClick={() => setFilter(item)}>
+          <button key={item} type="button" className={`chip ${filter === item ? "bg-pine text-milk" : "glass"}`} onClick={() => setFilter(item)}>
             {item}
           </button>
         ))}
@@ -88,7 +88,7 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
               {person.freeTime ? <p className="mt-2">Свободное время: {person.freeTime}</p> : null}
               {person.howHelpful ? <p className="mt-2">Чем полезен: {person.howHelpful}</p> : null}
               {person.contactMethods ? <p className="mt-2">Связь: {person.contactMethods}</p> : null}
-              <p className="mt-2">{person.openToChat ? "Готов общаться" : "Пока без болталки"}</p>
+              <p className="mt-2">{person.openToChat ? "Готов общаться" : "Пока не ищет общения"}</p>
             </article>
           ))}
         </div>

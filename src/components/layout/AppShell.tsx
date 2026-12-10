@@ -31,13 +31,13 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       <DeskCursor />
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:glass focus:px-4 focus:py-2"
       >
         К содержанию
       </a>
       <Header onMenu={() => setMenuOpen(true)} />
       {demoExamplesEnabled ? (
-        <p className="border-b border-line/10 bg-white px-4 py-2 text-center text-base">
+        <p className="glass border-b border-line/10 px-4 py-2 text-center text-base">
           Включены учебные примеры. Это не публикации соседей, на карту и в календарь они не попадают.
         </p>
       ) : null}

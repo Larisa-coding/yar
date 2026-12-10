@@ -109,7 +109,7 @@ export const AdminMapPanel = ({
       <p>Названия улиц из OpenStreetMap не подставляем: их там нет. Здесь председатель рисует свои.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       <Field label="Режим">
-        <select className="min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" value={mode} onChange={(event) => setMode(event.target.value as MapMode)}>
+        <select className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={mode} onChange={(event) => setMode(event.target.value as MapMode)}>
           <option value="osm">Только OpenStreetMap</option>
           <option value="both">Карта и схема</option>
           <option value="schema">Только схема</option>
@@ -143,7 +143,7 @@ export const AdminMapPanel = ({
         <TextInput value={houseLabel} onChange={(event) => setHouseLabel(event.target.value)} />
       </Field>
       <Field label="К какой улице относится метка">
-        <select className="min-h-14 w-full rounded-xl border border-line/15 bg-white px-4" value={streetId} onChange={(event) => setStreetId(event.target.value)}>
+        <select className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" value={streetId} onChange={(event) => setStreetId(event.target.value)}>
           <option value="">Без улицы</option>
           {streets.map((street) => (
             <option key={street.id} value={street.id}>{street.name}</option>

@@ -84,7 +84,7 @@ export const EventForm = ({
         {draft.placeLat !== null ? (
           <button
             type="button"
-            className="chip bg-white"
+            className="chip glass"
             onClick={() => onChange({ placeLat: null, placeLng: null })}
           >
             Убрать точку

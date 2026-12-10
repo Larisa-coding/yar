@@ -131,7 +131,7 @@ export const EventPage = () => {
         >
           {favoriteId ? "В избранном" : "В избранное"}
         </Button>
-        {mine ? <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-xl border border-line/15 bg-white px-5 font-medium">Изменить</Link> : null}
+        {mine ? <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-xl border border-line/15 glass px-5 font-medium">Изменить</Link> : null}
         {mine && (event.status === "pending" || event.status === "published") ? (
           <Button tone="quiet" onClick={() => void handleStatus("cancelled")}>Отменить событие</Button>
         ) : null}
@@ -168,7 +168,7 @@ export const EventPage = () => {
       </section>
       <section className="space-y-2">
         <h2 className="text-2xl font-medium">Пожаловаться</h2>
-        <textarea className="min-h-32 w-full rounded-xl border border-line/15 bg-white px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
+        <textarea className="min-h-32 w-full rounded-xl border border-line/15 glass px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
         <Button
           tone="quiet"
           onClick={() => {

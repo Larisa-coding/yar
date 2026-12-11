@@ -1,5 +1,5 @@
 import type { EventCard, EventDraft, EventPhoto, EventStatus, RosterEntry, RsvpStatus } from "../domain/models"
-import { visitorIp } from "../lib/guestEvents"
+import { forgetGuestRsvp, guestRsvpToken, rememberGuestRsvp, visitorIp } from "../lib/guestEvents"
 import { readPrice } from "../lib/price"
 import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
 import { supabase } from "../lib/supabase"
@@ -403,6 +403,29 @@ export const cancelResponse = async (eventId: string, profileId: string): Promis
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const { error } = await supabase.from("event_participants").delete().eq("event_id", eventId).eq("user_id", profileId)
   if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+export const rsvpAsGuest = async (eventId: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const token = guestRsvpToken()
+  if (!token) return fail("validation", "Запись не сохранилась.")
+  const seen = await visitorIp()
+  const rpc = await supabase.rpc("guest_event_rsvp", { target: eventId, guest_token: token, seen_ip: seen || null })
+  if (rpc.error && !missingRpc(rpc.error)) return fromSupabaseError(rpc.error)
+  if (!rpc.error && !rpc.data) return fail("forbidden", "Запись не сохранилась.")
+  rememberGuestRsvp(eventId)
+  return ok(null)
+}
+
+export const cancelGuestRsvp = async (eventId: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const token = guestRsvpToken()
+  const seen = await visitorIp()
+  const rpc = await supabase.rpc("guest_cancel_rsvp", { target: eventId, guest_token: token, seen_ip: seen || null })
+  if (rpc.error && !missingRpc(rpc.error)) return fromSupabaseError(rpc.error)
+  if (!rpc.error && rpc.data !== true) return fail("forbidden", "Запись не снялась.")
+  forgetGuestRsvp(eventId)
   return ok(null)
 }
 

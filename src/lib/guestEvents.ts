@@ -54,3 +54,40 @@ export const forgetGuestEvent = (id: string) => {
 }
 
 export const isGuestEvent = (id: string) => readIds().includes(id)
+
+const rsvpTokenKey = "yar-guest-rsvp-token"
+const rsvpEventsKey = "yar-guest-rsvps"
+
+const readRsvpIds = () => {
+  if (typeof window === "undefined") return []
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(rsvpEventsKey) ?? "[]") as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is string => typeof item === "string" && item.length > 0)
+  } catch {
+    return []
+  }
+}
+
+export const guestRsvpToken = () => {
+  if (typeof window === "undefined") return ""
+  const existing = window.localStorage.getItem(rsvpTokenKey)?.trim() ?? ""
+  if (existing.length >= 16) return existing
+  const next = crypto.randomUUID()
+  window.localStorage.setItem(rsvpTokenKey, next)
+  return next
+}
+
+export const rememberGuestRsvp = (id: string) => {
+  if (!id || typeof window === "undefined") return
+  const ids = readRsvpIds()
+  if (ids.includes(id)) return
+  window.localStorage.setItem(rsvpEventsKey, JSON.stringify([...ids, id].slice(-40)))
+}
+
+export const forgetGuestRsvp = (id: string) => {
+  if (typeof window === "undefined") return
+  window.localStorage.setItem(rsvpEventsKey, JSON.stringify(readRsvpIds().filter((item) => item !== id)))
+}
+
+export const isGuestRsvp = (id: string) => readRsvpIds().includes(id)

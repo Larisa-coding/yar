@@ -8,11 +8,11 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestEvent, isGuestEvent } from "../lib/guestEvents"
+import { forgetGuestEvent, isGuestEvent, isLegacyTeaEvent, rememberGuestEvent } from "../lib/guestEvents"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { addEventPhoto, cancelResponse, deleteEvent, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent } from "../services/eventService"
+import { addEventPhoto, cancelResponse, deleteEvent, deleteEventPhoto, deleteGuestEvent, getEvent, guestEventAccess, listEventPhotos, loadRoster, myResponse, respondToEvent, type GuestAccess } from "../services/eventService"
 import { toggleFavorite, listFavorites } from "../services/favoriteService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
@@ -29,6 +29,7 @@ export const EventPage = () => {
   const [photos, setPhotos] = useState<EventPhoto[]>([])
   const [favoriteId, setFavoriteId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [guestAccess, setGuestAccess] = useState<GuestAccess | null>(null)
   usePageTitle(event?.title ?? "Событие")
 
   const reload = async () => {
@@ -55,6 +56,27 @@ export const EventPage = () => {
   useEffect(() => {
     void reload()
   }, [id, profile?.id])
+
+  useEffect(() => {
+    if (!event || profile || event.authorId?.trim()) {
+      setGuestAccess(null)
+      return
+    }
+    const legacy = isLegacyTeaEvent(event)
+    if (!isGuestEvent(event.id) && !legacy) {
+      setGuestAccess("deny")
+      return
+    }
+    let live = true
+    void guestEventAccess(event.id).then((access) => {
+      if (!live) return
+      if (access === "claimed" || (legacy && access !== "deny")) rememberGuestEvent(event.id)
+      setGuestAccess(access)
+    })
+    return () => {
+      live = false
+    }
+  }, [event, profile])
 
   const handleResponse = async (next: RsvpStatus) => {
     if (!profile || !event) {
@@ -84,7 +106,8 @@ export const EventPage = () => {
   const handleDelete = async () => {
     if (!event) return
     setPending(true)
-    const result = await deleteEvent(event.id)
+    const guest = !profile && !event.authorId?.trim()
+    const result = guest ? await deleteGuestEvent(event.id) : await deleteEvent(event.id)
     setPending(false)
     if (!result.ok) {
       setMessage(result.message)
@@ -157,7 +180,10 @@ export const EventPage = () => {
 
   const authorId = event.authorId?.trim() ?? ""
   const accountOwns = Boolean(profile?.id && authorId && profile.id === authorId)
-  const guestOwns = !profile && !authorId && isGuestEvent(event.id)
+  const legacyTea = isLegacyTeaEvent(event)
+  const sameBrowser = isGuestEvent(event.id)
+  const ipAllows = guestAccess !== "deny" && (guestAccess !== "match" || sameBrowser)
+  const guestOwns = !profile && !authorId && (sameBrowser || legacyTea) && ipAllows
   const canDelete = (accountOwns || guestOwns) && (event.status === "pending" || event.status === "published")
   const mine = accountOwns
   const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))

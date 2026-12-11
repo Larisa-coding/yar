@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { demoExamples } from "../content/demoExamples"
 import { EventCardView } from "../components/events/EventCardView"
@@ -99,18 +99,31 @@ const eventsPlaqueClass =
   "plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
 
 const CoverFilm = () => {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const start = () => {
+      void video.play().catch(() => undefined)
+    }
+    start()
+    video.addEventListener("loadeddata", start)
+    return () => video.removeEventListener("loadeddata", start)
+  }, [])
   if (typeof document === "undefined") return null
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-      <img src="/cover/home.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <img src="/cover/home.jpg" alt="" className="cover-film absolute inset-0 h-full w-full object-cover" />
       <video
-        className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+        ref={videoRef}
+        className="cover-film absolute inset-0 h-full w-full object-cover"
         autoPlay
         muted
         loop
         playsInline
+        preload="auto"
         poster="/cover/home.jpg"
-        src="/cover/home.mp4?v=3"
+        src="/cover/home.mp4?v=4"
       />
     </div>,
     document.body,

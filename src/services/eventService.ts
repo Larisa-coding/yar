@@ -1,4 +1,5 @@
 import type { EventCard, EventDraft, EventPhoto, EventStatus, RosterEntry, RsvpStatus } from "../domain/models"
+import { visitorIp } from "../lib/guestEvents"
 import { readPrice } from "../lib/price"
 import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
 import { supabase } from "../lib/supabase"
@@ -325,6 +326,41 @@ export const setEventStatus = async (
   if (moderationNote !== undefined) patch.moderation_note = moderationNote
   const { error } = await supabase.from("events").update(patch).eq("id", id)
   if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
+const missingRpc = (error: { message?: string; code?: string } | null) =>
+  Boolean(
+    error &&
+      (error.code === "PGRST202" ||
+        error.code === "unknown_function" ||
+        /schema cache|could not find the function|unknown_function|не найдена/i.test(`${error.code ?? ""} ${error.message ?? ""}`))
+  )
+
+export type GuestAccess = "claimed" | "match" | "deny" | "unavailable"
+
+export const guestEventAccess = async (id: string): Promise<GuestAccess> => {
+  if (!supabase) return "unavailable"
+  const seen = await visitorIp()
+  const rpc = await supabase.rpc("guest_event_access", { target: id, seen_ip: seen || null })
+  if (rpc.error) return missingRpc(rpc.error) ? "unavailable" : "deny"
+  if (rpc.data === "claimed" || rpc.data === "match" || rpc.data === "deny") return rpc.data
+  return "deny"
+}
+
+export const deleteGuestEvent = async (id: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const seen = await visitorIp()
+  const rpc = await supabase.rpc("delete_guest_event", { target: id, seen_ip: seen || null })
+  if (rpc.error) {
+    if (!missingRpc(rpc.error)) return fromSupabaseError(rpc.error)
+    const fallback = await supabase.from("events").delete().eq("id", id).select("id")
+    if (fallback.error) return fromSupabaseError(fallback.error)
+    if (!fallback.data?.length) return fail("forbidden", "Событие не удалилось.")
+  } else if (rpc.data !== true) {
+    return fail("forbidden", "Событие не удалилось.")
+  }
+  await supabase.from("favorites").delete().eq("target_type", "event").eq("target_id", id)
   return ok(null)
 }
 

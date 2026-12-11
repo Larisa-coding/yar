@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
-import { createPortal } from "react-dom"
 import type { SchemePoint } from "../../lib/schemePoint"
 
 type SchemeEvent = { id: string; title: string; point: SchemePoint; color?: string }
+
+const minScale = 1
+const maxScale = 4
+const dragSlop = 8
 
 export const SchemeBoard = ({
   events = [],
@@ -18,38 +21,46 @@ export const SchemeBoard = ({
   className?: string
 }) => {
   const frameRef = useRef<HTMLDivElement>(null)
-  const innerRef = useRef<HTMLDivElement>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
   const drag = useRef<{ id: number; x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ distance: number; scale: number } | null>(null)
   const [scale, setScale] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
-  const [full, setFull] = useState(false)
+
+  const clampOffset = (nextX: number, nextY: number, nextScale: number) => {
+    const frame = frameRef.current
+    const image = imageRef.current
+    if (!frame || !image) return { x: nextX, y: nextY }
+    const extraX = Math.max(0, (image.offsetWidth * nextScale - frame.clientWidth) / 2)
+    const extraY = Math.max(0, (image.offsetHeight * nextScale - frame.clientHeight) / 2)
+    return {
+      x: Math.min(extraX, Math.max(-extraX, nextX)),
+      y: Math.min(extraY, Math.max(-extraY, nextY))
+    }
+  }
+
+  const applyScale = (next: number) => {
+    const clamped = Math.min(maxScale, Math.max(minScale, next))
+    setScale(clamped)
+    setOffset((current) => clampOffset(current.x, current.y, clamped))
+  }
 
   useEffect(() => {
     const node = frameRef.current
     if (!node) return
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      setScale((value) => Math.min(4, Math.max(1, value + (event.deltaY < 0 ? 0.18 : -0.18))))
+      const direction = event.deltaY < 0 ? 1 : -1
+      setScale((value) => {
+        const next = Math.min(maxScale, Math.max(minScale, value + direction * 0.18))
+        setOffset((current) => clampOffset(current.x, current.y, next))
+        return next
+      })
     }
     node.addEventListener("wheel", onWheel, { passive: false })
     return () => node.removeEventListener("wheel", onWheel)
-  }, [full])
-
-  useEffect(() => {
-    if (!full) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFull(false)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => {
-      document.body.style.overflow = previous
-      window.removeEventListener("keydown", onKey)
-    }
-  }, [full])
+  }, [])
 
   const pointerDistance = () => {
     const points = [...pointers.current.values()]
@@ -57,10 +68,20 @@ export const SchemeBoard = ({
     return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
   }
 
+  const placeAt = (clientX: number, clientY: number) => {
+    const image = imageRef.current
+    if (!onPick || !image) return
+    const rect = image.getBoundingClientRect()
+    if (rect.width < 2 || rect.height < 2) return
+    const x = (clientX - rect.left) / rect.width
+    const y = (clientY - rect.top) / rect.height
+    if (x < 0 || y < 0 || x > 1 || y > 1) return
+    onPick({ x, y })
+  }
+
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest("button")) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    event.currentTarget.setPointerCapture(event.pointerId)
     if (pointers.current.size >= 2) {
       pinch.current = { distance: pointerDistance(), scale }
       drag.current = null
@@ -73,60 +94,48 @@ export const SchemeBoard = ({
     if (!pointers.current.has(event.pointerId)) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     if (pointers.current.size >= 2 && pinch.current && pinch.current.distance > 0) {
-      const next = pinch.current.scale * (pointerDistance() / pinch.current.distance)
-      setScale(Math.min(4, Math.max(1, next)))
+      applyScale(pinch.current.scale * (pointerDistance() / pinch.current.distance))
       return
     }
     const current = drag.current
     if (!current || current.id !== event.pointerId) return
     const dx = event.clientX - current.x
     const dy = event.clientY - current.y
-    if (Math.hypot(dx, dy) > 4) current.moved = true
-    setOffset({ x: current.ox + dx, y: current.oy + dy })
+    if (Math.hypot(dx, dy) <= dragSlop) return
+    current.moved = true
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setOffset(clampOffset(current.ox + dx, current.oy + dy, scale))
   }
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId)
     if (pointers.current.size < 2) pinch.current = null
     const current = drag.current
-    drag.current = null
-    if (pointers.current.size > 0 || !current || current.moved || !onPick || !innerRef.current) return
-    const rect = innerRef.current.getBoundingClientRect()
-    if (rect.width === 0 || rect.height === 0) return
-    onPick({
-      x: (event.clientX - rect.left) / rect.width,
-      y: (event.clientY - rect.top) / rect.height
-    })
+    if (current?.id === event.pointerId) drag.current = null
+    if (!current || current.id !== event.pointerId || current.moved || pinch.current) return
+    placeAt(event.clientX, event.clientY)
   }
 
-  const board = (
-    <div className={full ? "flex h-full min-h-0 flex-col" : className}>
-      <div className="mb-2 flex justify-end">
-        <button
-          type="button"
-          className="glass rounded-full border border-white/25 px-4 py-2 text-sm text-ink"
-          onClick={() => setFull((value) => !value)}
-        >
-          {full ? "Закрыть" : "На весь вид"}
-        </button>
-      </div>
+  return (
+    <div className={className}>
       <div
         ref={frameRef}
-        className={`relative overflow-hidden rounded-[22px] border border-white/20 ${full ? "min-h-0 flex-1" : ""} ${onPick ? "cursor-grab" : ""}`}
+        className={`relative overflow-hidden rounded-[22px] border border-white/20 touch-none ${onPick ? "cursor-crosshair" : "cursor-grab"}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
       >
         <div
-          ref={innerRef}
-          className={full ? "flex h-full items-center justify-center" : ""}
-          style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`, transformOrigin: "center center" }}
+          className="origin-center"
+          style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
         >
           <div className="relative w-full">
             <img
+              ref={imageRef}
               src="/map/village-scheme.jpg"
               alt="Схема посёлка Светлый Яр"
-              className="block h-auto max-h-[calc(100svh-6rem)] w-full object-contain"
+              className="block h-auto w-full select-none"
               draggable={false}
             />
             {events.map((event) => (
@@ -159,7 +168,4 @@ export const SchemeBoard = ({
       </div>
     </div>
   )
-
-  if (!full) return board
-  return createPortal(<div className="fixed inset-0 z-[80] bg-[#071e24] p-4">{board}</div>, document.body)
 }

@@ -57,10 +57,7 @@ export const HomePage = () => {
           {message ? <Notice tone="bad">{message}</Notice> : null}
 
           {visible.length > 0 ? (
-            <section
-              aria-label="События посёлка"
-              className="plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
-            >
+            <section aria-label="События посёлка" className={eventsPlaqueClass}>
               <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                 {visible.map((event) => (
                   <EventCardView key={event.id} event={event} home />
@@ -68,11 +65,11 @@ export const HomePage = () => {
               </div>
             </section>
           ) : (
-            <div className="plaque mx-auto w-full max-w-xl px-6 py-8 text-center">
+            <section aria-label="События посёлка" className={`${eventsPlaqueClass} text-center`}>
               <p className="text-lg leading-relaxed">
                 Пока новых событий нет. Может быть, именно ты организуешь первую встречу?
               </p>
-            </div>
+            </section>
           )}
 
           {demoExamplesEnabled ? (
@@ -97,6 +94,9 @@ export const HomePage = () => {
     </div>
   )
 }
+
+const eventsPlaqueClass =
+  "plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
 
 const CoverFilm = () => {
   if (typeof document === "undefined") return null

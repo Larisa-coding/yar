@@ -33,6 +33,28 @@ export const formatCivilDate = (isoDate: string) => {
   }).format(new Date(Date.UTC(year, month - 1, day, 12)))
 }
 
+export const eventHasPassed = (
+  event: { eventDate: string | null; eventTime: string | null; dateIsConfirmed: boolean },
+  now = new Date()
+) => {
+  if (!event.eventDate || !event.dateIsConfirmed) return false
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(now)
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ""
+  const today = `${pick("year")}-${pick("month")}-${pick("day")}`
+  if (event.eventDate < today) return true
+  if (event.eventDate > today) return false
+  const clock = event.eventTime?.slice(0, 5) || "23:59"
+  return `${pick("hour")}:${pick("minute")}` >= clock
+}
+
 export const formatEventWhen = (event: {
   eventDate: string | null
   eventTime: string | null

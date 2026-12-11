@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { RsvpBar } from "../components/events/RsvpBar"
 import { SchemeBoard } from "../components/map/SchemeBoard"
 import { eventTone } from "../lib/eventTone"
 import { readSchemePoint } from "../lib/schemePoint"
@@ -9,10 +8,10 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { irkutskClock, formatEventWhen } from "../lib/time"
+import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { addEventPhoto, deleteEvent, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
-import { sendReport, toggleFavorite, listFavorites } from "../services/favoriteService"
+import { addEventPhoto, cancelResponse, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
+import { toggleFavorite, listFavorites } from "../services/favoriteService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 
@@ -26,7 +25,6 @@ export const EventPage = () => {
   const [roster, setRoster] = useState<RosterEntry[]>([])
   const [photos, setPhotos] = useState<EventPhoto[]>([])
   const [favoriteId, setFavoriteId] = useState<string | null>(null)
-  const [reason, setReason] = useState("")
   const [pending, setPending] = useState(false)
   usePageTitle(event?.title ?? "Событие")
 
@@ -41,15 +39,13 @@ export const EventPage = () => {
     if (!result.data) return
     const pictures = await listEventPhotos(id)
     if (pictures.ok) setPhotos(pictures.data)
+    const people = await loadRoster(id)
+    if (people.ok) setRoster(people.data)
     if (profile) {
       const mine = await myResponse(id, profile.id)
       if (mine.ok) setResponse(mine.data)
       const marks = await listFavorites(profile.id)
       if (marks.ok) setFavoriteId(marks.data.find((item) => item.targetType === "event" && item.targetId === id)?.id ?? null)
-      if (profile.id === result.data.authorId || profile.role === "admin") {
-        const people = await loadRoster(id)
-        if (people.ok) setRoster(people.data)
-      }
     }
   }
 
@@ -70,6 +66,15 @@ export const EventPage = () => {
     const result = await respondToEvent(event.id, profile.id, next)
     setPending(false)
     setMessage(result.ok ? "Ответ сохранён. Его можно поменять." : result.message)
+    if (result.ok) void reload()
+  }
+
+  const handleCancelSignup = async () => {
+    if (!profile || !event) return
+    setPending(true)
+    const result = await cancelResponse(event.id, profile.id)
+    setPending(false)
+    setMessage(result.ok ? "Запись снята." : result.message)
     if (result.ok) void reload()
   }
 
@@ -142,10 +147,12 @@ export const EventPage = () => {
   }
 
   const mine = profile?.id === event.authorId
+  const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))
+  const registered = response === "going" || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
   return (
     <article className="plaque mx-auto max-w-3xl space-y-5 p-5">
       {event.coverUrl ? <img src={event.coverUrl} alt="" className="aspect-[16/9] w-full rounded-lg object-cover" /> : null}
-      {event.status !== "published" ? <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p> : null}
+      {finished ? <p className="font-medium text-spruce">Завершено</p> : event.status !== "published" ? <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p> : null}
       <h1 className="text-4xl font-medium">{event.title}</h1>
       {formatEventWhen(event) ? <p className="text-xl">{formatEventWhen(event)}</p> : null}
       {event.locationText ? <p>{event.locationText}</p> : null}
@@ -164,8 +171,14 @@ export const EventPage = () => {
       <p>Ведёт {event.authorName}</p>
       {event.description ? <p className="text-lg leading-relaxed">{event.description}</p> : null}
       {message ? <Notice>{message}</Notice> : null}
-      {event.status === "published" ? <RsvpBar value={response} pending={pending} onPick={(value) => void handleResponse(value)} /> : null}
       <div className="flex flex-wrap gap-2">
+        {event.status === "published" && !finished ? (
+          registered ? (
+            <Button disabled={pending} onClick={() => void handleCancelSignup()}>Отменить запись</Button>
+          ) : (
+            <Button disabled={pending} onClick={() => void handleResponse("going")}>Я приду</Button>
+          )
+        ) : null}
         <Button
           tone="quiet"
           onClick={() => {
@@ -181,31 +194,22 @@ export const EventPage = () => {
         >
           {favoriteId ? "В избранном" : "В избранное"}
         </Button>
-        {mine ? <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-xl border border-line/15 glass px-5 font-medium">Изменить</Link> : null}
-        {mine && (event.status === "pending" || event.status === "published") ? (
-          <Button tone="quiet" onClick={() => void handleStatus("cancelled")}>Отменить событие</Button>
+        {mine && !finished && (event.status === "pending" || event.status === "published") ? (
+          <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-full border border-white/25 px-5 font-medium">Изменить</Link>
         ) : null}
-        {mine && event.status === "published" ? (
-          <Button tone="quiet" onClick={() => void handleStatus("completed")}>Завершить</Button>
-        ) : null}
-        {mine && event.status === "pending" ? (
-          <Button tone="danger" onClick={() => void deleteEvent(event.id).then((result) => setMessage(result.ok ? "Черновик удалён." : result.message))}>Удалить</Button>
+        {mine && !finished && (event.status === "pending" || event.status === "published") ? (
+          <Button tone="quiet" onClick={() => void handleStatus("cancelled")}>Отменить</Button>
         ) : null}
       </div>
-      {(mine || profile?.role === "admin") && roster.length > 0 ? (
-        <section>
-          <h2 className="text-2xl font-medium">Кто откликнулся</h2>
-          <ul className="mt-3 space-y-2">
-            {roster.map((person) => (
-              <li key={person.participantId} className="plaque p-3">
-                <span className="font-medium">{person.displayName}</span>
-                <span className="block">{person.responseStatus === "going" ? "Придёт" : person.responseStatus === "interested" ? "Интересно" : "Не сможет"}</span>
-                <span className="block text-ink/70">{irkutskClock(person.signedAt)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <section>
+        <h2 className="text-2xl font-medium">Записались</h2>
+        {roster.length === 0 ? <p className="mt-2">Пока никто не записался.</p> : null}
+        <ul className="mt-3 space-y-2">
+          {roster.map((person) => (
+            <li key={person.participantId} className="font-medium">{person.displayName}</li>
+          ))}
+        </ul>
+      </section>
       <section className="space-y-3">
         <h2 className="text-2xl font-medium">Фото после встречи</h2>
         {photos.length === 0 ? <p>Пока пусто.</p> : null}
@@ -227,22 +231,6 @@ export const EventPage = () => {
           ))}
         </div>
         {mine ? <FileField label="Добавить фото" accept="image/jpeg,image/png,image/webp" onFile={(file) => void handlePhoto(file)} /> : null}
-      </section>
-      <section className="space-y-2">
-        <h2 className="text-2xl font-medium">Пожаловаться</h2>
-        <textarea className="min-h-32 w-full rounded-xl border border-line/15 glass px-4 py-3" value={reason} onChange={(input) => setReason(input.target.value)} />
-        <Button
-          tone="quiet"
-          onClick={() => {
-            if (!profile) {
-              setMessage("Жалоба уходит только от вошедшего жителя. Сейчас она не отправлена.")
-              return
-            }
-            void sendReport(profile.id, "event", event.id, reason).then((result) => setMessage(result.ok ? "Жалоба отправлена." : result.message))
-          }}
-        >
-          Отправить жалобу
-        </Button>
       </section>
     </article>
   )

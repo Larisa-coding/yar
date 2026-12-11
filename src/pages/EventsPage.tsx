@@ -4,7 +4,7 @@ import { EventCardView } from "../components/events/EventCardView"
 import { EmptyState } from "../components/ui/EmptyState"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
-import { irkutskToday } from "../lib/time"
+import { eventHasPassed } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listShownEvents } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
@@ -25,12 +25,13 @@ export const EventsPage = () => {
     })
   }, [profile?.id])
 
-  const today = irkutskToday()
   const mine = events.filter((event) => profile && event.authorId === profile.id)
-  const published = events.filter((event) => event.status === "published" || event.status === "pending")
-  const dated = (event: EventCard) => Boolean(event.dateIsConfirmed && event.eventDate)
-  const upcoming = published.filter((event) => dated(event) && event.eventDate! >= today)
-  const past = published.filter((event) => event.status === "completed" || (dated(event) && event.eventDate! < today))
+  const live = (event: EventCard) =>
+    (event.status === "published" || event.status === "pending") && !eventHasPassed(event)
+  const upcoming = events.filter(live)
+  const past = events.filter(
+    (event) => event.status === "completed" || ((event.status === "published" || event.status === "pending") && eventHasPassed(event))
+  )
   const shown = tab === "upcoming" ? upcoming : tab === "past" ? past : mine
 
   return (

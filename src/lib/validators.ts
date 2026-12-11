@@ -30,6 +30,13 @@ export const validateEventDraft = (draft: EventDraft): FieldErrors => {
       errors.capacity = "Число мест — целое от 1 до 500, либо оставьте поле пустым."
     }
   }
+  if (draft.price.trim()) {
+    const text = draft.price.trim().replace(/\s/g, "").replace(",", ".")
+    const value = Number(text)
+    if (!/^\d+(\.\d{1,2})?$/.test(text) || !Number.isFinite(value) || value > 100000000) {
+      errors.price = "Стоимость — число без минуса, либо оставьте поле пустым."
+    }
+  }
   const hasLat = draft.placeLat !== null
   const hasLng = draft.placeLng !== null
   if (hasLat !== hasLng) errors.place = "Точка на карте ставится парой координат."

@@ -74,6 +74,15 @@ export const EventForm = ({
         </Field>
       </div>
       <p className="-mt-2 text-base leading-snug text-muted">Можно не заполнять.</p>
+      <Field label="Стоимость, ₽" hint="Для мастер-класса. Можно не заполнять." error={errors.price}>
+        <TextInput
+          inputMode="decimal"
+          value={draft.price}
+          maxLength={12}
+          aria-label="Стоимость в рублях"
+          onChange={(event) => onChange({ price: event.target.value })}
+        />
+      </Field>
       <div className="space-y-2">
         <p className="font-medium">Точка на схеме</p>
         <SchemeBoard
@@ -102,6 +111,7 @@ export const emptyEventDraft = (category = ""): EventDraft => ({
   locationText: "",
   eventDate: "",
   eventTime: "",
+  price: "",
   category,
   capacity: "",
   streetId: "",

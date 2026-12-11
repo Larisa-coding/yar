@@ -8,6 +8,7 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
+import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { addEventPhoto, cancelResponse, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
@@ -155,6 +156,7 @@ export const EventPage = () => {
       {finished ? <p className="font-medium text-spruce">Завершено</p> : event.status !== "published" ? <p className="font-medium text-spruce">{eventStatusLabel[event.status] ?? event.status}</p> : null}
       <h1 className="text-4xl font-medium">{event.title}</h1>
       {formatEventWhen(event) ? <p className="text-xl">{formatEventWhen(event)}</p> : null}
+      {formatRubles(event.price) ? <p className="text-xl">{formatRubles(event.price)}</p> : null}
       {event.locationText ? <p>{event.locationText}</p> : null}
       {readSchemePoint(event.streetLat, event.streetLng) ? (
         <SchemeBoard

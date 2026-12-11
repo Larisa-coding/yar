@@ -51,6 +51,7 @@ export const EventFormPage = () => {
         locationText: event.locationText,
         eventDate: event.eventDate ?? "",
         eventTime: event.eventTime?.slice(0, 5) ?? "",
+        price: event.price === null ? "" : String(event.price).replace(".", ","),
         category: event.category ?? "",
         capacity: event.capacity ? String(event.capacity) : "",
         streetId: event.streetId ?? "",

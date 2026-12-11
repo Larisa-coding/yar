@@ -40,6 +40,13 @@ export const toggleFavorite = async (
   return ok(null)
 }
 
+export const deleteFavorite = async (id: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("favorites").delete().eq("id", id)
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
 export const sendReport = async (
   reporterId: string,
   targetType: ReportTarget,

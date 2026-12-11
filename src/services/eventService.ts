@@ -330,8 +330,10 @@ export const setEventStatus = async (
 
 export const deleteEvent = async (id: string): Promise<Result<null>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
-  const { error } = await supabase.from("events").delete().eq("id", id)
+  const { data, error } = await supabase.from("events").delete().eq("id", id).select("id")
   if (error) return fromSupabaseError(error)
+  if (!data?.length) return fail("forbidden", "Событие не удалилось.")
+  await supabase.from("favorites").delete().eq("target_type", "event").eq("target_id", id)
   return ok(null)
 }
 

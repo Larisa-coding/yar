@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams } from "react-router-dom"
 import { SchemeBoard } from "../components/map/SchemeBoard"
 import { eventTone } from "../lib/eventTone"
 import { readSchemePoint } from "../lib/schemePoint"
@@ -11,13 +11,14 @@ import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/m
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { addEventPhoto, cancelResponse, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent, setEventStatus } from "../services/eventService"
+import { addEventPhoto, cancelResponse, deleteEvent, deleteEventPhoto, getEvent, listEventPhotos, loadRoster, myResponse, respondToEvent } from "../services/eventService"
 import { toggleFavorite, listFavorites } from "../services/favoriteService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 
 export const EventPage = () => {
   const { id = "" } = useParams()
+  const navigate = useNavigate()
   const { profile } = useAuth()
   const [event, setEvent] = useState<EventCard | null>(null)
   const [missing, setMissing] = useState(false)
@@ -79,11 +80,16 @@ export const EventPage = () => {
     if (result.ok) void reload()
   }
 
-  const handleStatus = async (status: EventCard["status"]) => {
+  const handleDelete = async () => {
     if (!event) return
-    const result = await setEventStatus(event.id, status)
-    setMessage(result.ok ? "Статус обновлён." : result.message)
-    if (result.ok) void reload()
+    setPending(true)
+    const result = await deleteEvent(event.id)
+    setPending(false)
+    if (!result.ok) {
+      setMessage(result.message)
+      return
+    }
+    navigate("/", { replace: true })
   }
 
   const photoFileName = (url: string) => {
@@ -200,7 +206,7 @@ export const EventPage = () => {
           <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-full border border-white/25 px-5 font-medium">Изменить</Link>
         ) : null}
         {mine && !finished && (event.status === "pending" || event.status === "published") ? (
-          <Button tone="quiet" onClick={() => void handleStatus("cancelled")}>Отменить</Button>
+          <Button tone="quiet" disabled={pending} onClick={() => void handleDelete()}>Удалить</Button>
         ) : null}
       </div>
       <section>

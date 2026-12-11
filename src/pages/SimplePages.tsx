@@ -66,10 +66,13 @@ export const FavoritesPage = () => {
       const [eventResult, listingResult] = await Promise.all([listEventsByIds(eventIds), listListingsByIds(listingIds)])
       let marks = result.data
       if (eventResult.ok) {
-        const live = new Set(eventResult.data.map((item) => item.id))
+        const liveEvents = eventResult.data.filter(
+          (item) => item.status === "pending" || item.status === "published" || item.status === "completed"
+        )
+        const live = new Set(liveEvents.map((item) => item.id))
         const stale = marks.filter((item) => item.targetType === "event" && !live.has(item.targetId))
         marks = marks.filter((item) => item.targetType !== "event" || live.has(item.targetId))
-        setEvents(eventResult.data)
+        setEvents(liveEvents)
         if (stale.length > 0) await Promise.all(stale.map((item) => deleteFavorite(item.id)))
       } else setMessage(eventResult.message)
       setFavorites(marks)

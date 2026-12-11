@@ -65,14 +65,12 @@ export const EventForm = ({
       <Field label="Где" error={errors.locationText}>
         <TextInput value={draft.locationText} maxLength={160} onChange={(event) => onChange({ locationText: event.target.value })} />
       </Field>
-      <div className="grid min-w-0 max-w-full grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Дата" hint="Можно не заполнять." error={errors.eventDate}>
-          <TextInput type="date" value={draft.eventDate} onChange={(event) => onChange({ eventDate: event.target.value })} />
-        </Field>
-        <Field label="Время, Иркутск" error={errors.eventTime}>
-          <TextInput type="time" value={draft.eventTime} onChange={(event) => onChange({ eventTime: event.target.value })} />
-        </Field>
-      </div>
+      <Field label="Дата" hint="Можно не заполнять." error={errors.eventDate}>
+        <TextInput type="date" value={draft.eventDate} onChange={(event) => onChange({ eventDate: event.target.value })} />
+      </Field>
+      <Field label="Время, Иркутск" error={errors.eventTime}>
+        <TextInput type="time" value={draft.eventTime} onChange={(event) => onChange({ eventTime: event.target.value })} />
+      </Field>
       <div className="space-y-2">
         <p className="font-medium">Точка на схеме</p>
         <SchemeBoard

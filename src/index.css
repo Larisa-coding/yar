@@ -93,9 +93,26 @@
 
   .plaque input[type="date"],
   .plaque input[type="time"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
     min-inline-size: 0;
     -webkit-min-logical-width: 0;
     overflow: hidden;
+    line-height: 3.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .plaque input[type="date"]::-webkit-datetime-edit,
+  .plaque input[type="time"]::-webkit-datetime-edit {
+    padding: 0;
+    line-height: normal;
+  }
+
+  .plaque input[type="date"]::-webkit-calendar-picker-indicator,
+  .plaque input[type="time"]::-webkit-calendar-picker-indicator {
+    margin: 0;
   }
 
   .event-glass {

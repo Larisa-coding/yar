@@ -54,15 +54,17 @@ export const HomePage = () => {
         <BubbleStage events={visible} />
       </section>
 
-      <div className="relative left-1/2 z-10 w-screen max-w-[100vw] -translate-x-1/2 bg-milk px-5 pb-8 pt-16 md:px-10">
+      <div className="relative z-10 w-full min-w-0 pb-8 pt-16">
         <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-14">
           {message ? <Notice tone="bad">{message}</Notice> : null}
 
           {visible.length > 0 ? (
-            <section aria-label="События посёлка" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-              {visible.map((event) => (
-                <EventCardView key={event.id} event={event} home />
-              ))}
+            <section aria-label="События посёлка" className="plaque w-full min-w-0 p-5 md:p-7">
+              <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+                {visible.map((event) => (
+                  <EventCardView key={event.id} event={event} home />
+                ))}
+              </div>
             </section>
           ) : (
             <div className="plaque mx-auto w-full max-w-xl px-6 py-8 text-center">

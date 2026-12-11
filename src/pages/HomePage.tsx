@@ -59,7 +59,7 @@ export const HomePage = () => {
           {visible.length > 0 ? (
             <section
               aria-label="События посёлка"
-              className="plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 p-4 md:mx-0 md:w-full md:p-7"
+              className="plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
             >
               <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                 {visible.map((event) => (

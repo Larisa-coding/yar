@@ -5,6 +5,7 @@ import { Notice } from "../components/ui/Notice"
 import type { AppNotification, NotificationPrefs } from "../domain/models"
 import { irkutskClock } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
+import { listDirectThreads, type DirectThread } from "../services/directChatService"
 import { listNotifications, loadPrefs, markAllRead, markNotificationRead, savePrefs } from "../services/notificationService"
 import { useAuth } from "../state/AuthProvider"
 
@@ -20,6 +21,8 @@ export const NotificationsPage = () => {
     listings: false
   })
   const [notice, setNotice] = useState("")
+  const [threads, setThreads] = useState<DirectThread[]>([])
+  const [chatNote, setChatNote] = useState("")
 
   const load = async () => {
     const result = await listNotifications()
@@ -28,6 +31,11 @@ export const NotificationsPage = () => {
     if (profile) {
       const stored = await loadPrefs(profile.id)
       if (stored.ok) setPrefs(stored.data)
+      const chats = await listDirectThreads(profile.id)
+      if (chats.ok) {
+        setThreads(chats.data)
+        setChatNote("")
+      } else setChatNote(chats.message)
     }
   }
 
@@ -39,19 +47,36 @@ export const NotificationsPage = () => {
     ["newEvents", "Новые мероприятия"],
     ["rsvp", "Записи и интерес к моим событиям"],
     ["eventChanges", "Изменения даты, времени и места"],
-    ["listings", "Новые объявления барахолки"]
+    ["listings", "Новые объявления на доске"]
   ]
 
   return (
     <div className="plaque mx-auto max-w-2xl space-y-5 p-5">
       <h1 className="text-4xl text-pine">Уведомления</h1>
-      <p>Здесь письма внутри сайта.</p>
+      <p>Уведомления остаются на сайте. Почта не подключена, письма не отправляем.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       {!profile ? <Notice>Войдите, чтобы увидеть свои уведомления. Чужие мы не показываем. <Link to="/auth" className="font-medium">Войти</Link></Notice> : null}
       {profile ? (
         <Button tone="quiet" onClick={() => void markAllRead().then((result) => { setNotice(result.ok ? "Отметили прочитанными." : result.message); if (result.ok) void load() })}>
           Прочитать все
         </Button>
+      ) : null}
+      {profile ? (
+        <section className="space-y-3">
+          <h2 className="text-2xl font-medium">Чаты</h2>
+          {chatNote ? <p className="glass-card p-4 text-sm">{chatNote}</p> : null}
+          {!chatNote && threads.length === 0 ? <p className="glass-card p-4 text-sm">Диалогов пока нет. Написать можно с карточки соседа.</p> : null}
+          <ul className="space-y-2">
+            {threads.map((thread) => (
+              <li key={thread.id}>
+                <Link to={`/chats/${thread.peerId}`} data-haptic className="glass-card block p-4">
+                  <span className="text-xs uppercase tracking-[0.14em] text-spruce">Чат</span>
+                  <span className="mt-1 block text-lg font-medium">{thread.peerName}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       <ul className="space-y-3">
         {items.length === 0 ? <li>Пока пусто.</li> : null}

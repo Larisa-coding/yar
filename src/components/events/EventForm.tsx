@@ -2,6 +2,7 @@ import type { FormEvent } from "react"
 import type { EventDraft } from "../../domain/models"
 import { readSchemePoint, storeSchemePoint } from "../../lib/schemePoint"
 import type { FieldErrors } from "../../lib/validators"
+import { eventTones } from "../../lib/eventTone"
 import { SchemeBoard } from "../map/SchemeBoard"
 import { Button } from "../ui/Button"
 import { Field, TextInput } from "../ui/Field"
@@ -37,6 +38,22 @@ export const EventForm = ({
   return (
     <form className="plaque min-w-0 max-w-full space-y-4 overflow-x-clip p-5" onSubmit={handleSubmit} noValidate>
       {notice ? <Notice tone={noticeTone}>{notice}</Notice> : null}
+      <div className="space-y-2">
+        <p className="font-medium">Цвет</p>
+        <div className="flex flex-wrap gap-2">
+          {eventTones.map((tone) => (
+            <button
+              key={tone.id}
+              type="button"
+              aria-label={tone.label}
+              aria-pressed={draft.accent === tone.id}
+              className={`h-9 w-9 rounded-full border ${draft.accent === tone.id ? "ring-2 ring-white/80" : "border-white/40"}`}
+              style={{ background: tone.dot, borderColor: tone.line }}
+              onClick={() => onChange({ accent: tone.id })}
+            />
+          ))}
+        </div>
+      </div>
       <Field label="Название" error={errors.title}>
         <TextInput value={draft.title} maxLength={120} onChange={(event) => onChange({ title: event.target.value })} />
       </Field>
@@ -88,5 +105,6 @@ export const emptyEventDraft = (category = ""): EventDraft => ({
   capacity: "",
   streetId: "",
   placeLat: null,
-  placeLng: null
+  placeLng: null,
+  accent: "plaster"
 })

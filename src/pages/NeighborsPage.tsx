@@ -11,6 +11,7 @@ import { useSettings } from "../state/SettingsProvider"
 
 export const NeighborBrowser = ({ title, intro }: { title: string; intro: string }) => {
   usePageTitle(title)
+  const { signedIn, profile } = useAuth()
   const { settings } = useSettings()
   const [people, setPeople] = useState<PublicNeighbor[]>([])
   const [message, setMessage] = useState("")
@@ -57,7 +58,7 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shown.map((person) => (
-            <article key={person.id} id={person.id} className="plaque p-5 shadow-soft">
+            <article key={person.id} id={person.id} className="glass-card p-5">
               <div className="flex items-center gap-3">
                 {person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-full bg-sage font-medium">Яр</span>}
                 <div>
@@ -66,6 +67,11 @@ export const NeighborBrowser = ({ title, intro }: { title: string; intro: string
               </div>
               {person.about || person.occupation ? <p className="mt-3">{person.about || person.occupation}</p> : null}
               {person.contactMethods ? <p className="mt-2">Связь: {person.contactMethods}</p> : null}
+              {person.openToChat && profile?.id !== person.id ? (
+                <Link to={signedIn ? `/chats/${person.id}` : "/auth"} data-haptic className="mt-3 inline-flex min-h-11 items-center font-medium text-spruce">
+                  Написать
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>

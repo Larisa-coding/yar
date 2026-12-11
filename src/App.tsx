@@ -4,6 +4,7 @@ import { AppShell } from "./components/layout/AppShell"
 import { ErrorBoundary } from "./components/ui/ErrorBoundary"
 import { AboutPage, FavoritesPage, HelpPage, NotFoundPage, RulesPage } from "./pages/SimplePages"
 import { AuthPage } from "./pages/AuthPage"
+import { ChatPage } from "./pages/ChatPage"
 import { EventPage } from "./pages/EventPage"
 import { EventsPage } from "./pages/EventsPage"
 import { HomePage } from "./pages/HomePage"
@@ -44,6 +45,7 @@ export const App = () => (
                   <Route path="/auth" element={<AuthPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
+                  <Route path="/chats/:peerId" element={<ChatPage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />
                   <Route path="/thanks" element={<ThanksPage />} />
                   <Route path="*" element={<NotFoundPage />} />

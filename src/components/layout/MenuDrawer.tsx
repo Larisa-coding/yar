@@ -12,8 +12,7 @@ export const MenuDrawer = ({ open, onClose }: { open: boolean; onClose: () => vo
 
   const top = [
     { to: "/events", label: "События" },
-    settings.sections.market ? { to: "/market", label: "Куплю-продам" } : null,
-    settings.sections.help ? { to: "/help", label: "Где нужна помощь" } : null,
+    settings.sections.market || settings.sections.help ? { to: "/market", label: "Доска объявлений" } : null,
     settings.sections.map ? { to: "/map", label: "Карта" } : null,
     { to: "/neighbors", label: "Наши соседи" }
   ].filter((link): link is { to: string; label: string } => link !== null)

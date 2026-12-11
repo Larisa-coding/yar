@@ -55,7 +55,8 @@ export const EventFormPage = () => {
         capacity: event.capacity ? String(event.capacity) : "",
         streetId: event.streetId ?? "",
         placeLat: event.streetLat,
-        placeLng: event.streetLng
+        placeLng: event.streetLng,
+        accent: event.accent || "plaster"
       })
     })
   }, [id])

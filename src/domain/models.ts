@@ -111,6 +111,7 @@ export type EventCard = {
   dateIsConfirmed: boolean
   capacity: number | null
   coverUrl: string | null
+  accent: string
   status: EventStatus
   createdAt: string
   updatedAt: string
@@ -132,6 +133,7 @@ export type EventDraft = {
   streetId: string
   placeLat: number | null
   placeLng: number | null
+  accent: string
 }
 
 export type RosterEntry = {

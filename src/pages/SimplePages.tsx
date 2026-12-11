@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom"
+import { Link, Navigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, Favorite, ListingCard } from "../domain/models"
 import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { listEventsByIds, listPublicEvents } from "../services/eventService"
+import { listEventsByIds } from "../services/eventService"
 import { listFavorites } from "../services/favoriteService"
 import { listListingsByIds } from "../services/listingService"
 import { useAuth } from "../state/AuthProvider"
@@ -43,47 +43,7 @@ export const RulesPage = () => {
   )
 }
 
-const helpWords = ["помощ", "нужн", "выруч"]
-
-export const HelpPage = () => {
-  usePageTitle("Где нужна помощь")
-  const { settings } = useSettings()
-  const [events, setEvents] = useState<EventCard[]>([])
-  const [message, setMessage] = useState("")
-  useEffect(() => {
-    void listPublicEvents().then((result) => {
-      if (!result.ok) {
-        setMessage(result.message)
-        return
-      }
-      setEvents(
-        result.data.filter((event) => {
-          const text = `${event.title} ${event.description} ${event.locationText}`.toLowerCase()
-          return event.category === "help" || helpWords.some((word) => text.includes(word))
-        })
-      )
-    })
-  }, [])
-  if (!settings.sections.help) return <Notice>Раздел помощи выключен.</Notice>
-  return (
-    <div className="space-y-4">
-      <h1 className="text-4xl text-pine">Где нужна помощь</h1>
-      <Link to="/events/new?help=1" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
-        Написать
-      </Link>
-      {message ? <Notice tone="bad">{message}</Notice> : null}
-      {events.length === 0 ? <p>Пока тихо.</p> : null}
-      <ul className="space-y-3">
-        {events.map((event) => (
-          <li key={event.id} className="plaque p-4">
-            <Link to={`/events/${event.id}`} className="text-xl font-medium text-spruce">{event.title}</Link>
-            {event.description ? <p>{event.description}</p> : null}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
+export const HelpPage = () => <Navigate to="/market?kind=request" replace />
 
 export const FavoritesPage = () => {
   usePageTitle("Избранное")

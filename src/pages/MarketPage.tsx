@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { Button } from "../components/ui/Button"
-import { EmptyState } from "../components/ui/EmptyState"
 import { Notice } from "../components/ui/Notice"
 import { listingStatusLabel } from "../content/defaults"
 import type { ListingCard } from "../domain/models"
+import { boardKindOf, boardKinds } from "../lib/boardKind"
 import { formatCivilDate } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listFavorites, toggleFavorite } from "../services/favoriteService"
@@ -13,9 +13,12 @@ import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
 
 export const MarketPage = () => {
-  usePageTitle("Куплю / продам")
+  usePageTitle("Доска объявлений")
   const { settings } = useSettings()
   const { profile } = useAuth()
+  const [search, setSearch] = useSearchParams()
+  const picked = search.get("kind")
+  const active = picked === "sell" || picked === "service" || picked === "request" ? picked : ""
   const [items, setItems] = useState<ListingCard[]>([])
   const [mine, setMine] = useState<ListingCard[]>([])
   const [query, setQuery] = useState("")
@@ -59,25 +62,42 @@ export const MarketPage = () => {
     })
   }, [items, query])
 
-  if (!settings.sections.market) return <Notice>Барахолка сейчас выключена.</Notice>
+  if (!settings.sections.market && !settings.sections.help) return <Notice>Доска объявлений сейчас выключена.</Notice>
+
+  const groups = boardKinds
+    .filter((kind) => !active || kind.id === active)
+    .map((kind) => ({ ...kind, items: shown.filter((item) => boardKindOf(item.category) === kind.id) }))
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-4xl text-pine">Соседская барахолка</h1>
-          <p>Куплю, продам, отдам, обменяю.</p>
-        </div>
-        <Link to="/market/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
-          Новое объявление
-        </Link>
+      <h1 className="text-4xl text-pine">Доска объявлений</h1>
+      <div className="grid gap-3 md:grid-cols-3">
+        {boardKinds.map((kind) => (
+          <button
+            key={kind.id}
+            type="button"
+            data-haptic
+            aria-pressed={active === kind.id}
+            className={`glass-card p-4 text-left ${active === kind.id ? "ring-1 ring-white/50" : ""}`}
+            onClick={() => setSearch(active === kind.id ? {} : { kind: kind.id })}
+          >
+            <span className="block text-xl font-medium">{kind.title}</span>
+            <span className="mt-1 block text-sm text-muted">{kind.text}</span>
+          </button>
+        ))}
       </div>
-      <input className="min-h-14 w-full rounded-xl border border-line/15 glass px-4" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
+      <input className="min-h-14 w-full rounded-xl border border-white/30 bg-[rgba(16,40,46,0.38)] px-4 backdrop-blur-md" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
       {message ? <Notice>{message}</Notice> : null}
-      {shown.length === 0 ? <EmptyState title="Объявлений нет" text="Когда соседи что-то предложат, карточки появятся здесь." /> : null}
-      <div className="grid gap-4 md:grid-cols-2">
-        {shown.map((item) => (
-          <article key={item.id} className="plaque p-5 shadow-soft">
+      {groups.map((group) => (
+        <section key={group.id} className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-2xl font-medium">{group.title}</h2>
+            <Link to={`/market/new?kind=${group.id}`} className="text-sm font-medium text-spruce">Добавить</Link>
+          </div>
+          {group.items.length === 0 ? <p className="glass-card p-4 text-sm">Пока пусто.</p> : null}
+          <div className="grid gap-4 md:grid-cols-2">
+        {group.items.map((item) => (
+          <article key={item.id} className="glass-card p-5">
             {item.imageUrl ? <img src={item.imageUrl} alt="" className="mb-3 h-44 w-full rounded-lg object-cover" /> : null}
 
             <h2 className="text-2xl font-medium">{item.title}</h2>
@@ -102,7 +122,9 @@ export const MarketPage = () => {
             ) : null}
           </article>
         ))}
-      </div>
+          </div>
+        </section>
+      ))}
       {profile ? (
         <section className="space-y-3">
           <h2 className="text-2xl font-medium">Мои объявления</h2>

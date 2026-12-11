@@ -12,7 +12,7 @@ const items = [
 export const MobileNav = () => {
   const { settings } = useSettings()
   return (
-    <nav className="glass fixed inset-x-0 bottom-0 z-20 border-t border-line/10 px-2 py-2 md:hidden" aria-label="Нижняя навигация">
+    <nav className="mobile-nav glass fixed inset-x-0 bottom-0 z-20 border-t border-line/10 px-2 py-2 md:hidden" aria-label="Нижняя навигация">
       <ul className="grid grid-cols-5 gap-1">
         {items.map((item) => {
           if (item.to === "/map" && !settings.sections.map) return <li key={item.to} />

@@ -58,23 +58,23 @@ export const CalendarDock = () => {
         <CalendarDays aria-hidden />
       </button>
       {open ? (
-        <div className="fixed inset-0 z-40 flex items-end justify-center p-3 md:items-end md:justify-end md:p-6">
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 md:items-end md:justify-end md:p-6">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Закрыть календарь" onClick={() => setOpen(false)} />
-          <section className="plaque relative z-10 max-h-[52vh] w-full max-w-[17.5rem] overflow-auto p-3" aria-label="Календарь событий">
-            <div className="flex items-center justify-between gap-1">
-              <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-sm" aria-label="Предыдущий месяц" onClick={() => setCursor((value) => addMonths(value.year, value.month, -1))}>
+          <section className="plaque relative z-10 max-h-[86vh] w-full overflow-auto p-4 md:max-h-[52vh] md:max-w-[17.5rem] md:p-3" aria-label="Календарь событий">
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-lg md:h-8 md:w-8 md:text-sm" aria-label="Предыдущий месяц" onClick={() => setCursor((value) => addMonths(value.year, value.month, -1))}>
                 ←
               </button>
-              <h2 className="text-lg text-pine">{formatMonthTitle(cursor.year, cursor.month)}</h2>
-              <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-sm" aria-label="Следующий месяц" onClick={() => setCursor((value) => addMonths(value.year, value.month, 1))}>
+              <h2 className="text-2xl text-pine md:text-lg">{formatMonthTitle(cursor.year, cursor.month)}</h2>
+              <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-lg md:h-8 md:w-8 md:text-sm" aria-label="Следующий месяц" onClick={() => setCursor((value) => addMonths(value.year, value.month, 1))}>
                 →
               </button>
             </div>
-            <p className="mt-1 text-sm text-ink/70">Даты по времени Иркутска.</p>
+            <p className="mt-2 text-base text-ink/70 md:mt-1 md:text-sm">Даты по времени Иркутска.</p>
             {message ? <p className="mt-2 text-sm text-clay">{message}</p> : null}
-            <div className="mt-2 grid grid-cols-7 gap-0.5 text-center">
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center md:mt-2 md:gap-0.5">
               {weekdayLabels.map((label) => (
-                <span key={label} className="text-xs font-medium text-ink/60">
+                <span key={label} className="text-sm font-medium text-ink/60 md:text-xs">
                   {label}
                 </span>
               ))}
@@ -85,7 +85,7 @@ export const CalendarDock = () => {
                   <button
                     key={`${cell.date}-${cell.inMonth}`}
                     type="button"
-                    className={`min-h-8 rounded-lg border text-sm ${active ? "border-pine bg-pine text-milk" : has ? "border-[#d5e4cf] bg-[#8fa894] text-[#102018]" : "border-line/10 glass"} ${cell.inMonth ? "" : "opacity-40"}`}
+                    className={`min-h-12 rounded-xl border text-base md:min-h-8 md:rounded-lg md:text-sm ${active ? "border-pine bg-pine text-milk" : has ? "border-[#d5e4cf] bg-[#8fa894] text-[#102018]" : "border-line/10 glass"} ${cell.inMonth ? "" : "opacity-40"}`}
                     onClick={() => setSelected(cell.date)}
                   >
                     {Number(cell.date.slice(8))}

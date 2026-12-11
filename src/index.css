@@ -91,6 +91,15 @@
     color: #f8fbf6;
   }
 
+  .date-time-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .date-time-row > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .plaque input[type="date"],
   .plaque input[type="time"] {
     position: relative;
@@ -106,6 +115,17 @@
     background-repeat: no-repeat;
     background-position: right 0.55rem center;
     background-size: 1rem 1rem;
+  }
+
+  @media (max-width: 767px) {
+    .plaque input[type="date"],
+    .plaque input[type="time"] {
+      padding: 0 1.15rem 0 0.35rem !important;
+      font-size: 0.72rem;
+      letter-spacing: -0.03em;
+      background-position: right 0.28rem center;
+      background-size: 0.85rem 0.85rem;
+    }
   }
 
   .plaque input[type="date"] {

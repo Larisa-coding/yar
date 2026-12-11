@@ -6,7 +6,7 @@ import { formatRubles } from "../lib/price"
 import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listEventsByIds } from "../services/eventService"
-import { listFavorites } from "../services/favoriteService"
+import { deleteFavorite, listFavorites } from "../services/favoriteService"
 import { listListingsByIds } from "../services/listingService"
 import { useAuth } from "../state/AuthProvider"
 import { useSettings } from "../state/SettingsProvider"
@@ -61,12 +61,18 @@ export const FavoritesPage = () => {
         setMessage(result.message)
         return
       }
-      setFavorites(result.data)
       const eventIds = result.data.filter((item) => item.targetType === "event").map((item) => item.targetId)
       const listingIds = result.data.filter((item) => item.targetType === "listing").map((item) => item.targetId)
       const [eventResult, listingResult] = await Promise.all([listEventsByIds(eventIds), listListingsByIds(listingIds)])
-      if (eventResult.ok) setEvents(eventResult.data)
-      else setMessage(eventResult.message)
+      let marks = result.data
+      if (eventResult.ok) {
+        const live = new Set(eventResult.data.map((item) => item.id))
+        const stale = marks.filter((item) => item.targetType === "event" && !live.has(item.targetId))
+        marks = marks.filter((item) => item.targetType !== "event" || live.has(item.targetId))
+        setEvents(eventResult.data)
+        if (stale.length > 0) await Promise.all(stale.map((item) => deleteFavorite(item.id)))
+      } else setMessage(eventResult.message)
+      setFavorites(marks)
       if (listingResult.ok) setListings(listingResult.data)
       else setMessage(listingResult.message)
     })

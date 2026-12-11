@@ -26,7 +26,6 @@ select
   e.event_time,
   e.date_is_confirmed,
   e.capacity,
-  e.price,
   e.cover_url,
   e.status,
   e.created_at,
@@ -40,7 +39,8 @@ select
     select count(*)::integer
     from public.event_participants p
     where p.event_id = e.id and p.response_status = 'interested'
-  ) as interested_count
+  ) as interested_count,
+  e.price
 from public.events e
 left join public.streets s on s.id = e.street_id
 where e.status in ('published', 'completed');

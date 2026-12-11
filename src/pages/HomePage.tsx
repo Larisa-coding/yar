@@ -110,7 +110,7 @@ const CoverFilm = () => {
         loop
         playsInline
         poster="/cover/home.jpg"
-        src="/cover/home.mp4"
+        src="/cover/home.mp4?v=3"
       />
     </div>,
     document.body,

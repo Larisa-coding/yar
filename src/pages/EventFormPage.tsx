@@ -6,6 +6,7 @@ import type { EventDraft } from "../domain/models"
 import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { validateEventDraft, type FieldErrors } from "../lib/validators"
+import { rememberGuestEvent } from "../lib/guestEvents"
 import { createEvent, getEvent, updateEvent } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
 
@@ -121,6 +122,7 @@ export const EventFormPage = () => {
       setTone("bad")
       return
     }
+    if (!profile) rememberGuestEvent(created.data.id)
     setTone("ok")
     setNotice(created.data.status === "published" ? "Событие опубликовано. Оно уже в списке, в календаре и на карте." : `Событие записано со статусом «${created.data.status}».`)
     navigate(`/events/${created.data.id}`)

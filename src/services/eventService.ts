@@ -1,13 +1,14 @@
 import type { EventCard, EventDraft, EventPhoto, EventStatus, RosterEntry, RsvpStatus } from "../domain/models"
+import { readPrice } from "../lib/price"
 import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
 import { supabase } from "../lib/supabase"
 import { firstError, validateEventDraft } from "../lib/validators"
 
 const cardColumns =
-  "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, status, created_at, updated_at, going_count, interested_count"
+  "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, status, created_at, updated_at, going_count, interested_count"
 
 const ownColumns =
-  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, cover_url, place_lat, place_lng, status, created_at, updated_at"
+  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, place_lat, place_lng, status, created_at, updated_at"
 
 type CardRow = {
   id: string
@@ -26,6 +27,7 @@ type CardRow = {
   event_time: string | null
   date_is_confirmed: boolean
   capacity: number | null
+  price?: number | string | null
   cover_url: string | null
   accent?: string | null
   status: EventStatus
@@ -52,6 +54,7 @@ const mapCard = (row: CardRow, note: string | null = null): EventCard => ({
   eventTime: row.event_time,
   dateIsConfirmed: row.date_is_confirmed,
   capacity: row.capacity,
+  price: readPrice(row.price),
   coverUrl: row.cover_url,
   accent: row.accent || "plaster",
   status: row.status,
@@ -76,6 +79,7 @@ const mapOwn = (row: {
   event_time: string | null
   date_is_confirmed: boolean
   capacity: number | null
+  price?: number | string | null
   cover_url: string | null
   accent?: string | null
   place_lat: number | null
@@ -96,14 +100,35 @@ const mapOwn = (row: {
 
 const feedColumns = ownColumns
 
-const accentMissing = (error: { message?: string } | null) => Boolean(error && /accent/i.test(error.message ?? ""))
+const columnMissing = (error: { message?: string } | null, column: string) =>
+  Boolean(error && new RegExp(`\\b${column}\\b`, "i").test(error.message ?? ""))
+
+const withoutColumn = (columns: string, column: string) =>
+  columns
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== column)
+    .join(", ")
 
 const selectEvents = async (
   run: (columns: string) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>
 ) => {
-  const withTone = await run(`${feedColumns}, accent`)
-  if (!accentMissing(withTone.error)) return withTone
-  return run(feedColumns)
+  let columns = `${feedColumns}, accent`
+  let result = await run(columns)
+  for (const name of ["price", "accent"]) {
+    if (!columnMissing(result.error, name)) continue
+    columns = withoutColumn(columns, name)
+    result = await run(columns)
+  }
+  return result
+}
+
+const withoutMissingColumns = <T extends Record<string, unknown>>(body: T, error: { message?: string } | null) => {
+  const next = { ...body }
+  for (const name of ["price", "accent"] as const) {
+    if (columnMissing(error, name)) delete next[name]
+  }
+  return next
 }
 
 const asOwn = (row: unknown) => mapOwn(row as Parameters<typeof mapOwn>[0])
@@ -154,7 +179,8 @@ export const listShownEvents = async (authorId?: string | null): Promise<Result<
     byId.set(event.id, {
       ...existing,
       streetLat: existing.streetLat ?? event.streetLat,
-      streetLng: existing.streetLng ?? event.streetLng
+      streetLng: existing.streetLng ?? event.streetLng,
+      price: existing.price ?? event.price
     })
   })
   return ok([...byId.values()])
@@ -183,21 +209,31 @@ export const listEventsByStatus = async (status: EventStatus): Promise<Result<Ev
 export const getEvent = async (id: string): Promise<Result<EventCard | null>> => {
   if (!supabase) return ok(null)
   await sweepElapsed()
-  const { data, error } = await supabase.from("event_cards").select(cardColumns).eq("id", id).maybeSingle()
-  if (error) return fromSupabaseError(error)
-  if (data) {
-    const card = mapCard(data as CardRow)
+  let columns = cardColumns
+  let cardResult = await supabase.from("event_cards").select(columns).eq("id", id).maybeSingle()
+  if (cardResult.error && columnMissing(cardResult.error, "price")) {
+    columns = withoutColumn(columns, "price")
+    cardResult = await supabase.from("event_cards").select(columns).eq("id", id).maybeSingle()
+  }
+  if (cardResult.error) return fromSupabaseError(cardResult.error)
+  if (cardResult.data) {
+    const card = mapCard(cardResult.data as unknown as CardRow)
     const tone = await supabase.from("events").select("accent").eq("id", id).maybeSingle()
     const accent = tone.error ? "" : String((tone.data as { accent?: string } | null)?.accent ?? "")
     if (accent) card.accent = accent
     return ok(card)
   }
 
-  const own = await supabase.from("events").select(ownColumns).eq("id", id).maybeSingle()
+  let ownColumnsForRead = ownColumns
+  let own = await supabase.from("events").select(ownColumnsForRead).eq("id", id).maybeSingle()
+  if (own.error && columnMissing(own.error, "price")) {
+    ownColumnsForRead = withoutColumn(ownColumnsForRead, "price")
+    own = await supabase.from("events").select(ownColumnsForRead).eq("id", id).maybeSingle()
+  }
   if (own.error) return fromSupabaseError(own.error)
   if (!own.data) return ok(null)
   const note = await supabase.rpc("my_moderation_note", { target: id })
-  const card = mapOwn(own.data)
+  const card = mapOwn(own.data as unknown as Parameters<typeof mapOwn>[0])
   card.moderationNote = (note.data as string | null) ?? null
   return ok(card)
 }
@@ -215,6 +251,7 @@ const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string 
   event_time: draft.eventTime || null,
   date_is_confirmed: Boolean(draft.eventDate),
   capacity: draft.capacity.trim() ? Number(draft.capacity) : null,
+  price: readPrice(draft.price),
   cover_url: coverUrl,
   place_lat: draft.placeLat,
   place_lng: draft.placeLng,
@@ -238,9 +275,12 @@ export const createEvent = async (
   }
   let body: Record<string, unknown> = row
   let inserted = await supabase.from("events").insert(body).select("id, status").single()
-  if (inserted.error && accentMissing(inserted.error)) {
-    const { accent: _accent, ...plain } = body
-    body = plain
+  for (let attempt = 0; attempt < 2 && inserted.error; attempt += 1) {
+    if (columnMissing(inserted.error, "price") && draft.price.trim()) {
+      return fail("validation", "Стоимость не записалась, событие не опубликовано.")
+    }
+    if (!columnMissing(inserted.error, "accent") && !columnMissing(inserted.error, "price")) break
+    body = withoutMissingColumns(body, inserted.error)
     inserted = await supabase.from("events").insert(body).select("id, status").single()
   }
   if (inserted.error && String(inserted.error.message).includes("moderation_required")) {
@@ -260,11 +300,15 @@ export const updateEvent = async (
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const message = firstError(validateEventDraft(draft))
   if (message) return fail("validation", message)
-  const patch = payloadFromDraft(draft, authorId, coverUrl)
+  let patch: Record<string, unknown> = payloadFromDraft(draft, authorId, coverUrl)
   let { error } = await supabase.from("events").update(patch).eq("id", id)
-  if (error && accentMissing(error)) {
-    const { accent: _accent, ...plain } = patch
-    const retry = await supabase.from("events").update(plain).eq("id", id)
+  for (let attempt = 0; attempt < 2 && error; attempt += 1) {
+    if (columnMissing(error, "price") && draft.price.trim()) {
+      return fail("validation", "Стоимость не записалась, изменения не сохранены.")
+    }
+    if (!columnMissing(error, "accent") && !columnMissing(error, "price")) break
+    patch = withoutMissingColumns(patch, error)
+    const retry = await supabase.from("events").update(patch).eq("id", id)
     error = retry.error
   }
   if (error) return fromSupabaseError(error)

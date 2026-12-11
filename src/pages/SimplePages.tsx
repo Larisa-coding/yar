@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard, Favorite, ListingCard } from "../domain/models"
+import { formatRubles } from "../lib/price"
 import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listEventsByIds } from "../services/eventService"
@@ -104,6 +105,7 @@ export const FavoritesPage = () => {
                     <>
                       <Link to={`/events/${event.id}`} className="mt-2 block text-xl font-medium text-ink">{event.title}</Link>
                       {when ? <p className="mt-2 text-sm"><span className="text-muted">Когда. </span>{when}</p> : null}
+                      {event.price !== null ? <p className="mt-1 text-sm">{formatRubles(event.price)}</p> : null}
                       {place ? <p className="mt-1 text-sm"><span className="text-muted">Где. </span>{place}</p> : null}
                     </>
                   ) : (

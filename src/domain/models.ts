@@ -110,6 +110,7 @@ export type EventCard = {
   eventTime: string | null
   dateIsConfirmed: boolean
   capacity: number | null
+  price: number | null
   coverUrl: string | null
   accent: string
   status: EventStatus
@@ -128,6 +129,7 @@ export type EventDraft = {
   locationText: string
   eventDate: string
   eventTime: string
+  price: string
   category: string
   capacity: string
   streetId: string

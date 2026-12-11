@@ -108,6 +108,11 @@ const selectEvents = async (
 
 const asOwn = (row: unknown) => mapOwn(row as Parameters<typeof mapOwn>[0])
 
+const sweepElapsed = async () => {
+  if (!supabase) return
+  await supabase.rpc("complete_elapsed_events")
+}
+
 export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
   if (!supabase) return ok([])
   const client = supabase
@@ -132,6 +137,7 @@ export const listEventsByIds = async (ids: string[]): Promise<Result<EventCard[]
 }
 
 export const listShownEvents = async (authorId?: string | null): Promise<Result<EventCard[]>> => {
+  await sweepElapsed()
   const [published, mine] = await Promise.all([listPublicEvents(), authorId ? listMyEvents(authorId) : Promise.resolve(null)])
   if (!published.ok) return published
   if (!mine) return published
@@ -176,6 +182,7 @@ export const listEventsByStatus = async (status: EventStatus): Promise<Result<Ev
 
 export const getEvent = async (id: string): Promise<Result<EventCard | null>> => {
   if (!supabase) return ok(null)
+  await sweepElapsed()
   const { data, error } = await supabase.from("event_cards").select(cardColumns).eq("id", id).maybeSingle()
   if (error) return fromSupabaseError(error)
   if (data) {
@@ -310,23 +317,34 @@ export const myResponse = async (eventId: string, profileId: string): Promise<Re
   return ok((data?.response_status as RsvpStatus | undefined) ?? null)
 }
 
+export const cancelResponse = async (eventId: string, profileId: string): Promise<Result<null>> => {
+  if (!supabase) return fail("not_configured", messages.notConfigured)
+  const { error } = await supabase.from("event_participants").delete().eq("event_id", eventId).eq("user_id", profileId)
+  if (error) return fromSupabaseError(error)
+  return ok(null)
+}
+
 export const loadRoster = async (eventId: string): Promise<Result<RosterEntry[]>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const { data, error } = await supabase.rpc("event_roster", { target: eventId })
   if (error) return fromSupabaseError(error)
   const rows = (data ?? []) as Array<{
     participant_id: string
+    user_id?: string
     display_name: string
     response_status: RsvpStatus
     signed_at: string
   }>
   return ok(
-    rows.map((row) => ({
-      participantId: row.participant_id,
-      displayName: row.display_name,
-      responseStatus: row.response_status,
-      signedAt: row.signed_at
-    }))
+    rows
+      .filter((row) => row.response_status === "going")
+      .map((row) => ({
+        participantId: row.participant_id,
+        userId: row.user_id ?? "",
+        displayName: row.display_name,
+        responseStatus: row.response_status,
+        signedAt: row.signed_at
+      }))
   )
 }
 

@@ -6,7 +6,7 @@ import { EventCardView } from "../components/events/EventCardView"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
 import { demoExamplesEnabled } from "../lib/env"
-import { formatCivilDate, irkutskToday } from "../lib/time"
+import { eventHasPassed, formatCivilDate } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listShownEvents } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
@@ -28,11 +28,9 @@ export const HomePage = () => {
     })
   }, [profile?.id])
 
-  const today = irkutskToday()
   const visible = events.filter((event) => {
     if (event.status !== "published" && event.status !== "pending") return false
-    if (!event.eventDate || !event.dateIsConfirmed) return true
-    return event.eventDate >= today
+    return !eventHasPassed(event)
   })
 
   return (
@@ -59,7 +57,10 @@ export const HomePage = () => {
           {message ? <Notice tone="bad">{message}</Notice> : null}
 
           {visible.length > 0 ? (
-            <section aria-label="События посёлка" className="plaque w-full min-w-0 p-5 md:p-7">
+            <section
+              aria-label="События посёлка"
+              className="plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-none bg-[rgba(8,28,34,0.94)] p-4 md:mx-0 md:w-full md:rounded-[22px] md:bg-[rgba(14,46,56,0.4)] md:p-7"
+            >
               <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                 {visible.map((event) => (
                   <EventCardView key={event.id} event={event} home />

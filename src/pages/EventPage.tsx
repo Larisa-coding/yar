@@ -8,11 +8,11 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestEvent, isGuestEvent, isLegacyTeaEvent, rememberGuestEvent } from "../lib/guestEvents"
+import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, rememberGuestEvent } from "../lib/guestEvents"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
-import { addEventPhoto, cancelResponse, deleteEvent, deleteEventPhoto, deleteGuestEvent, getEvent, guestEventAccess, listEventPhotos, loadRoster, myResponse, respondToEvent, type GuestAccess } from "../services/eventService"
+import { addEventPhoto, cancelGuestRsvp, cancelResponse, deleteEvent, deleteEventPhoto, deleteGuestEvent, getEvent, guestEventAccess, listEventPhotos, loadRoster, myResponse, respondToEvent, rsvpAsGuest, type GuestAccess } from "../services/eventService"
 import { toggleFavorite, listFavorites } from "../services/favoriteService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
@@ -30,6 +30,7 @@ export const EventPage = () => {
   const [favoriteId, setFavoriteId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [guestAccess, setGuestAccess] = useState<GuestAccess | null>(null)
+  const [guestGoing, setGuestGoing] = useState(false)
   usePageTitle(event?.title ?? "Событие")
 
   const reload = async () => {
@@ -44,7 +45,8 @@ export const EventPage = () => {
     const pictures = await listEventPhotos(id)
     if (pictures.ok) setPhotos(pictures.data)
     const people = await loadRoster(id)
-    if (people.ok) setRoster(people.data)
+    setRoster(people.ok ? people.data : [])
+    setGuestGoing(!profile && isGuestRsvp(id))
     if (profile) {
       const mine = await myResponse(id, profile.id)
       if (mine.ok) setResponse(mine.data)
@@ -79,28 +81,31 @@ export const EventPage = () => {
   }, [event, profile])
 
   const handleResponse = async (next: RsvpStatus) => {
-    if (!profile || !event) {
-      setMessage("Чтобы ответить, войдите. Отклик не записан.")
-      return
-    }
+    if (!event) return
     if (event.status !== "published") {
       setMessage("Ответить можно только на опубликованное событие.")
       return
     }
     setPending(true)
-    const result = await respondToEvent(event.id, profile.id, next)
+    const result = profile ? await respondToEvent(event.id, profile.id, next) : await rsvpAsGuest(event.id)
     setPending(false)
     setMessage(result.ok ? "Ответ сохранён. Его можно поменять." : result.message)
-    if (result.ok) void reload()
+    if (result.ok) {
+      if (!profile) setGuestGoing(true)
+      void reload()
+    }
   }
 
   const handleCancelSignup = async () => {
-    if (!profile || !event) return
+    if (!event) return
     setPending(true)
-    const result = await cancelResponse(event.id, profile.id)
+    const result = profile ? await cancelResponse(event.id, profile.id) : await cancelGuestRsvp(event.id)
     setPending(false)
     setMessage(result.ok ? "Запись снята." : result.message)
-    if (result.ok) void reload()
+    if (result.ok) {
+      if (!profile) setGuestGoing(false)
+      void reload()
+    }
   }
 
   const handleDelete = async () => {
@@ -187,7 +192,26 @@ export const EventPage = () => {
   const canDelete = (accountOwns || guestOwns) && (event.status === "pending" || event.status === "published")
   const mine = accountOwns
   const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))
-  const registered = response === "going" || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
+  const registered = response === "going" || guestGoing || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
+  const attendees = [...roster]
+  if (profile && response === "going" && !attendees.some((person) => person.userId === profile.id)) {
+    attendees.push({
+      participantId: profile.id,
+      userId: profile.id,
+      displayName: profile.displayName.trim() || "Сосед",
+      responseStatus: "going",
+      signedAt: ""
+    })
+  }
+  if (!profile && guestGoing && !attendees.some((person) => person.userId === "")) {
+    attendees.push({
+      participantId: `guest-${event.id}`,
+      userId: "",
+      displayName: "Гость",
+      responseStatus: "going",
+      signedAt: ""
+    })
+  }
   return (
     <article className="plaque mx-auto max-w-3xl space-y-5 p-5">
       {event.coverUrl ? <img src={event.coverUrl} alt="" className="aspect-[16/9] w-full rounded-lg object-cover" /> : null}
@@ -243,9 +267,9 @@ export const EventPage = () => {
       </div>
       <section>
         <h2 className="text-2xl font-medium">Записались</h2>
-        {roster.length === 0 ? <p className="mt-2">Пока никто не записался.</p> : null}
+        {attendees.length === 0 ? <p className="mt-2">Пока никто не записался.</p> : null}
         <ul className="mt-3 space-y-2">
-          {roster.map((person) => (
+          {attendees.map((person) => (
             <li key={person.participantId} className="font-medium">{person.displayName}</li>
           ))}
         </ul>

@@ -8,6 +8,7 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
+import { forgetGuestEvent, isGuestEvent } from "../lib/guestEvents"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
@@ -89,6 +90,7 @@ export const EventPage = () => {
       setMessage(result.message)
       return
     }
+    forgetGuestEvent(event.id)
     navigate("/", { replace: true })
   }
 
@@ -153,7 +155,11 @@ export const EventPage = () => {
     )
   }
 
-  const mine = profile?.id === event.authorId
+  const authorId = event.authorId?.trim() ?? ""
+  const accountOwns = Boolean(profile?.id && authorId && profile.id === authorId)
+  const guestOwns = !profile && !authorId && isGuestEvent(event.id)
+  const canDelete = (accountOwns || guestOwns) && (event.status === "pending" || event.status === "published")
+  const mine = accountOwns
   const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))
   const registered = response === "going" || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
   return (
@@ -205,7 +211,7 @@ export const EventPage = () => {
         {mine && !finished && (event.status === "pending" || event.status === "published") ? (
           <Link to={`/events/${event.id}/edit`} className="inline-flex min-h-14 items-center rounded-full border border-white/25 px-5 font-medium">Изменить</Link>
         ) : null}
-        {mine && !finished && (event.status === "pending" || event.status === "published") ? (
+        {canDelete ? (
           <Button tone="quiet" disabled={pending} onClick={() => void handleDelete()}>Удалить</Button>
         ) : null}
       </div>

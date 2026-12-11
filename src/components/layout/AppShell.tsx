@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { lightHaptic } from "../../lib/haptic"
 import { Notice } from "../ui/Notice"
 import { demoExamplesEnabled } from "../../lib/env"
 import { takeYandexReturnMessage } from "../../services/yandexAuth"
@@ -22,8 +23,17 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false)
     }
+    const handleTap = (event: PointerEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      if (target.closest("button, [data-haptic]")) lightHaptic()
+    }
     window.addEventListener("keydown", handleKey)
-    return () => window.removeEventListener("keydown", handleKey)
+    window.addEventListener("pointerdown", handleTap)
+    return () => {
+      window.removeEventListener("keydown", handleKey)
+      window.removeEventListener("pointerdown", handleTap)
+    }
   }, [])
 
   return (

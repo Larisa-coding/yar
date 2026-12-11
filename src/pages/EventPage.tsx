@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { RsvpBar } from "../components/events/RsvpBar"
+import { SchemeBoard } from "../components/map/SchemeBoard"
+import { eventTone } from "../lib/eventTone"
+import { readSchemePoint } from "../lib/schemePoint"
 import { Button } from "../components/ui/Button"
 import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
@@ -146,6 +149,18 @@ export const EventPage = () => {
       <h1 className="text-4xl font-medium">{event.title}</h1>
       {formatEventWhen(event) ? <p className="text-xl">{formatEventWhen(event)}</p> : null}
       {event.locationText ? <p>{event.locationText}</p> : null}
+      {readSchemePoint(event.streetLat, event.streetLng) ? (
+        <SchemeBoard
+          events={[
+            {
+              id: event.id,
+              title: event.title,
+              point: readSchemePoint(event.streetLat, event.streetLng)!,
+              color: eventTone(event.accent).dot
+            }
+          ]}
+        />
+      ) : null}
       <p>Ведёт {event.authorName}</p>
       {event.description ? <p className="text-lg leading-relaxed">{event.description}</p> : null}
       {message ? <Notice>{message}</Notice> : null}

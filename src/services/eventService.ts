@@ -27,6 +27,7 @@ type CardRow = {
   date_is_confirmed: boolean
   capacity: number | null
   cover_url: string | null
+  accent?: string | null
   status: EventStatus
   created_at: string
   updated_at: string
@@ -52,6 +53,7 @@ const mapCard = (row: CardRow, note: string | null = null): EventCard => ({
   dateIsConfirmed: row.date_is_confirmed,
   capacity: row.capacity,
   coverUrl: row.cover_url,
+  accent: row.accent || "plaster",
   status: row.status,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -75,6 +77,7 @@ const mapOwn = (row: {
   date_is_confirmed: boolean
   capacity: number | null
   cover_url: string | null
+  accent?: string | null
   place_lat: number | null
   place_lng: number | null
   status: EventStatus
@@ -93,23 +96,39 @@ const mapOwn = (row: {
 
 const feedColumns = ownColumns
 
+const accentMissing = (error: { message?: string } | null) => Boolean(error && /accent/i.test(error.message ?? ""))
+
+const selectEvents = async (
+  run: (columns: string) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>
+) => {
+  const withTone = await run(`${feedColumns}, accent`)
+  if (!accentMissing(withTone.error)) return withTone
+  return run(feedColumns)
+}
+
+const asOwn = (row: unknown) => mapOwn(row as Parameters<typeof mapOwn>[0])
+
 export const listPublicEvents = async (): Promise<Result<EventCard[]>> => {
   if (!supabase) return ok([])
-  const { data, error } = await supabase
-    .from("events")
-    .select(feedColumns)
-    .in("status", ["pending", "published", "completed"])
-    .order("event_date", { ascending: true, nullsFirst: false })
-    .limit(200)
+  const client = supabase
+  const { data, error } = await selectEvents((columns) =>
+    client
+      .from("events")
+      .select(columns)
+      .in("status", ["pending", "published", "completed"])
+      .order("event_date", { ascending: true, nullsFirst: false })
+      .limit(200)
+  )
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapOwn(row)))
+  return ok((data ?? []).map(asOwn))
 }
 
 export const listEventsByIds = async (ids: string[]): Promise<Result<EventCard[]>> => {
   if (!supabase || ids.length === 0) return ok([])
-  const { data, error } = await supabase.from("events").select(feedColumns).in("id", ids)
+  const client = supabase
+  const { data, error } = await selectEvents((columns) => client.from("events").select(columns).in("id", ids))
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapOwn(row)))
+  return ok((data ?? []).map(asOwn))
 }
 
 export const listShownEvents = async (authorId?: string | null): Promise<Result<EventCard[]>> => {
@@ -137,32 +156,35 @@ export const listShownEvents = async (authorId?: string | null): Promise<Result<
 
 export const listMyEvents = async (authorId: string): Promise<Result<EventCard[]>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
-  const { data, error } = await supabase
-    .from("events")
-    .select(ownColumns)
-    .eq("author_id", authorId)
-    .order("created_at", { ascending: false })
+  const client = supabase
+  const { data, error } = await selectEvents((columns) =>
+    client.from("events").select(columns).eq("author_id", authorId).order("created_at", { ascending: false })
+  )
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapOwn(row)))
+  return ok((data ?? []).map(asOwn))
 }
 
 export const listEventsByStatus = async (status: EventStatus): Promise<Result<EventCard[]>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
-  const { data, error } = await supabase
-    .from("events")
-    .select(ownColumns)
-    .eq("status", status)
-    .order("created_at", { ascending: false })
-    .limit(200)
+  const client = supabase
+  const { data, error } = await selectEvents((columns) =>
+    client.from("events").select(columns).eq("status", status).order("created_at", { ascending: false }).limit(200)
+  )
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapOwn(row)))
+  return ok((data ?? []).map(asOwn))
 }
 
 export const getEvent = async (id: string): Promise<Result<EventCard | null>> => {
   if (!supabase) return ok(null)
   const { data, error } = await supabase.from("event_cards").select(cardColumns).eq("id", id).maybeSingle()
   if (error) return fromSupabaseError(error)
-  if (data) return ok(mapCard(data as CardRow))
+  if (data) {
+    const card = mapCard(data as CardRow)
+    const tone = await supabase.from("events").select("accent").eq("id", id).maybeSingle()
+    const accent = tone.error ? "" : String((tone.data as { accent?: string } | null)?.accent ?? "")
+    if (accent) card.accent = accent
+    return ok(card)
+  }
 
   const own = await supabase.from("events").select(ownColumns).eq("id", id).maybeSingle()
   if (own.error) return fromSupabaseError(own.error)
@@ -188,7 +210,8 @@ const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string 
   capacity: draft.capacity.trim() ? Number(draft.capacity) : null,
   cover_url: coverUrl,
   place_lat: draft.placeLat,
-  place_lng: draft.placeLng
+  place_lng: draft.placeLng,
+  accent: draft.accent || "plaster"
 })
 
 export const createEvent = async (
@@ -206,12 +229,17 @@ export const createEvent = async (
     author_street_label: draft.authorStreet.trim() || "посёлок",
     status: "published" as const
   }
-  let { data, error } = await supabase.from("events").insert(row).select("id, status").single()
-  if (error && String(error.message).includes("moderation_required")) {
-    const retry = await supabase.from("events").insert({ ...row, status: "pending" }).select("id, status").single()
-    data = retry.data
-    error = retry.error
+  let body: Record<string, unknown> = row
+  let inserted = await supabase.from("events").insert(body).select("id, status").single()
+  if (inserted.error && accentMissing(inserted.error)) {
+    const { accent: _accent, ...plain } = body
+    body = plain
+    inserted = await supabase.from("events").insert(body).select("id, status").single()
   }
+  if (inserted.error && String(inserted.error.message).includes("moderation_required")) {
+    inserted = await supabase.from("events").insert({ ...body, status: "pending" }).select("id, status").single()
+  }
+  const { data, error } = inserted
   if (error || !data) return fromSupabaseError(error ?? { message: "empty" })
   return ok({ id: data.id as string, status: data.status as EventStatus })
 }
@@ -225,7 +253,13 @@ export const updateEvent = async (
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const message = firstError(validateEventDraft(draft))
   if (message) return fail("validation", message)
-  const { error } = await supabase.from("events").update(payloadFromDraft(draft, authorId, coverUrl)).eq("id", id)
+  const patch = payloadFromDraft(draft, authorId, coverUrl)
+  let { error } = await supabase.from("events").update(patch).eq("id", id)
+  if (error && accentMissing(error)) {
+    const { accent: _accent, ...plain } = patch
+    const retry = await supabase.from("events").update(plain).eq("id", id)
+    error = retry.error
+  }
   if (error) return fromSupabaseError(error)
   return ok(null)
 }

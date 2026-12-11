@@ -61,7 +61,7 @@ export const HomePage = () => {
           {visible.length > 0 ? (
             <section aria-label="События посёлка" className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
               {visible.map((event) => (
-                <EventCardView key={event.id} event={event} />
+                <EventCardView key={event.id} event={event} home />
               ))}
             </section>
           ) : (

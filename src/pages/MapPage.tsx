@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { SchemeBoard } from "../components/map/SchemeBoard"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
+import { eventTone } from "../lib/eventTone"
 import { readSchemePoint } from "../lib/schemePoint"
 import { formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
@@ -11,11 +12,12 @@ import { useSettings } from "../state/SettingsProvider"
 import { useAuth } from "../state/AuthProvider"
 
 export const MapPage = () => {
-  usePageTitle("Схема посёлка")
+  usePageTitle("Карта событий")
   const { settings } = useSettings()
   const { profile } = useAuth()
   const [events, setEvents] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
+  const [activeId, setActiveId] = useState<string | null>(null)
 
   const load = async () => {
     const eventResult = await listShownEvents(profile?.id)
@@ -37,31 +39,51 @@ export const MapPage = () => {
   const visible = events.filter((event) => event.status === "published" || event.status === "pending")
   const placed = visible.flatMap((event) => {
     const point = readSchemePoint(event.streetLat, event.streetLng)
+    if (!point) return []
+    const tone = eventTone(event.accent)
     const when = formatEventWhen(event)
-    return point ? [{ id: event.id, title: event.title, point, ...(when ? { when } : {}) }] : []
+    return [{ id: event.id, title: event.title, point, color: tone.dot, when, line: tone.line }]
   })
+  const loose = visible.filter((event) => !readSchemePoint(event.streetLat, event.streetLng))
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-4xl text-pine">Схема посёлка</h1>
-        <Link to="/events/new" className="inline-flex min-h-14 items-center rounded-full bg-pine px-5 font-medium text-milk">
-          Добавить своё
-        </Link>
-      </div>
+    <div className="space-y-4">
+      <h1 className="text-4xl text-pine">Карта событий</h1>
       {message ? <Notice tone="bad">{message}</Notice> : null}
-      <SchemeBoard events={placed} />
-      {visible.length > placed.length ? (
+      <SchemeBoard
+        events={placed}
+        onSelect={(id) => {
+          setActiveId(id)
+          document.getElementById(`map-event-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+        }}
+      />
+      {placed.length > 0 ? (
+        <ul className="space-y-1.5">
+          {placed.map((event) => (
+            <li key={event.id} id={`map-event-${event.id}`}>
+              <Link
+                to={`/events/${event.id}`}
+                data-haptic
+                className={`flex min-h-9 items-center gap-2 rounded-full border bg-white/[0.04] px-3 py-1 text-sm backdrop-blur ${activeId === event.id ? "ring-1 ring-white/50" : ""}`}
+                style={{ borderColor: event.line }}
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full border border-white/70" style={{ background: event.color }} />
+                <span className="min-w-0 truncate font-medium">{event.title}</span>
+                {event.when ? <span className="shrink-0 text-muted">{event.when}</span> : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {loose.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
-          {visible
-            .filter((event) => !readSchemePoint(event.streetLat, event.streetLng))
-            .map((event) => (
-              <li key={event.id}>
-                <Link to={`/events/${event.id}`} className="event-glass inline-flex rounded-full px-3 py-2 text-ink">
-                  {event.title}
-                </Link>
-              </li>
-            ))}
+          {loose.map((event) => (
+            <li key={event.id}>
+              <Link to={`/events/${event.id}`} data-haptic className="text-sm text-spruce">
+                {event.title}
+              </Link>
+            </li>
+          ))}
         </ul>
       ) : null}
     </div>

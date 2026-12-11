@@ -1,11 +1,30 @@
 import { Link } from "react-router-dom"
 import type { EventCard } from "../../domain/models"
-import { formatEventWhen } from "../../lib/time"
+import { eventTone } from "../../lib/eventTone"
+import { formatCivilDate, formatEventWhen } from "../../lib/time"
 
-export const EventCardView = ({ event }: { event: EventCard }) => {
+export const EventCardView = ({ event, home = false }: { event: EventCard; home?: boolean }) => {
+  if (home) {
+    const tone = eventTone(event.accent)
+    const date = event.dateIsConfirmed && event.eventDate ? formatCivilDate(event.eventDate) : ""
+    const time = event.eventTime ? `${event.eventTime.slice(0, 5)} Иркутск` : ""
+    return (
+      <Link
+        to={`/events/${event.id}`}
+        data-haptic
+        className="event-glass block min-w-0 p-5"
+        style={{ borderColor: tone.line, background: tone.wash }}
+      >
+        <h3 className="min-w-0 text-xl text-ink">{event.title}</h3>
+        {date ? <p className="mt-2">{date}</p> : null}
+        {time ? <p>{time}</p> : null}
+      </Link>
+    )
+  }
   const place = event.locationText || event.streetName
+  const tone = eventTone(event.accent)
   return (
-    <article className="event-glass flex h-full w-full min-w-0 flex-col p-5">
+    <article className="event-glass flex h-full w-full min-w-0 flex-col p-5" style={{ borderColor: tone.line, background: tone.wash }}>
       {event.coverUrl ? (
         <img src={event.coverUrl} alt="" className="mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
       ) : null}

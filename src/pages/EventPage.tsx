@@ -32,7 +32,7 @@ export const EventPage = () => {
   const [pending, setPending] = useState(false)
   const [guestAccess, setGuestAccess] = useState<GuestAccess | null>(null)
   const [guestGoing, setGuestGoing] = useState(false)
-  const [signupStep, setSignupStep] = useState<null | "choice" | "daria">(null)
+  const [signupStep, setSignupStep] = useState<null | "choice" | "daria" | "signed">(null)
   usePageTitle(event?.title ?? "Событие")
 
   const reload = async () => {
@@ -111,16 +111,17 @@ export const EventPage = () => {
 
   const handleGuestAnyway = async () => {
     if (!event) return
-    setSignupStep(null)
     setPending(true)
     const result = await rsvpAsGuest(event.id)
     setPending(false)
     if (!result.ok) {
+      setSignupStep(null)
       setMessage("Запись не сохранилась.")
       return
     }
     setGuestGoing(true)
     setMessage("Вы записаны.")
+    setSignupStep("signed")
     void reload()
   }
 
@@ -334,11 +335,13 @@ export const EventPage = () => {
           </div>
         </div>
       </Modal>
-      <Modal title="Свяжитесь с Дарьей" open={signupStep === "daria"} onClose={() => setSignupStep(null)}>
+      <Modal title="Свяжитесь с Дарьей" open={signupStep === "daria" || signupStep === "signed"} onClose={() => setSignupStep(null)}>
         <div className="space-y-4 text-lg leading-snug">
           <p>Оставьте свой контакт, она внесёт вас в список.</p>
           <a href="tel:+79526148383" className="sage-pill w-full justify-center text-xl" aria-label="Позвонить Дарье, 8 952 614-83-83">8 952 614-83-83</a>
-          <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setSignupStep("choice")}>Назад</button>
+          {signupStep === "daria" ? (
+            <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setSignupStep("choice")}>Назад</button>
+          ) : null}
         </div>
       </Modal>
     </article>

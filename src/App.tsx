@@ -10,6 +10,7 @@ import { EventsPage } from "./pages/EventsPage"
 import { HomePage } from "./pages/HomePage"
 import { ListingFormPage } from "./pages/ListingFormPage"
 import { MarketPage } from "./pages/MarketPage"
+import { NeighborPage } from "./pages/NeighborPage"
 import { MeetPage, NeighborsPage } from "./pages/NeighborsPage"
 import { NotificationsPage } from "./pages/NotificationsPage"
 import { ThanksPage } from "./pages/ThanksPage"
@@ -31,6 +32,7 @@ export const App = () => (
                   <Route path="/" element={<HomePage />} />
                   <Route path="/map" element={<MapPage />} />
                   <Route path="/neighbors" element={<NeighborsPage />} />
+                  <Route path="/neighbors/:id" element={<NeighborPage />} />
                   <Route path="/meet" element={<MeetPage />} />
                   <Route path="/events" element={<EventsPage />} />
                   <Route path="/events/new" element={<EventFormPage />} />

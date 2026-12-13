@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { SchemeBoard } from "../components/map/SchemeBoard"
 import { Notice } from "../components/ui/Notice"
 import type { EventCard } from "../domain/models"
@@ -15,6 +15,7 @@ export const MapPage = () => {
   usePageTitle("Карта событий")
   const { settings } = useSettings()
   const { profile } = useAuth()
+  const navigate = useNavigate()
   const [events, setEvents] = useState<EventCard[]>([])
   const [message, setMessage] = useState("")
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -55,7 +56,7 @@ export const MapPage = () => {
         events={placed}
         onSelect={(id) => {
           setActiveId(id)
-          document.getElementById(`map-event-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+          navigate(`/events/${id}`)
         }}
       />
       {placed.length > 0 ? (
@@ -65,12 +66,14 @@ export const MapPage = () => {
               <Link
                 to={`/events/${event.id}`}
                 data-haptic
-                className={`plaque flex min-h-14 min-w-0 items-center gap-3 px-4 py-3 text-lg ${activeId === event.id ? "ring-1 ring-white/50" : ""}`}
+                className={`plaque flex min-h-14 min-w-0 flex-col items-stretch gap-1 px-4 py-3 text-lg ${activeId === event.id ? "ring-1 ring-white/50" : ""}`}
                 style={{ borderColor: event.line }}
               >
-                <span className="h-2 w-2 shrink-0 rounded-full border border-white/70" style={{ background: event.color }} />
-                <span className="min-w-0 truncate font-medium">{event.title}</span>
-                {event.when ? <span className="shrink-0 text-muted">{event.when}</span> : null}
+                <span className="flex min-w-0 items-start gap-3">
+                  <span className="mt-2 h-2 w-2 shrink-0 rounded-full border border-white/70" style={{ background: event.color }} />
+                  <span className="min-w-0 flex-1 whitespace-normal break-words font-medium">{event.title}</span>
+                </span>
+                {event.when ? <span className="min-w-0 break-words pl-5 text-base text-ink">{event.when}</span> : null}
               </Link>
             </li>
           ))}

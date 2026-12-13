@@ -212,35 +212,54 @@ export const saveMyProfile = async (profileId: string, draft: ProfileDraft): Pro
   return ok(null)
 }
 
+const neighborColumns =
+  "id, display_name, avatar_url, street_id, street_name, about, occupation, skills, interests, services, free_time, how_helpful, contact_methods, open_to_chat, approximate_map_lat, approximate_map_lng, search_text"
+
+const mapNeighbor = (row: Record<string, unknown>): PublicNeighbor => ({
+  id: row.id as string,
+  displayName: (row.display_name as string) || "Сосед",
+  avatarUrl: (row.avatar_url as string | null) ?? null,
+  streetId: (row.street_id as string | null) ?? null,
+  streetName: (row.street_name as string | null) ?? null,
+  about: (row.about as string) ?? "",
+  occupation: (row.occupation as string) ?? "",
+  skills: (row.skills as string[] | null) ?? [],
+  interests: (row.interests as string[] | null) ?? [],
+  services: (row.services as string) ?? "",
+  freeTime: (row.free_time as string) ?? "",
+  howHelpful: (row.how_helpful as string) ?? "",
+  contactMethods: (row.contact_methods as string) ?? "",
+  openToChat: Boolean(row.open_to_chat),
+  approximateMapLat: (row.approximate_map_lat as number | null) ?? null,
+  approximateMapLng: (row.approximate_map_lng as number | null) ?? null,
+  searchText: (row.search_text as string) ?? ""
+})
+
+const missingRpc = (error: { message?: string; code?: string } | null) =>
+  Boolean(
+    error &&
+      (error.code === "PGRST202" ||
+        error.code === "unknown_function" ||
+        /schema cache|could not find the function|unknown_function|не найдена/i.test(`${error.code ?? ""} ${error.message ?? ""}`))
+  )
+
 export const loadNeighbors = async (): Promise<Result<PublicNeighbor[]>> => {
   if (!supabase) return ok([])
-  const { data, error } = await supabase
-    .from("public_profiles")
-    .select(
-      "id, display_name, avatar_url, street_id, street_name, about, occupation, skills, interests, services, free_time, how_helpful, contact_methods, open_to_chat, approximate_map_lat, approximate_map_lng, search_text"
-    )
-    .limit(500)
+  const { data, error } = await supabase.from("public_profiles").select(neighborColumns).limit(500)
   if (error) return fromSupabaseError(error)
-  const neighbors = (data ?? []).map((row) => ({
-    id: row.id as string,
-    displayName: row.display_name as string,
-    avatarUrl: (row.avatar_url as string | null) ?? null,
-    streetId: (row.street_id as string | null) ?? null,
-    streetName: (row.street_name as string | null) ?? null,
-    about: (row.about as string) ?? "",
-    occupation: (row.occupation as string) ?? "",
-    skills: (row.skills as string[] | null) ?? [],
-    interests: (row.interests as string[] | null) ?? [],
-    services: (row.services as string) ?? "",
-    freeTime: (row.free_time as string) ?? "",
-    howHelpful: (row.how_helpful as string) ?? "",
-    contactMethods: (row.contact_methods as string) ?? "",
-    openToChat: Boolean(row.open_to_chat),
-    approximateMapLat: (row.approximate_map_lat as number | null) ?? null,
-    approximateMapLng: (row.approximate_map_lng as number | null) ?? null,
-    searchText: (row.search_text as string) ?? ""
-  }))
-  return ok(neighbors)
+  return ok((data ?? []).map((row) => mapNeighbor(row as Record<string, unknown>)))
+}
+
+export const loadNeighbor = async (id: string): Promise<Result<PublicNeighbor | null>> => {
+  if (!supabase || !id) return ok(null)
+  const published = await supabase.from("public_profiles").select(neighborColumns).eq("id", id).maybeSingle()
+  if (published.error) return fail("error", "Карточка не открылась.")
+  if (published.data) return ok(mapNeighbor(published.data as Record<string, unknown>))
+  const rpc = await supabase.rpc("profile_card", { target: id })
+  if (rpc.error) return missingRpc(rpc.error) ? ok(null) : fail("error", "Карточка не открылась.")
+  const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data
+  if (!row) return ok(null)
+  return ok(mapNeighbor(row as Record<string, unknown>))
 }
 
 export const deleteMyData = async (): Promise<Result<null>> => {

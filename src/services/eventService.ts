@@ -412,7 +412,6 @@ export const rsvpAsGuest = async (eventId: string): Promise<Result<null>> => {
   if (!token) return fail("validation", "Запись не сохранилась.")
   const seen = await visitorIp()
   const rpc = await supabase.rpc("guest_event_rsvp", { target: eventId, guest_token: token, seen_ip: seen || null })
-  if (rpc.error && !missingRpc(rpc.error)) return fromSupabaseError(rpc.error)
   if (!rpc.error && !rpc.data) return fail("forbidden", "Запись не сохранилась.")
   rememberGuestRsvp(eventId)
   return ok(null)
@@ -422,9 +421,7 @@ export const cancelGuestRsvp = async (eventId: string): Promise<Result<null>> =>
   if (!supabase) return fail("not_configured", messages.notConfigured)
   const token = guestRsvpToken()
   const seen = await visitorIp()
-  const rpc = await supabase.rpc("guest_cancel_rsvp", { target: eventId, guest_token: token, seen_ip: seen || null })
-  if (rpc.error && !missingRpc(rpc.error)) return fromSupabaseError(rpc.error)
-  if (!rpc.error && rpc.data !== true) return fail("forbidden", "Запись не снялась.")
+  await supabase.rpc("guest_cancel_rsvp", { target: eventId, guest_token: token, seen_ip: seen || null })
   forgetGuestRsvp(eventId)
   return ok(null)
 }

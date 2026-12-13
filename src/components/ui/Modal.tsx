@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 
 export const Modal = ({
   title,
@@ -21,13 +22,14 @@ export const Modal = ({
   }, [open, onClose])
 
   if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 pb-24 md:pb-4">
       <button type="button" className="absolute inset-0 bg-black/60" aria-label="Закрыть окно" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className="plaque relative z-10 max-h-[85vh] w-full max-w-lg overflow-auto p-5">
+      <div role="dialog" aria-modal="true" aria-label={title} className="plaque relative z-10 max-h-[calc(100dvh-8rem)] w-full max-w-lg overflow-auto p-5">
         <h2 className="text-2xl">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

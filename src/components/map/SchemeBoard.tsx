@@ -120,7 +120,7 @@ export const SchemeBoard = ({
     <div className={className}>
       <div
         ref={frameRef}
-        className={`relative overflow-hidden rounded-[22px] border border-white/20 touch-none ${onPick ? "cursor-crosshair" : "cursor-grab"}`}
+        className={`relative overflow-hidden rounded-[22px] border border-[rgba(214,236,230,0.28)] bg-[rgba(7,30,36,0.55)] touch-none ${onPick ? "cursor-crosshair" : "cursor-grab"}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

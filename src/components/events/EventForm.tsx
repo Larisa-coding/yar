@@ -65,7 +65,7 @@ export const EventForm = ({
       <Field label="Где" error={errors.locationText}>
         <TextInput value={draft.locationText} maxLength={160} onChange={(event) => onChange({ locationText: event.target.value })} />
       </Field>
-      <div className="date-time-row grid min-w-0 grid-cols-2 gap-3">
+      <div className="date-time-row grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Дата" error={errors.eventDate}>
           <TextInput type="date" value={draft.eventDate} onChange={(event) => onChange({ eventDate: event.target.value })} />
         </Field>

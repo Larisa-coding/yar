@@ -113,7 +113,22 @@ export const SchemeBoard = ({
     const current = drag.current
     if (current?.id === event.pointerId) drag.current = null
     if (!current || current.id !== event.pointerId || current.moved || pinch.current) return
-    placeAt(event.clientX, event.clientY)
+    if (onPick) {
+      placeAt(event.clientX, event.clientY)
+      return
+    }
+    const image = imageRef.current
+    if (!onSelect || !image) return
+    const rect = image.getBoundingClientRect()
+    if (rect.width < 2 || rect.height < 2) return
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
+    let best: { id: string; distance: number } | null = null
+    for (const item of events) {
+      const distance = Math.hypot(item.point.x - x, item.point.y - y)
+      if (!best || distance < best.distance) best = { id: item.id, distance }
+    }
+    if (best && best.distance <= 0.08) onSelect(best.id)
   }
 
   return (
@@ -142,19 +157,17 @@ export const SchemeBoard = ({
               <button
                 key={event.id}
                 type="button"
-                className="absolute z-10 h-7 w-7 -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${event.point.x * 100}%`, top: `${event.point.y * 100}%` }}
+                data-event-id={event.id}
+                tabIndex={onSelect ? 0 : -1}
+                className="pointer-events-none absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80"
+                style={{ left: `${event.point.x * 100}%`, top: `${event.point.y * 100}%`, background: event.color ?? "rgba(176, 198, 176, 0.9)" }}
                 aria-label={event.title}
-                onClick={(click) => {
-                  click.stopPropagation()
-                  onSelect?.(event.id)
+                onKeyDown={(key) => {
+                  if (!onSelect || (key.key !== "Enter" && key.key !== " ")) return
+                  key.preventDefault()
+                  onSelect(event.id)
                 }}
-              >
-                <span
-                  className="pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80"
-                  style={{ background: event.color ?? "rgba(176, 198, 176, 0.9)" }}
-                />
-              </button>
+              />
             ))}
             {pin ? (
               <span

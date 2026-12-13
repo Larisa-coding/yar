@@ -83,7 +83,7 @@ export const EventForm = ({
           onChange={(event) => onChange({ contactPhone: event.target.value })}
         />
       </Field>
-      <div className="date-time-row grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="date-time-row min-w-0 gap-3">
         <Field label="Дата" error={errors.eventDate}>
           <TextInput type="date" value={draft.eventDate} onChange={(event) => onChange({ eventDate: event.target.value })} />
         </Field>

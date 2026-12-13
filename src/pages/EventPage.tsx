@@ -309,7 +309,19 @@ export const EventPage = () => {
         {attendees.length === 0 ? <p className="mt-2">Пока никто не записался.</p> : null}
         <ul className="mt-3 space-y-2">
           {attendees.map((person) => (
-            <li key={person.participantId} className="font-medium">{person.displayName}</li>
+            <li key={person.participantId}>
+              {person.userId ? (
+                <Link
+                  to={`/neighbors/${person.userId}`}
+                  state={{ displayName: person.displayName }}
+                  className="font-medium text-ink underline decoration-white/40 underline-offset-4"
+                >
+                  {person.displayName}
+                </Link>
+              ) : (
+                <span className="font-medium">{person.displayName}</span>
+              )}
+            </li>
           ))}
         </ul>
       </section>

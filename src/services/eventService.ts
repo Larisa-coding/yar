@@ -6,10 +6,10 @@ import { supabase } from "../lib/supabase"
 import { firstError, validateEventDraft } from "../lib/validators"
 
 const cardColumns =
-  "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, status, created_at, updated_at, going_count, interested_count"
+  "id, author_id, author_name, author_street_label, title, description, category, street_id, street_name, street_lat, street_lng, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, status, created_at, updated_at, going_count, interested_count, contact_phone"
 
 const ownColumns =
-  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, place_lat, place_lng, status, created_at, updated_at"
+  "id, author_id, author_display_name, author_street_label, title, description, category, street_id, location_text, event_date, event_time, date_is_confirmed, capacity, price, cover_url, place_lat, place_lng, status, created_at, updated_at, contact_phone"
 
 type CardRow = {
   id: string
@@ -36,6 +36,7 @@ type CardRow = {
   updated_at: string
   going_count: number
   interested_count: number
+  contact_phone?: string | null
 }
 
 const mapCard = (row: CardRow, note: string | null = null): EventCard => ({
@@ -63,7 +64,8 @@ const mapCard = (row: CardRow, note: string | null = null): EventCard => ({
   updatedAt: row.updated_at,
   goingCount: row.going_count,
   interestedCount: row.interested_count,
-  moderationNote: note
+  moderationNote: note,
+  contactPhone: row.contact_phone?.trim() ?? ""
 })
 
 const mapOwn = (row: {
@@ -88,6 +90,7 @@ const mapOwn = (row: {
   status: EventStatus
   created_at: string
   updated_at: string
+  contact_phone?: string | null
 }): EventCard =>
   mapCard({
     ...row,
@@ -116,7 +119,7 @@ const selectEvents = async (
 ) => {
   let columns = `${feedColumns}, accent`
   let result = await run(columns)
-  for (const name of ["price", "accent"]) {
+  for (const name of ["price", "accent", "contact_phone"]) {
     if (!columnMissing(result.error, name)) continue
     columns = withoutColumn(columns, name)
     result = await run(columns)
@@ -126,7 +129,7 @@ const selectEvents = async (
 
 const withoutMissingColumns = <T extends Record<string, unknown>>(body: T, error: { message?: string } | null) => {
   const next = { ...body }
-  for (const name of ["price", "accent"] as const) {
+  for (const name of ["price", "accent", "contact_phone"] as const) {
     if (columnMissing(error, name)) delete next[name]
   }
   return next
@@ -212,8 +215,9 @@ export const getEvent = async (id: string): Promise<Result<EventCard | null>> =>
   await sweepElapsed()
   let columns = cardColumns
   let cardResult = await supabase.from("event_cards").select(columns).eq("id", id).maybeSingle()
-  if (cardResult.error && columnMissing(cardResult.error, "price")) {
-    columns = withoutColumn(columns, "price")
+  for (const name of ["price", "contact_phone"]) {
+    if (!cardResult.error || !columnMissing(cardResult.error, name)) continue
+    columns = withoutColumn(columns, name)
     cardResult = await supabase.from("event_cards").select(columns).eq("id", id).maybeSingle()
   }
   if (cardResult.error) return fromSupabaseError(cardResult.error)
@@ -227,8 +231,9 @@ export const getEvent = async (id: string): Promise<Result<EventCard | null>> =>
 
   let ownColumnsForRead = ownColumns
   let own = await supabase.from("events").select(ownColumnsForRead).eq("id", id).maybeSingle()
-  if (own.error && columnMissing(own.error, "price")) {
-    ownColumnsForRead = withoutColumn(ownColumnsForRead, "price")
+  for (const name of ["price", "contact_phone"]) {
+    if (!own.error || !columnMissing(own.error, name)) continue
+    ownColumnsForRead = withoutColumn(ownColumnsForRead, name)
     own = await supabase.from("events").select(ownColumnsForRead).eq("id", id).maybeSingle()
   }
   if (own.error) return fromSupabaseError(own.error)
@@ -256,7 +261,8 @@ const payloadFromDraft = (draft: EventDraft, authorId: string, coverUrl: string 
   cover_url: coverUrl,
   place_lat: draft.placeLat,
   place_lng: draft.placeLng,
-  accent: draft.accent || "plaster"
+  accent: draft.accent || "plaster",
+  contact_phone: draft.contactPhone.trim() || null
 })
 
 export const createEvent = async (
@@ -265,7 +271,7 @@ export const createEvent = async (
   coverUrl: string | null
 ): Promise<Result<{ id: string; status: EventStatus }>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
-  const message = firstError(validateEventDraft(draft))
+  const message = firstError(validateEventDraft(draft, !authorId))
   if (message) return fail("validation", message)
   const row = {
     ...payloadFromDraft(draft, authorId ?? "", coverUrl),
@@ -280,7 +286,7 @@ export const createEvent = async (
     if (columnMissing(inserted.error, "price") && draft.price.trim()) {
       return fail("validation", "Стоимость не записалась, событие не опубликовано.")
     }
-    if (!columnMissing(inserted.error, "accent") && !columnMissing(inserted.error, "price")) break
+    if (!["accent", "price", "contact_phone"].some((name) => columnMissing(inserted.error, name))) break
     body = withoutMissingColumns(body, inserted.error)
     inserted = await supabase.from("events").insert(body).select("id, status").single()
   }
@@ -289,7 +295,11 @@ export const createEvent = async (
   }
   const { data, error } = inserted
   if (error || !data) return fromSupabaseError(error ?? { message: "empty" })
-  return ok({ id: data.id as string, status: data.status as EventStatus })
+  return ok({
+    id: data.id as string,
+    status: data.status as EventStatus,
+    phoneSaved: !draft.contactPhone.trim() || Boolean(body.contact_phone)
+  })
 }
 
 export const updateEvent = async (
@@ -307,7 +317,7 @@ export const updateEvent = async (
     if (columnMissing(error, "price") && draft.price.trim()) {
       return fail("validation", "Стоимость не записалась, изменения не сохранены.")
     }
-    if (!columnMissing(error, "accent") && !columnMissing(error, "price")) break
+    if (!["accent", "price", "contact_phone"].some((name) => columnMissing(error, name))) break
     patch = withoutMissingColumns(patch, error)
     const retry = await supabase.from("events").update(patch).eq("id", id)
     error = retry.error

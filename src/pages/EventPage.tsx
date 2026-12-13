@@ -9,7 +9,8 @@ import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, rememberGuestEvent } from "../lib/guestEvents"
+import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, rememberGuestEvent } from "../lib/guestEvents"
+import { phoneTel } from "../lib/phone"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
@@ -232,6 +233,7 @@ export const EventPage = () => {
       signedAt: ""
     })
   }
+  const contactPhone = event.contactPhone || readEventPhone(event.id)
   if (!profile && guestGoing && !attendees.some((person) => person.userId === "")) {
     attendees.push({
       participantId: `guest-${event.id}`,
@@ -249,6 +251,14 @@ export const EventPage = () => {
       {formatEventWhen(event) ? <p className="text-xl">{formatEventWhen(event)}</p> : null}
       {formatRubles(event.price) ? <p className="text-xl">{formatRubles(event.price)}</p> : null}
       {event.locationText ? <p>{event.locationText}</p> : null}
+      {contactPhone ? (
+        <p className="space-y-2">
+          <span className="block text-lg">Телефон для связи</span>
+          <a href={phoneTel(contactPhone)} className="sage-pill" aria-label={`Позвонить, ${contactPhone}`}>
+            {contactPhone}
+          </a>
+        </p>
+      ) : null}
       {readSchemePoint(event.streetLat, event.streetLng) ? (
         <SchemeBoard
           events={[

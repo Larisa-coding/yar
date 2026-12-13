@@ -40,7 +40,7 @@ export const EventCardView = ({ event, home = false }: { event: EventCard; home?
       <p className="mt-3">{event.authorName}</p>
       <Link
         to={`/events/${event.id}`}
-        className="mt-5 inline-flex min-h-14 w-full items-center justify-center rounded-full border border-pine/40 px-4 font-medium"
+        className="sage-pill mt-5 w-full"
       >
         Подробнее
       </Link>

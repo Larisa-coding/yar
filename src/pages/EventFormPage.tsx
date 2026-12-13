@@ -6,7 +6,7 @@ import type { EventDraft } from "../domain/models"
 import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { validateEventDraft, type FieldErrors } from "../lib/validators"
-import { rememberGuestEvent } from "../lib/guestEvents"
+import { rememberEventPhone, rememberGuestEvent } from "../lib/guestEvents"
 import { createEvent, getEvent, updateEvent } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
 
@@ -14,7 +14,9 @@ export const EventFormPage = () => {
   const { id } = useParams()
   const [search] = useSearchParams()
   const navigate = useNavigate()
-  const { profile, loading, signedIn, profileError } = useAuth()
+  const { profile, privateProfile, loading, signedIn, profileError } = useAuth()
+  const profilePhone = privateProfile?.phone.trim() ?? ""
+  const phoneRequired = !profile || !profilePhone
   const helpRequest = search.get("help") === "1"
   const [draft, setDraft] = useState<EventDraft>(emptyEventDraft(helpRequest ? "help" : (search.get("category") ?? "")))
   const helpForm = helpRequest || draft.category === "help"
@@ -58,13 +60,18 @@ export const EventFormPage = () => {
         streetId: event.streetId ?? "",
         placeLat: event.streetLat,
         placeLng: event.streetLng,
-        accent: event.accent || "plaster"
+        accent: event.accent || "plaster",
+        contactPhone: event.contactPhone
       })
     })
   }, [id])
 
   const handleSubmit = async () => {
-    const nextErrors = validateEventDraft(draft)
+    const readyDraft = {
+      ...draft,
+      contactPhone: draft.contactPhone.trim() || profilePhone
+    }
+    const nextErrors = validateEventDraft(readyDraft, phoneRequired)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       setNotice("Проверьте поля, событие не отправлено.")
@@ -98,7 +105,7 @@ export const EventFormPage = () => {
     setPending(true)
     const coverUrl = existingCover
     const ready = {
-      ...draft,
+      ...readyDraft,
       authorName: draft.authorName.trim() || profile?.displayName || "Сосед",
       authorStreet: draft.authorStreet.trim() || "посёлок"
     }
@@ -110,6 +117,7 @@ export const EventFormPage = () => {
         return
       }
       const updated = await updateEvent(id, ready, profile.id, coverUrl)
+      if (updated.ok && ready.contactPhone.trim()) rememberEventPhone(id, ready.contactPhone)
       setPending(false)
       setNotice(updated.ok ? "Изменения записаны. Если событие уже было опубликовано, соседей предупредим о дате и месте." : updated.message)
       setTone(updated.ok ? "ok" : "bad")
@@ -123,6 +131,7 @@ export const EventFormPage = () => {
       return
     }
     if (!profile) rememberGuestEvent(created.data.id)
+    if (ready.contactPhone.trim()) rememberEventPhone(created.data.id, ready.contactPhone)
     setTone("ok")
     setNotice(created.data.status === "published" ? "Событие опубликовано. Оно уже в списке, в календаре и на карте." : `Событие записано со статусом «${created.data.status}».`)
     navigate(`/events/${created.data.id}`)
@@ -144,6 +153,7 @@ export const EventFormPage = () => {
         noticeTone={tone}
         pending={pending}
         showBrief={!helpForm}
+        phoneRequired={phoneRequired}
         onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         onSubmit={() => void handleSubmit()}
       />

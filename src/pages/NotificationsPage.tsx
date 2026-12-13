@@ -64,8 +64,8 @@ export const NotificationsPage = () => {
       {profile ? (
         <section className="space-y-3">
           <h2 className="text-2xl font-medium">Чаты</h2>
-          {chatNote ? <p className="glass-card p-4 text-sm">{chatNote}</p> : null}
-          {!chatNote && threads.length === 0 ? <p className="glass-card p-4 text-sm">Диалогов пока нет. Написать можно с карточки соседа.</p> : null}
+          {chatNote ? <p className="glass-card p-4 text-lg">{chatNote}</p> : null}
+          {!chatNote && threads.length === 0 ? <p className="glass-card p-4 text-lg">Диалогов пока нет. Написать можно с карточки соседа.</p> : null}
           <ul className="space-y-2">
             {threads.map((thread) => (
               <li key={thread.id}>

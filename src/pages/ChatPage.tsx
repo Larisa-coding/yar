@@ -47,8 +47,8 @@ export const ChatPage = () => {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-4xl text-pine">{name}</h1>
-      <p className="text-sm text-muted">Личная переписка на сайте. Общей ленты здесь нет.</p>
-      <Link to="/notifications" className="text-sm font-medium text-spruce">Все чаты</Link>
+      <p className="text-lg text-ink/80">Личная переписка на сайте. Общей ленты здесь нет.</p>
+      <Link to="/notifications" className="text-lg font-medium text-spruce">Все чаты</Link>
       {notice ? <Notice>{notice}</Notice> : null}
       {!profile ? <Notice>Чтобы написать соседу, войдите. <Link to="/auth" className="font-medium">Войти</Link></Notice> : null}
       <ul className="space-y-2">

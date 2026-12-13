@@ -50,6 +50,7 @@ export const MapPage = () => {
     <div className="space-y-4">
       <h1 className="text-4xl text-pine">Карта событий</h1>
       {message ? <Notice tone="bad">{message}</Notice> : null}
+      <div className="plaque min-w-0 space-y-4 p-4 md:p-7">
       <SchemeBoard
         events={placed}
         onSelect={(id) => {
@@ -86,6 +87,7 @@ export const MapPage = () => {
           ))}
         </ul>
       ) : null}
+      </div>
     </div>
   )
 }

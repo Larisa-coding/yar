@@ -82,19 +82,19 @@ export const MarketPage = () => {
             onClick={() => setSearch(active === kind.id ? {} : { kind: kind.id })}
           >
             <span className="block text-xl font-medium">{kind.title}</span>
-            <span className="mt-1 block text-sm text-muted">{kind.text}</span>
+            <span className="mt-1 block text-lg text-ink/80">{kind.text}</span>
           </button>
         ))}
       </div>
-      <input className="min-h-14 w-full rounded-xl border border-white/30 bg-[rgba(16,40,46,0.38)] px-4 backdrop-blur-md" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
+      <input className="box-border block h-14 w-full min-w-0 max-w-full rounded-2xl border border-white/35 bg-[rgba(7,30,36,0.62)] px-4 text-lg text-ink outline-none backdrop-blur-md" placeholder="Поиск" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск объявлений" />
       {message ? <Notice>{message}</Notice> : null}
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-2xl font-medium">{group.title}</h2>
-            <Link to={`/market/new?kind=${group.id}`} className="text-sm font-medium text-spruce">Добавить</Link>
+            <Link to={`/market/new?kind=${group.id}`} className="sage-pill">Добавить</Link>
           </div>
-          {group.items.length === 0 ? <p className="glass-card p-4 text-sm">Пока пусто.</p> : null}
+          {group.items.length === 0 ? <p className="glass-card p-4 text-lg">Пока пусто.</p> : null}
           <div className="grid gap-4 md:grid-cols-2">
         {group.items.map((item) => (
           <article key={item.id} className="glass-card p-5">

@@ -100,7 +100,7 @@ export const FavoritesPage = () => {
       {message ? <Notice>{message}</Notice> : null}
       <section className="space-y-3" aria-label="Сохранённые события">
         <h2 className="text-lg font-medium">События</h2>
-        {eventMarks.length === 0 ? <p className="glass-card p-4 text-sm">Сохранённых событий нет.</p> : null}
+        {eventMarks.length === 0 ? <p className="glass-card p-4 text-lg">Сохранённых событий нет.</p> : null}
         <ul className="space-y-3">
           {eventMarks.map((mark) => {
             const event = events.find((item) => item.id === mark.targetId)
@@ -113,9 +113,9 @@ export const FavoritesPage = () => {
                   {event ? (
                     <>
                       <Link to={`/events/${event.id}`} className="mt-2 block text-xl font-medium text-ink">{event.title}</Link>
-                      {when ? <p className="mt-2 text-sm"><span className="text-muted">Когда. </span>{when}</p> : null}
-                      {event.price !== null ? <p className="mt-1 text-sm">{formatRubles(event.price)}</p> : null}
-                      {place ? <p className="mt-1 text-sm"><span className="text-muted">Где. </span>{place}</p> : null}
+                      {when ? <p className="mt-2 text-lg"><span className="text-muted">Когда. </span>{when}</p> : null}
+                      {event.price !== null ? <p className="mt-1 text-lg">{formatRubles(event.price)}</p> : null}
+                      {place ? <p className="mt-1 text-lg"><span className="text-muted">Где. </span>{place}</p> : null}
                     </>
                   ) : (
                     <p className="mt-2">Этой записи уже нет.</p>
@@ -128,7 +128,7 @@ export const FavoritesPage = () => {
       </section>
       <section className="space-y-3" aria-label="Сохранённые объявления">
         <h2 className="text-lg font-medium">Объявления</h2>
-        {listingMarks.length === 0 ? <p className="glass-card p-4 text-sm">Сохранённых объявлений нет.</p> : null}
+        {listingMarks.length === 0 ? <p className="glass-card p-4 text-lg">Сохранённых объявлений нет.</p> : null}
         <ul className="space-y-3">
           {listingMarks.map((mark) => {
             const item = listings.find((entry) => entry.id === mark.targetId)
@@ -139,8 +139,8 @@ export const FavoritesPage = () => {
                   {item ? (
                     <>
                       <p className="mt-2 text-xl font-medium">{item.title}</p>
-                      {item.price !== null ? <p className="mt-2 text-sm"><span className="text-muted">Цена. </span>{item.price} ₽</p> : null}
-                      {item.authorName ? <p className="mt-1 text-sm"><span className="text-muted">Кто. </span>{item.authorName}</p> : null}
+                      {item.price !== null ? <p className="mt-2 text-lg"><span className="text-muted">Цена. </span>{item.price} ₽</p> : null}
+                      {item.authorName ? <p className="mt-1 text-lg"><span className="text-muted">Кто. </span>{item.authorName}</p> : null}
                     </>
                   ) : (
                     <p className="mt-2">Этого объявления уже нет в ленте.</p>

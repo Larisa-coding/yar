@@ -2,7 +2,7 @@ import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttr
 import { cn } from "../../lib/cn"
 
 export const controlClass =
-  "box-border block h-14 w-full min-w-0 max-w-full rounded-2xl border border-white/30 bg-[rgba(16,40,46,0.38)] px-4 text-base leading-normal text-ink outline-none backdrop-blur-md focus-visible:border-pine"
+  "box-border block h-14 w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-white/30 bg-[rgba(16,40,46,0.38)] px-4 text-lg leading-normal text-ink outline-none backdrop-blur-md focus-visible:border-pine"
 
 type FieldProps = {
   label: string

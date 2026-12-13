@@ -4,6 +4,7 @@ import { SchemeBoard } from "../components/map/SchemeBoard"
 import { eventTone } from "../lib/eventTone"
 import { readSchemePoint } from "../lib/schemePoint"
 import { Button } from "../components/ui/Button"
+import { Modal } from "../components/ui/Modal"
 import { FileField } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
@@ -31,6 +32,7 @@ export const EventPage = () => {
   const [pending, setPending] = useState(false)
   const [guestAccess, setGuestAccess] = useState<GuestAccess | null>(null)
   const [guestGoing, setGuestGoing] = useState(false)
+  const [signupStep, setSignupStep] = useState<null | "choice" | "daria">(null)
   usePageTitle(event?.title ?? "Событие")
 
   const reload = async () => {
@@ -81,19 +83,45 @@ export const EventPage = () => {
   }, [event, profile])
 
   const handleResponse = async (next: RsvpStatus) => {
-    if (!event) return
+    if (!event || !profile) return
     if (event.status !== "published") {
       setMessage("Ответить можно только на опубликованное событие.")
       return
     }
     setPending(true)
-    const result = profile ? await respondToEvent(event.id, profile.id, next) : await rsvpAsGuest(event.id)
+    const result = await respondToEvent(event.id, profile.id, next)
     setPending(false)
     setMessage(result.ok ? "Ответ сохранён. Его можно поменять." : result.message)
-    if (result.ok) {
-      if (!profile) setGuestGoing(true)
-      void reload()
+    if (result.ok) void reload()
+  }
+
+  const handleComing = () => {
+    if (!event) return
+    if (event.status !== "published") {
+      setMessage("Ответить можно только на опубликованное событие.")
+      return
     }
+    if (profile) {
+      void handleResponse("going")
+      return
+    }
+    setMessage("")
+    setSignupStep("choice")
+  }
+
+  const handleGuestAnyway = async () => {
+    if (!event) return
+    setSignupStep(null)
+    setPending(true)
+    const result = await rsvpAsGuest(event.id)
+    setPending(false)
+    if (!result.ok) {
+      setMessage("Запись не сохранилась.")
+      return
+    }
+    setGuestGoing(true)
+    setMessage("Вы записаны.")
+    void reload()
   }
 
   const handleCancelSignup = async () => {
@@ -240,7 +268,7 @@ export const EventPage = () => {
           registered ? (
             <Button disabled={pending} onClick={() => void handleCancelSignup()}>Отменить запись</Button>
           ) : (
-            <Button disabled={pending} onClick={() => void handleResponse("going")}>Я приду</Button>
+            <Button disabled={pending} onClick={handleComing}>Я приду</Button>
           )
         ) : null}
         <Button
@@ -296,6 +324,23 @@ export const EventPage = () => {
         </div>
         {mine ? <FileField label="Добавить фото" accept="image/jpeg,image/png,image/webp" onFile={(file) => void handlePhoto(file)} /> : null}
       </section>
+      <Modal title="Запись" open={signupStep === "choice"} onClose={() => setSignupStep(null)}>
+        <div className="space-y-4 text-lg leading-snug">
+          <p>Записаться можно и так, но лучше зарегистрироваться.</p>
+          <div className="flex flex-col gap-2">
+            <button type="button" className="sage-pill w-full" onClick={() => setSignupStep("daria")}>Через почту</button>
+            <button type="button" className="sage-pill w-full" onClick={() => setSignupStep("daria")}>Через Яндекс ID</button>
+            <Button disabled={pending} onClick={() => void handleGuestAnyway()}>Записаться и так</Button>
+          </div>
+        </div>
+      </Modal>
+      <Modal title="Свяжитесь с Дарьей" open={signupStep === "daria"} onClose={() => setSignupStep(null)}>
+        <div className="space-y-4 text-lg leading-snug">
+          <p>Оставьте свой контакт, она внесёт вас в список.</p>
+          <a href="tel:+79526148383" className="sage-pill w-full justify-center text-xl" aria-label="Позвонить Дарье, 8 952 614-83-83">8 952 614-83-83</a>
+          <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setSignupStep("choice")}>Назад</button>
+        </div>
+      </Modal>
     </article>
   )
 }

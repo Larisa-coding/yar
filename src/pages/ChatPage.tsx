@@ -53,7 +53,7 @@ export const ChatPage = () => {
       {!profile ? <Notice>Чтобы написать соседу, войдите. <Link to="/auth" className="font-medium">Войти</Link></Notice> : null}
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item.id} className={`glass-card max-w-[85%] p-3 text-sm ${item.authorId === profile?.id ? "ml-auto" : ""}`}>
+          <li key={item.id} className={`plaque max-w-[85%] p-4 text-lg ${item.authorId === profile?.id ? "ml-auto" : ""}`}>
             {item.body}
           </li>
         ))}

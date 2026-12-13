@@ -85,7 +85,7 @@ export const CalendarDock = () => {
                   <button
                     key={`${cell.date}-${cell.inMonth}`}
                     type="button"
-                    className={`min-h-12 rounded-xl border text-base md:min-h-8 md:rounded-lg md:text-sm ${active ? "border-pine bg-pine text-milk" : has ? "border-[#d5e4cf] bg-[#8fa894] text-[#102018]" : "border-line/10 glass"} ${cell.inMonth ? "" : "opacity-40"}`}
+                    className={`min-h-12 rounded-xl border text-base md:min-h-8 md:rounded-lg md:text-sm ${active ? "border-pine bg-pine text-milk" : has ? "border-white/30 bg-[rgba(14,46,56,0.72)] text-ink" : "border-line/10 glass"} ${cell.inMonth ? "" : "opacity-40"}`}
                     onClick={() => setSelected(cell.date)}
                   >
                     {Number(cell.date.slice(8))}

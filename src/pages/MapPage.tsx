@@ -64,7 +64,7 @@ export const MapPage = () => {
               <Link
                 to={`/events/${event.id}`}
                 data-haptic
-                className={`flex min-h-9 items-center gap-2 rounded-full border bg-white/[0.04] px-3 py-1 text-sm backdrop-blur ${activeId === event.id ? "ring-1 ring-white/50" : ""}`}
+                className={`plaque flex min-h-14 min-w-0 items-center gap-3 px-4 py-3 text-lg ${activeId === event.id ? "ring-1 ring-white/50" : ""}`}
                 style={{ borderColor: event.line }}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full border border-white/70" style={{ background: event.color }} />
@@ -79,7 +79,7 @@ export const MapPage = () => {
         <ul className="flex flex-wrap gap-2">
           {loose.map((event) => (
             <li key={event.id}>
-              <Link to={`/events/${event.id}`} data-haptic className="text-sm text-spruce">
+              <Link to={`/events/${event.id}`} data-haptic className="plaque inline-flex min-h-14 items-center px-4 text-lg">
                 {event.title}
               </Link>
             </li>

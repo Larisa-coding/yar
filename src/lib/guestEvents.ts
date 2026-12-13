@@ -91,3 +91,29 @@ export const forgetGuestRsvp = (id: string) => {
 }
 
 export const isGuestRsvp = (id: string) => readRsvpIds().includes(id)
+
+const eventPhonesKey = "yar-event-phones"
+
+const readEventPhones = () => {
+  if (typeof window === "undefined") return {} as Record<string, string>
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(eventPhonesKey) ?? "{}") as unknown
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[0] === "string" && typeof entry[1] === "string")
+    )
+  } catch {
+    return {}
+  }
+}
+
+export const rememberEventPhone = (eventId: string, phone: string) => {
+  if (!eventId || typeof window === "undefined") return
+  const phoneText = phone.trim()
+  if (phoneText.length < 5) return
+  const all = readEventPhones()
+  all[eventId] = phoneText
+  window.localStorage.setItem(eventPhonesKey, JSON.stringify(all))
+}
+
+export const readEventPhone = (eventId: string) => readEventPhones()[eventId]?.trim() ?? ""

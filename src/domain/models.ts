@@ -119,6 +119,7 @@ export type EventCard = {
   goingCount: number
   interestedCount: number
   moderationNote: string | null
+  contactPhone: string
 }
 
 export type EventDraft = {
@@ -136,6 +137,7 @@ export type EventDraft = {
   placeLat: number | null
   placeLng: number | null
   accent: string
+  contactPhone: string
 }
 
 export type RosterEntry = {

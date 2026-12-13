@@ -6,7 +6,7 @@ const hasErrors = (errors: FieldErrors) => Object.keys(errors).length > 0
 
 export const firstError = (errors: FieldErrors) => Object.values(errors)[0] ?? ""
 
-export const validateEventDraft = (draft: EventDraft): FieldErrors => {
+export const validateEventDraft = (draft: EventDraft, phoneRequired = false): FieldErrors => {
   const errors: FieldErrors = {}
   const title = draft.title.trim()
   const authorName = draft.authorName.trim()
@@ -30,6 +30,9 @@ export const validateEventDraft = (draft: EventDraft): FieldErrors => {
       errors.capacity = "Число мест — целое от 1 до 500, либо оставьте поле пустым."
     }
   }
+  const phone = draft.contactPhone.trim()
+  if (phoneRequired && !phone) errors.contactPhone = "Напишите телефон для связи."
+  else if (phone && (phone.length < 5 || phone.length > 32)) errors.contactPhone = "Телефон выглядит неполным."
   if (draft.price.trim()) {
     const text = draft.price.trim().replace(/\s/g, "").replace(",", ".")
     const value = Number(text)

@@ -55,11 +55,13 @@ export const EventsPage = () => {
       {shown.length === 0 ? (
         <EmptyState title="Здесь пока пусто" text="Когда появятся публикации, они встанут в эту ленту." action={<Link to="/events/new" className="font-medium text-spruce">Предложить событие</Link>} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {shown.map((event) => (
-            <EventCardView key={event.id} event={event} />
-          ))}
-        </div>
+        <section className="plaque min-w-0 p-4 md:p-7">
+          <div className="grid gap-4 md:grid-cols-2">
+            {shown.map((event) => (
+              <EventCardView key={event.id} event={event} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   )

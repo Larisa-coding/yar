@@ -93,7 +93,7 @@ export const CalendarDock = () => {
                 )
               })}
             </div>
-            <div className="mt-2 space-y-1 text-sm">
+            <div className="mt-2 space-y-1 text-lg">
               <h3 className="font-medium">{formatCivilDate(selected)}</h3>
               {dayEvents.length === 0 ? <p>В этот день пока ничего не запланировано.</p> : null}
               {dayEvents.map((event) => (

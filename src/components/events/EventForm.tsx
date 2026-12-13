@@ -15,6 +15,7 @@ type EventFormProps = {
   noticeTone?: "info" | "warn" | "bad" | "ok"
   pending: boolean
   showBrief?: boolean
+  phoneRequired?: boolean
   onChange: (patch: Partial<EventDraft>) => void
   onSubmit: () => void
 }
@@ -26,6 +27,7 @@ export const EventForm = ({
   noticeTone = "info",
   pending,
   showBrief = true,
+  phoneRequired = true,
   onChange,
   onSubmit
 }: EventFormProps) => {
@@ -64,6 +66,22 @@ export const EventForm = ({
       ) : null}
       <Field label="Где" error={errors.locationText}>
         <TextInput value={draft.locationText} maxLength={160} onChange={(event) => onChange({ locationText: event.target.value })} />
+      </Field>
+      <Field
+        label="Телефон для связи"
+        hint={phoneRequired ? "Чтобы можно было связаться и утвердить время и место." : "Необязательно: если пусто, на событии будет телефон из профиля."}
+        error={errors.contactPhone}
+      >
+        <TextInput
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          required={phoneRequired}
+          aria-label="Телефон для связи"
+          value={draft.contactPhone}
+          maxLength={32}
+          onChange={(event) => onChange({ contactPhone: event.target.value })}
+        />
       </Field>
       <div className="date-time-row grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Дата" error={errors.eventDate}>
@@ -117,5 +135,6 @@ export const emptyEventDraft = (category = ""): EventDraft => ({
   streetId: "",
   placeLat: null,
   placeLng: null,
-  accent: "plaster"
+  accent: "plaster",
+  contactPhone: ""
 })

@@ -96,7 +96,7 @@ export const HomePage = () => {
 }
 
 const eventsPlaqueClass =
-  "plaque -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
+  "plaque home-events -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
 
 const CoverFilm = () => {
   const videoRef = useRef<HTMLVideoElement>(null)

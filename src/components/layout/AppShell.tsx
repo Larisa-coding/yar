@@ -6,6 +6,7 @@ import { takeYandexReturnMessage } from "../../services/yandexAuth"
 import { useAuth } from "../../state/AuthProvider"
 import { CalendarDock } from "../calendar/CalendarDock"
 import { DeskCursor } from "./DeskCursor"
+import { Snow } from "./Snow"
 import { Header } from "./Header"
 import { MenuDrawer } from "./MenuDrawer"
 import { MobileNav } from "./MobileNav"
@@ -24,9 +25,13 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       if (event.key === "Escape") setMenuOpen(false)
     }
     const handleTap = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
       const target = event.target
       if (!(target instanceof Element)) return
-      if (target.closest("button, [data-haptic]")) lightHaptic()
+      const control = target.closest("button, [data-haptic], a.sage-pill, .mobile-nav a")
+      if (!control) return
+      if (control instanceof HTMLButtonElement && control.disabled) return
+      lightHaptic()
     }
     window.addEventListener("keydown", handleKey)
     window.addEventListener("pointerdown", handleTap)
@@ -38,6 +43,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="app-shell min-h-screen bg-milk">
+      <Snow />
       <DeskCursor />
       <a
         href="#content"

@@ -5,11 +5,11 @@ import { eventTone } from "../lib/eventTone"
 import { readSchemePoint } from "../lib/schemePoint"
 import { Button } from "../components/ui/Button"
 import { Modal } from "../components/ui/Modal"
-import { FileField } from "../components/ui/Field"
+import { Field, FileField, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, rememberGuestEvent } from "../lib/guestEvents"
+import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, readGuestPhone, rememberGuestEvent } from "../lib/guestEvents"
 import { phoneTel } from "../lib/phone"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
@@ -33,7 +33,9 @@ export const EventPage = () => {
   const [pending, setPending] = useState(false)
   const [guestAccess, setGuestAccess] = useState<GuestAccess | null>(null)
   const [guestGoing, setGuestGoing] = useState(false)
-  const [signupStep, setSignupStep] = useState<null | "choice" | "daria" | "signed">(null)
+  const [signupStep, setSignupStep] = useState<null | "choice" | "phone">(null)
+  const [guestPhone, setGuestPhone] = useState("")
+  const [phoneError, setPhoneError] = useState("")
   usePageTitle(event?.title ?? "Событие")
 
   const reload = async () => {
@@ -110,19 +112,36 @@ export const EventPage = () => {
     setSignupStep("choice")
   }
 
-  const handleGuestAnyway = async () => {
+  const closeSignup = () => {
+    setSignupStep(null)
+    setGuestPhone("")
+    setPhoneError("")
+  }
+
+  const openPhone = () => {
+    setGuestPhone("")
+    setPhoneError("")
+    setSignupStep("phone")
+  }
+
+  const handleConfirmPhone = async () => {
     if (!event) return
+    const phoneText = guestPhone.trim()
+    const digits = phoneText.replace(/\D/g, "")
+    if (phoneText.length < 5 || phoneText.length > 32 || digits.length < 10) {
+      setPhoneError("Напишите номер, по которому можно перезвонить.")
+      return
+    }
     setPending(true)
-    const result = await rsvpAsGuest(event.id)
+    const result = await rsvpAsGuest(event.id, phoneText)
     setPending(false)
     if (!result.ok) {
-      setSignupStep(null)
-      setMessage("Запись не сохранилась.")
+      setPhoneError("Запись не сохранилась.")
       return
     }
     setGuestGoing(true)
     setMessage("Вы записаны.")
-    setSignupStep("signed")
+    closeSignup()
     void reload()
   }
 
@@ -223,22 +242,32 @@ export const EventPage = () => {
   const mine = accountOwns
   const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))
   const registered = response === "going" || guestGoing || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
-  const attendees = [...roster]
+  const savedPhone = !profile && guestGoing ? readGuestPhone(event.id) : { phone: "", signupId: "" }
+  const attendees = roster.map((person) => {
+    if (person.phone || !savedPhone.phone || !savedPhone.signupId) return person
+    if (person.participantId !== savedPhone.signupId) return person
+    return { ...person, phone: savedPhone.phone }
+  })
   if (profile && response === "going" && !attendees.some((person) => person.userId === profile.id)) {
     attendees.push({
       participantId: profile.id,
       userId: profile.id,
       displayName: profile.displayName.trim() || "Сосед",
+      phone: "",
       responseStatus: "going",
       signedAt: ""
     })
   }
   const contactPhone = event.contactPhone || readEventPhone(event.id)
-  if (!profile && guestGoing && !attendees.some((person) => person.userId === "")) {
+  const ownGuestListed = attendees.some(
+    (person) => person.userId === "" && (!savedPhone.signupId || person.participantId === savedPhone.signupId)
+  )
+  if (!profile && guestGoing && !ownGuestListed) {
     attendees.push({
-      participantId: `guest-${event.id}`,
+      participantId: savedPhone.signupId || `guest-${event.id}`,
       userId: "",
       displayName: "Гость",
+      phone: savedPhone.phone,
       responseStatus: "going",
       signedAt: ""
     })
@@ -319,7 +348,14 @@ export const EventPage = () => {
                   {person.displayName}
                 </Link>
               ) : (
-                <span className="font-medium">{person.displayName}</span>
+                <span className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-medium">{person.displayName}</span>
+                  {person.phone ? (
+                    <a href={phoneTel(person.phone)} className="underline decoration-white/40 underline-offset-4" aria-label={`Позвонить гостю, ${person.phone}`}>
+                      {person.phone}
+                    </a>
+                  ) : null}
+                </span>
               )}
             </li>
           ))}
@@ -347,24 +383,43 @@ export const EventPage = () => {
         </div>
         {mine ? <FileField label="Добавить фото" accept="image/jpeg,image/png,image/webp" onFile={(file) => void handlePhoto(file)} /> : null}
       </section>
-      <Modal title="Запись" open={signupStep === "choice"} onClose={() => setSignupStep(null)}>
+      <Modal title="Запись" open={signupStep === "choice"} onClose={closeSignup}>
         <div className="space-y-4 text-lg leading-snug">
           <p>Записаться можно и так, но лучше зарегистрироваться.</p>
           <div className="flex flex-col gap-2">
-            <button type="button" className="sage-pill w-full" onClick={() => setSignupStep("daria")}>Через почту</button>
-            <button type="button" className="sage-pill w-full" onClick={() => setSignupStep("daria")}>Через Яндекс ID</button>
-            <Button disabled={pending} onClick={() => void handleGuestAnyway()}>Записаться и так</Button>
+            <button type="button" className="sage-pill w-full" onClick={openPhone}>Через почту</button>
+            <button type="button" className="sage-pill w-full" onClick={openPhone}>Через Яндекс ID</button>
+            <Button disabled={pending} onClick={openPhone}>Записаться и так</Button>
           </div>
         </div>
       </Modal>
-      <Modal title="Свяжитесь с Дарьей" open={signupStep === "daria" || signupStep === "signed"} onClose={() => setSignupStep(null)}>
-        <div className="space-y-4 text-lg leading-snug">
-          <p>Оставьте свой контакт, она внесёт вас в список.</p>
-          <a href="tel:+79526148383" className="sage-pill w-full justify-center text-xl" aria-label="Позвонить Дарье, 8 952 614-83-83">8 952 614-83-83</a>
-          {signupStep === "daria" ? (
-            <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setSignupStep("choice")}>Назад</button>
-          ) : null}
-        </div>
+      <Modal title="Оставьте ваш номер" open={signupStep === "phone"} onClose={closeSignup}>
+        <form
+          className="space-y-4 text-lg leading-snug"
+          onSubmit={(submit) => {
+            submit.preventDefault()
+            void handleConfirmPhone()
+          }}
+        >
+          <p>Номер будет в списке записавшихся, чтобы можно было перезвонить.</p>
+          <Field label="Ваш номер" error={phoneError}>
+            <TextInput
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              aria-label="Ваш номер"
+              value={guestPhone}
+              maxLength={32}
+              onChange={(input) => {
+                setGuestPhone(input.target.value)
+                setPhoneError("")
+              }}
+            />
+          </Field>
+          <Button type="submit" disabled={pending} className="w-full">
+            Записаться
+          </Button>
+        </form>
       </Modal>
     </article>
   )

@@ -88,6 +88,48 @@ export const rememberGuestRsvp = (id: string) => {
 export const forgetGuestRsvp = (id: string) => {
   if (typeof window === "undefined") return
   window.localStorage.setItem(rsvpEventsKey, JSON.stringify(readRsvpIds().filter((item) => item !== id)))
+  forgetGuestPhone(id)
+}
+
+const guestPhonesKey = "yar-guest-rsvp-phones"
+
+export type GuestPhoneMark = { phone: string; signupId: string }
+
+const readGuestPhones = () => {
+  if (typeof window === "undefined") return {} as Record<string, GuestPhoneMark>
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(guestPhonesKey) ?? "{}") as unknown
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
+    return Object.fromEntries(
+      Object.entries(parsed).flatMap(([eventId, value]) => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return []
+        const phone = "phone" in value && typeof value.phone === "string" ? value.phone.trim() : ""
+        const signupId = "signupId" in value && typeof value.signupId === "string" ? value.signupId.trim() : ""
+        if (!phone) return []
+        return [[eventId, { phone, signupId }]]
+      })
+    )
+  } catch {
+    return {}
+  }
+}
+
+export const rememberGuestPhone = (eventId: string, phone: string, signupId: string) => {
+  if (!eventId || typeof window === "undefined") return
+  const phoneText = phone.trim()
+  if (phoneText.length < 5) return
+  const all = readGuestPhones()
+  all[eventId] = { phone: phoneText, signupId: signupId.trim() }
+  window.localStorage.setItem(guestPhonesKey, JSON.stringify(all))
+}
+
+export const readGuestPhone = (eventId: string): GuestPhoneMark => readGuestPhones()[eventId] ?? { phone: "", signupId: "" }
+
+export const forgetGuestPhone = (eventId: string) => {
+  if (!eventId || typeof window === "undefined") return
+  const all = readGuestPhones()
+  delete all[eventId]
+  window.localStorage.setItem(guestPhonesKey, JSON.stringify(all))
 }
 
 export const isGuestRsvp = (id: string) => readRsvpIds().includes(id)

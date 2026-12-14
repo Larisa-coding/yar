@@ -144,6 +144,7 @@ export type RosterEntry = {
   participantId: string
   userId: string
   displayName: string
+  phone: string
   responseStatus: RsvpStatus
   signedAt: string
 }

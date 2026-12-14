@@ -1,5 +1,5 @@
 import type { EventCard, EventDraft, EventPhoto, EventStatus, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestRsvp, guestRsvpToken, rememberGuestPhone, rememberGuestRsvp, visitorIp } from "../lib/guestEvents"
+import { forgetGuestRsvp, guestRsvpToken, rememberGuestRsvp, visitorIp } from "../lib/guestEvents"
 import { readPrice } from "../lib/price"
 import { fail, fromSupabaseError, messages, ok, type Result } from "../lib/result"
 import { supabase } from "../lib/supabase"
@@ -430,30 +430,14 @@ export const rsvpAsGuest = async (eventId: string, phone: string): Promise<Resul
   const token = guestRsvpToken()
   if (!token) return fail("validation", "Запись не сохранилась.")
   const seen = await visitorIp()
-  const phoneNotAccepted = (error: { message?: string; code?: string } | null) =>
-    Boolean(error && (missingRpc(error) || error.code === "unknown_argument" || /нет аргумента|unknown argument/i.test(`${error.code ?? ""} ${error.message ?? ""}`)))
   const withPhone = await supabase.rpc("guest_event_rsvp", {
     target: eventId,
     guest_token: token,
     seen_ip: seen || null,
     guest_phone: phoneText
   })
-  let signupId = ""
-  if (!withPhone.error && withPhone.data) {
-    signupId = String(withPhone.data)
-  } else if (phoneNotAccepted(withPhone.error)) {
-    const plain = await supabase.rpc("guest_event_rsvp", {
-      target: eventId,
-      guest_token: token,
-      seen_ip: seen || null
-    })
-    if (plain.error || !plain.data) return fail("error", "Запись не сохранилась.")
-    signupId = String(plain.data)
-  } else {
-    return fail("error", "Запись не сохранилась.")
-  }
+  if (withPhone.error || !withPhone.data) return fail("error", "Запись не сохранилась.")
   rememberGuestRsvp(eventId)
-  rememberGuestPhone(eventId, phoneText, signupId)
   return ok(null)
 }
 

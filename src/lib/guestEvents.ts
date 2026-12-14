@@ -114,17 +114,6 @@ const readGuestPhones = () => {
   }
 }
 
-export const rememberGuestPhone = (eventId: string, phone: string, signupId: string) => {
-  if (!eventId || typeof window === "undefined") return
-  const phoneText = phone.trim()
-  if (phoneText.length < 5) return
-  const all = readGuestPhones()
-  all[eventId] = { phone: phoneText, signupId: signupId.trim() }
-  window.localStorage.setItem(guestPhonesKey, JSON.stringify(all))
-}
-
-export const readGuestPhone = (eventId: string): GuestPhoneMark => readGuestPhones()[eventId] ?? { phone: "", signupId: "" }
-
 export const forgetGuestPhone = (eventId: string) => {
   if (!eventId || typeof window === "undefined") return
   const all = readGuestPhones()

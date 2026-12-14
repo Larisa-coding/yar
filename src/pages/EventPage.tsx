@@ -9,7 +9,7 @@ import { Field, FileField, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
-import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, readGuestPhone, rememberGuestEvent } from "../lib/guestEvents"
+import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, rememberGuestEvent } from "../lib/guestEvents"
 import { phoneTel } from "../lib/phone"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
@@ -242,12 +242,7 @@ export const EventPage = () => {
   const mine = accountOwns
   const finished = event.status === "completed" || (event.status === "published" && eventHasPassed(event))
   const registered = response === "going" || guestGoing || roster.some((person) => person.userId !== "" && person.userId === profile?.id)
-  const savedPhone = !profile && guestGoing ? readGuestPhone(event.id) : { phone: "", signupId: "" }
-  const attendees = roster.map((person) => {
-    if (person.phone || !savedPhone.phone || !savedPhone.signupId) return person
-    if (person.participantId !== savedPhone.signupId) return person
-    return { ...person, phone: savedPhone.phone }
-  })
+  const attendees = roster.map((person) => ({ ...person, phone: person.userId ? "" : person.phone }))
   if (profile && response === "going" && !attendees.some((person) => person.userId === profile.id)) {
     attendees.push({
       participantId: profile.id,
@@ -259,15 +254,12 @@ export const EventPage = () => {
     })
   }
   const contactPhone = event.contactPhone || readEventPhone(event.id)
-  const ownGuestListed = attendees.some(
-    (person) => person.userId === "" && (!savedPhone.signupId || person.participantId === savedPhone.signupId)
-  )
-  if (!profile && guestGoing && !ownGuestListed) {
+  if (!profile && guestGoing && !attendees.some((person) => person.userId === "")) {
     attendees.push({
-      participantId: savedPhone.signupId || `guest-${event.id}`,
+      participantId: `guest-${event.id}`,
       userId: "",
       displayName: "Гость",
-      phone: savedPhone.phone,
+      phone: "",
       responseStatus: "going",
       signedAt: ""
     })

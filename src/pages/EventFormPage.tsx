@@ -7,6 +7,7 @@ import { supabaseConfigured } from "../lib/env"
 import { usePageTitle } from "../lib/usePageTitle"
 import { validateEventDraft, type FieldErrors } from "../lib/validators"
 import { rememberEventPhone, rememberGuestEvent } from "../lib/guestEvents"
+import { lightHaptic } from "../lib/haptic"
 import { createEvent, getEvent, updateEvent } from "../services/eventService"
 import { useAuth } from "../state/AuthProvider"
 
@@ -119,6 +120,7 @@ export const EventFormPage = () => {
       const updated = await updateEvent(id, ready, profile.id, coverUrl)
       if (updated.ok && ready.contactPhone.trim()) rememberEventPhone(id, ready.contactPhone)
       setPending(false)
+      if (updated.ok) lightHaptic("event-added")
       setNotice(updated.ok ? "Изменения записаны. Если событие уже было опубликовано, соседей предупредим о дате и месте." : updated.message)
       setTone(updated.ok ? "ok" : "bad")
       return
@@ -132,6 +134,7 @@ export const EventFormPage = () => {
     }
     if (!profile) rememberGuestEvent(created.data.id)
     if (ready.contactPhone.trim()) rememberEventPhone(created.data.id, ready.contactPhone)
+    lightHaptic("event-added")
     setTone("ok")
     setNotice(created.data.status === "published" ? "Событие опубликовано. Оно уже в списке, в календаре и на карте." : `Событие записано со статусом «${created.data.status}».`)
     navigate(`/events/${created.data.id}`)

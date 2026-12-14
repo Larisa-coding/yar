@@ -1,19 +1,22 @@
-const phoneQuery = "(hover: none) and (pointer: coarse)"
-
 let lastAt = 0
 let lastReason = ""
 
-const onPhone = () => typeof window !== "undefined" && window.matchMedia(phoneQuery).matches
+const desktopMouse = () => {
+  if (typeof window === "undefined") return true
+  const fineMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches
+  const touch = (navigator.maxTouchPoints ?? 0) > 0 || window.matchMedia("(pointer: coarse)").matches
+  return fineMouse && !touch
+}
 
 export const lightHaptic = (reason = "tap") => {
-  if (!onPhone()) return
+  if (desktopMouse()) return
   if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return
   const now = Date.now()
-  const sameMoment = reason === lastReason && now - lastAt < (reason === "tap" ? 80 : 600)
-  if (sameMoment) return
+  const gap = reason === "tap" ? 80 : 500
+  if (reason === lastReason && now - lastAt < gap) return
   lastAt = now
   lastReason = reason
-  navigator.vibrate(10)
+  navigator.vibrate(15)
 }
 
 export const confirmHaptic = (reason: string) => {

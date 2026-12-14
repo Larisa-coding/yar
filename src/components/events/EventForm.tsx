@@ -1,5 +1,6 @@
 import type { FormEvent } from "react"
 import type { EventDraft } from "../../domain/models"
+import { lightHaptic } from "../../lib/haptic"
 import { readSchemePoint, storeSchemePoint } from "../../lib/schemePoint"
 import type { FieldErrors } from "../../lib/validators"
 import { eventTones } from "../../lib/eventTone"
@@ -34,6 +35,7 @@ export const EventForm = ({
   const pin = readSchemePoint(draft.placeLat, draft.placeLng)
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
+    lightHaptic("tap")
     onSubmit()
   }
 

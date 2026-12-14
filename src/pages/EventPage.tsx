@@ -10,6 +10,7 @@ import { Notice } from "../components/ui/Notice"
 import { eventStatusLabel } from "../content/defaults"
 import type { EventCard, EventPhoto, RosterEntry, RsvpStatus } from "../domain/models"
 import { forgetGuestEvent, isGuestEvent, isGuestRsvp, isLegacyTeaEvent, readEventPhone, rememberGuestEvent } from "../lib/guestEvents"
+import { lightHaptic } from "../lib/haptic"
 import { phoneTel } from "../lib/phone"
 import { formatRubles } from "../lib/price"
 import { eventHasPassed, formatEventWhen } from "../lib/time"
@@ -91,9 +92,11 @@ export const EventPage = () => {
       setMessage("Ответить можно только на опубликованное событие.")
       return
     }
+    lightHaptic("tap")
     setPending(true)
     const result = await respondToEvent(event.id, profile.id, next)
     setPending(false)
+    if (result.ok) lightHaptic("rsvp-done")
     setMessage(result.ok ? "Ответ сохранён. Его можно поменять." : result.message)
     if (result.ok) void reload()
   }
@@ -132,6 +135,7 @@ export const EventPage = () => {
       setPhoneError("Напишите номер, по которому можно перезвонить.")
       return
     }
+    lightHaptic("tap")
     setPending(true)
     const result = await rsvpAsGuest(event.id, phoneText)
     setPending(false)
@@ -139,6 +143,7 @@ export const EventPage = () => {
       setPhoneError("Запись не сохранилась.")
       return
     }
+    lightHaptic("rsvp-done")
     setGuestGoing(true)
     setMessage("Вы записаны.")
     closeSignup()
@@ -147,9 +152,11 @@ export const EventPage = () => {
 
   const handleCancelSignup = async () => {
     if (!event) return
+    lightHaptic("tap")
     setPending(true)
     const result = profile ? await cancelResponse(event.id, profile.id) : await cancelGuestRsvp(event.id)
     setPending(false)
+    if (result.ok) lightHaptic("cancel-done")
     setMessage(result.ok ? "Запись снята." : result.message)
     if (result.ok) {
       if (!profile) setGuestGoing(false)

@@ -439,6 +439,11 @@ html.desk-cursor select {
     max-width: none;
     overflow-x: visible;
   }
+
+  .home-events.plaque {
+    border-left-width: 0;
+    border-right-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -319,8 +319,9 @@
     .bubble-stage {
       --orbit-x: 46%;
       --orbit-y: 36%;
-      height: min(64svh, 32rem);
-      min-height: 24rem;
+      height: min(46svh, 22rem);
+      min-height: 16rem;
+      margin-bottom: 0.75rem;
     }
   }
 

@@ -123,7 +123,7 @@ const CoverFilm = () => {
         playsInline
         preload="auto"
         poster="/cover/home.jpg"
-        src="/cover/home.mp4?v=4"
+        src="/cover/home.mp4?v=5"
       />
     </div>,
     document.body,

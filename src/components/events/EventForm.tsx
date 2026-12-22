@@ -1,4 +1,4 @@
-import type { FormEvent } from "react"
+import { useEffect, useRef, type FormEvent } from "react"
 import type { EventDraft } from "../../domain/models"
 import { lightHaptic } from "../../lib/haptic"
 import { readSchemePoint, storeSchemePoint } from "../../lib/schemePoint"
@@ -33,15 +33,20 @@ export const EventForm = ({
   onSubmit
 }: EventFormProps) => {
   const pin = readSchemePoint(draft.placeLat, draft.placeLng)
+  const noticeRef = useRef<HTMLDivElement>(null)
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     lightHaptic("tap")
     onSubmit()
   }
 
+  useEffect(() => {
+    if (!notice) return
+    noticeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, [notice, errors])
+
   return (
     <form className="plaque min-w-0 max-w-full space-y-4 overflow-x-clip p-5" onSubmit={handleSubmit} noValidate>
-      {notice ? <Notice tone={noticeTone}>{notice}</Notice> : null}
       <div className="space-y-2">
         <p className="font-medium">Цвет</p>
         <div className="flex flex-wrap gap-2">
@@ -116,6 +121,11 @@ export const EventForm = ({
           {draft.placeLat !== null && draft.placeLng !== null ? "Точка сохранена." : "Точка необязательна."}
         </p>
       </div>
+      {notice ? (
+        <div ref={noticeRef}>
+          <Notice tone={noticeTone}>{notice}</Notice>
+        </div>
+      ) : null}
       <Button type="submit" disabled={pending}>
         {pending ? "Публикуем…" : "Опубликовать"}
       </Button>

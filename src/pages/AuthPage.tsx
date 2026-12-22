@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Link } from "react-router-dom"
 import { Button } from "../components/ui/Button"
 import { Field, TextInput } from "../components/ui/Field"
@@ -16,6 +16,12 @@ export const AuthPage = () => {
   const [code, setCode] = useState("")
   const [notice, setNotice] = useState("")
   const [sent, setSent] = useState(false)
+  const noticeRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!notice) return
+    noticeRef.current?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, [notice])
 
   const handleSend = async (event: FormEvent) => {
     event.preventDefault()
@@ -66,7 +72,11 @@ export const AuthPage = () => {
       <h1 className="text-4xl text-pine">Войти</h1>
       <p>Вход через Яндекс или по почте. Если Яндекс в базе не включён, кнопка прямо говорит об этом.</p>
       {signedIn ? <Notice tone="ok">Вы уже вошли{email ? ` как ${email}` : ""}. <Link to="/profile" className="font-medium">Открыть профиль</Link></Notice> : null}
-      {notice ? <Notice>{notice}</Notice> : null}
+      {notice ? (
+        <div ref={noticeRef}>
+          <Notice>{notice}</Notice>
+        </div>
+      ) : null}
       <div className="plaque space-y-4 p-5">
         <Button type="button" onClick={() => void handleYandex()}>Войти через Яндекс</Button>
       </div>

@@ -37,7 +37,7 @@ export const HomePage = () => {
     <div className="flex w-full min-w-0 flex-col">
       <CoverFilm />
       <section
-        className="relative z-10 flex min-h-[calc(100svh-13rem)] flex-col items-center justify-center gap-5 py-4 md:min-h-[calc(100svh-9.5rem)]"
+        className="relative z-10 flex min-h-[calc(100svh-13rem)] flex-col items-center justify-center gap-5 py-4 pb-6 md:min-h-[calc(100svh-9.5rem)]"
         aria-label="Главный экран"
       >
         <div className="cover-glass w-full max-w-xl px-5 py-4 text-center">
@@ -153,7 +153,7 @@ const BubbleStage = ({ events }: { events: EventCard[] }) => (
           }}
           aria-label={`${event.title}. ${date}. ${time}`}
         >
-          <span className="font-medium leading-tight">{event.title}</span>
+          <span className="line-clamp-2 font-medium leading-tight">{event.title}</span>
           <span className="mt-1 leading-tight">{date}</span>
           <span className="leading-tight">{time}</span>
         </Link>

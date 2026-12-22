@@ -5,6 +5,7 @@ import { Notice } from "../components/ui/Notice"
 import { listingStatusLabel } from "../content/defaults"
 import type { ListingCard } from "../domain/models"
 import { boardKindOf, boardKinds } from "../lib/boardKind"
+import { listingPhone, phoneTel } from "../lib/phone"
 import { formatCivilDate } from "../lib/time"
 import { usePageTitle } from "../lib/usePageTitle"
 import { listFavorites, toggleFavorite } from "../services/favoriteService"
@@ -103,9 +104,31 @@ export const MarketPage = () => {
             <h2 className="text-2xl font-medium">{item.title}</h2>
             {item.price !== null ? <p className="mt-2 text-xl">{item.price} ₽</p> : null}
             <p className="mt-2 whitespace-pre-wrap">{item.description}</p>
-            <p className="mt-2">{item.authorName}</p>
-            <p>{formatCivilDate(item.createdAt.slice(0, 10))}</p>
-            <p>Связь: {item.contactMethod}</p>
+            {item.authorId ? (
+              <Link
+                to={`/neighbors/${item.authorId}`}
+                state={{ displayName: item.authorName }}
+                className="glass-card mt-3 flex items-center gap-3 p-3"
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-sage font-medium">Яр</span>
+                <span>
+                  <span className="block text-lg font-medium">{item.authorName || "Сосед"}</span>
+                  <span className="block text-base text-ink/80">Открыть карточку</span>
+                </span>
+              </Link>
+            ) : null}
+            {listingPhone(item.contactMethod) ? (
+              <p className="mt-3">
+                <a
+                  href={phoneTel(listingPhone(item.contactMethod))}
+                  className="sage-pill"
+                  aria-label={`Позвонить, ${listingPhone(item.contactMethod)}`}
+                >
+                  {listingPhone(item.contactMethod)}
+                </a>
+              </p>
+            ) : null}
+            <p className="mt-2">{formatCivilDate(item.createdAt.slice(0, 10))}</p>
             {profile ? (
               <Button
                 className="mt-3"

@@ -11,7 +11,7 @@ const ownColumns =
 
 type CardRow = {
   id: string
-  author_id: string
+  author_id: string | null
   author_name: string
   street_name: string | null
   title: string
@@ -62,29 +62,11 @@ export const listPublicListings = async (): Promise<Result<ListingCard[]>> => {
   return ok((data ?? []).map((row) => mapCard(row as CardRow)))
 }
 
-const mapOwnListing = (row: Record<string, unknown>): ListingCard =>
-  mapCard({
-    id: row.id as string,
-    author_id: row.author_id as string,
-    author_name: "",
-    street_name: (row.street_label as string) || null,
-    title: row.title as string,
-    description: row.description as string,
-    category: row.category as string,
-    price: row.price as number | null,
-    image_url: row.image_url as string | null,
-    street_id: row.street_id as string | null,
-    status: row.status as ListingStatus,
-    contact_method: row.contact_method as string,
-    expires_at: row.expires_at as string | null,
-    created_at: row.created_at as string
-  })
-
 export const listListingsByIds = async (ids: string[]): Promise<Result<ListingCard[]>> => {
   if (!supabase || ids.length === 0) return ok([])
-  const { data, error } = await supabase.from("listings").select(ownColumns).in("id", ids)
+  const { data, error } = await supabase.from("listing_cards").select(cardColumns).in("id", ids)
   if (error) return fromSupabaseError(error)
-  return ok((data ?? []).map((row) => mapOwnListing(row as Record<string, unknown>)))
+  return ok((data ?? []).map((row) => mapCard(row as CardRow)))
 }
 
 export const listMyListings = async (authorId: string): Promise<Result<ListingCard[]>> => {
@@ -99,7 +81,7 @@ export const listMyListings = async (authorId: string): Promise<Result<ListingCa
     (data ?? []).map((row) =>
       mapCard({
         id: row.id as string,
-        author_id: row.author_id as string,
+        author_id: (row.author_id as string | null) ?? null,
         author_name: "",
         street_name: (row.street_label as string) || null,
         title: row.title as string,
@@ -132,7 +114,7 @@ export const listListingsByStatus = async (status: ListingStatus): Promise<Resul
   )
 }
 
-const toPayload = (draft: ListingDraft, authorId: string, imageUrl: string | null) => ({
+const toPayload = (draft: ListingDraft, authorId: string | null, imageUrl: string | null) => ({
   author_id: authorId,
   title: draft.title.trim(),
   description: draft.description.trim(),
@@ -146,7 +128,7 @@ const toPayload = (draft: ListingDraft, authorId: string, imageUrl: string | nul
 
 export const createListing = async (
   draft: ListingDraft,
-  authorId: string,
+  authorId: string | null,
   imageUrl: string | null
 ): Promise<Result<{ id: string; status: ListingStatus }>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
@@ -159,14 +141,20 @@ export const createListing = async (
     data = retry.data
     error = retry.error
   }
-  if (error || !data) return fromSupabaseError(error ?? { message: "empty" })
+  if (error || !data) {
+    const text = `${error?.message ?? ""} ${error?.code ?? ""}`
+    if (!authorId && /row-level security|permission denied|42501|null value.*author_id|not-null/i.test(text)) {
+      return fail("error", "Гостевое объявление база пока не принимает. Объявление не сохранено.")
+    }
+    return fromSupabaseError(error ?? { message: "empty" })
+  }
   return ok({ id: data.id as string, status: data.status as ListingStatus })
 }
 
 export const updateListing = async (
   id: string,
   draft: ListingDraft,
-  authorId: string,
+  authorId: string | null,
   imageUrl: string | null
 ): Promise<Result<null>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)

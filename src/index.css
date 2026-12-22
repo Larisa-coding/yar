@@ -282,12 +282,12 @@
     left: calc(50% + var(--dx) * var(--orbit-x));
     top: calc(50% + var(--dy) * var(--orbit-y));
     display: flex;
-    width: min(24vw, 7.6rem);
-    height: min(24vw, 7.6rem);
-    min-width: min(24vw, 7.6rem);
-    min-height: min(24vw, 7.6rem);
-    max-width: min(24vw, 7.6rem);
-    max-height: min(24vw, 7.6rem);
+    width: min(24vw, 7.2rem);
+    height: min(24vw, 7.2rem);
+    min-width: min(24vw, 7.2rem);
+    min-height: min(24vw, 7.2rem);
+    max-width: min(24vw, 7.2rem);
+    max-height: min(24vw, 7.2rem);
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -322,7 +322,7 @@
   @media (max-width: 767px) {
     .bubble-stage {
       --orbit-x: 46%;
-      --orbit-y: 38%;
+      --orbit-y: 39%;
       height: min(52svh, 26rem);
       min-height: 20rem;
     }

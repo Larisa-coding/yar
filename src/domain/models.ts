@@ -190,6 +190,7 @@ export type ListingCard = {
   category: string
   price: number | null
   imageUrl: string | null
+  imageUrls: string[]
   streetId: string | null
   status: ListingStatus
   contactMethod: string

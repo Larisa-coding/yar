@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Button } from "../components/ui/Button"
 import { Field, TextInput } from "../components/ui/Field"
@@ -9,8 +9,12 @@ import { supabaseConfigured } from "../lib/env"
 import { listingPhone } from "../lib/phone"
 import { usePageTitle } from "../lib/usePageTitle"
 import { validateListingDraft, type FieldErrors } from "../lib/validators"
-import { createListing, listMyListings, updateListing } from "../services/listingService"
+import { createListing, listMyListings, packListingImages, updateListing } from "../services/listingService"
+import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
+
+const photoLimit = 3
+const photoMaxBytes = 5 * 1024 * 1024
 
 const emptyDraft = (): ListingDraft => ({
   title: "",
@@ -34,6 +38,13 @@ export const ListingFormPage = () => {
   const [draft, setDraft] = useState<ListingDraft>({ ...emptyDraft(), category: kind })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [notice, setNotice] = useState("")
+  const [photoError, setPhotoError] = useState("")
+  const [keptPhotos, setKeptPhotos] = useState<string[]>([])
+  const [photoFiles, setPhotoFiles] = useState<File[]>([])
+  const sellForm = draft.category !== "service" && draft.category !== "request"
+  const photoPreviews = useMemo(() => photoFiles.map((file) => URL.createObjectURL(file)), [photoFiles])
+
+  useEffect(() => () => photoPreviews.forEach((url) => URL.revokeObjectURL(url)), [photoPreviews])
   const kindTitle = boardKinds.find((item) => item.id === (draft.category === "service" || draft.category === "request" ? draft.category : "sell"))?.title ?? "Объявление"
   usePageTitle(id ? "Изменить объявление" : kindTitle)
 
@@ -60,8 +71,27 @@ export const ListingFormPage = () => {
         streetLabel: item.streetName ?? "",
         contactMethod: listingPhone(item.contactMethod)
       })
+      setKeptPhotos(item.imageUrls)
+      setPhotoFiles([])
     })
   }, [id, profile])
+
+  const handlePhotos = (list: FileList | null) => {
+    const picked = [...(list ?? [])]
+    if (picked.length === 0) return
+    const tooBig = picked.find((file) => file.size > photoMaxBytes)
+    if (tooBig) {
+      setPhotoError("Фото больше 5 МБ. Его не приняли.")
+      return
+    }
+    const room = photoLimit - keptPhotos.length - photoFiles.length
+    if (picked.length > room) {
+      setPhotoError("Можно загрузить не больше 3 фото.")
+      return
+    }
+    setPhotoError("")
+    setPhotoFiles((current) => [...current, ...picked])
+  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -83,16 +113,34 @@ export const ListingFormPage = () => {
       setNotice(profileError || "Сессия есть, карточки нет. Объявление не сохранено.")
       return
     }
+    const uploaded: string[] = [...keptPhotos]
+    if (sellForm) {
+      for (const file of photoFiles) {
+        if (file.size > photoMaxBytes) {
+          setPhotoError("Фото больше 5 МБ. Его не приняли.")
+          setNotice("Проверьте поля. Объявление не сохранено.")
+          return
+        }
+        const stored = await uploadImage("listings", file)
+        if (!stored.ok) {
+          setPhotoError(stored.message)
+          setNotice("Объявление не сохранено.")
+          return
+        }
+        uploaded.push(stored.data)
+      }
+    }
+    const imageUrl = sellForm ? packListingImages(uploaded) : null
     if (id) {
       if (!profile) {
         setNotice("Изменить объявление может тот, кто вошёл и написал его.")
         return
       }
-      const updated = await updateListing(id, draft, profile.id, null)
+      const updated = await updateListing(id, draft, profile.id, imageUrl)
       setNotice(updated.ok ? "Изменения записаны." : updated.message)
       return
     }
-    const created = await createListing(draft, profile?.id ?? null, null)
+    const created = await createListing(draft, profile?.id ?? null, imageUrl)
     if (!created.ok) {
       setNotice(created.message)
       return
@@ -118,6 +166,55 @@ export const ListingFormPage = () => {
         />
       </Field>
       )}
+      {sellForm ? (
+        <Field label="Фото" hint="Можно 2–3 фото, каждое не больше 5 МБ." error={photoError}>
+          <div className="space-y-3">
+            {keptPhotos.length + photoFiles.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2">
+                {keptPhotos.map((url) => (
+                  <button
+                    key={url}
+                    type="button"
+                    className="relative"
+                    aria-label="Убрать фото"
+                    onClick={() => setKeptPhotos((current) => current.filter((item) => item !== url))}
+                  >
+                    <img src={url} alt="" className="h-24 w-full rounded-lg object-cover" />
+                  </button>
+                ))}
+                {photoFiles.map((file, index) => (
+                  <button
+                    key={`${file.name}-${index}`}
+                    type="button"
+                    className="relative"
+                    aria-label={`Убрать фото ${file.name}`}
+                    onClick={() => setPhotoFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                  >
+                    <img src={photoPreviews[index]} alt="" className="h-24 w-full rounded-lg object-cover" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {keptPhotos.length + photoFiles.length < photoLimit ? (
+              <label className="glass flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-line/15 px-3 py-2">
+                <span className="shrink-0 rounded-full bg-pine px-4 py-2 font-medium text-milk">Выбрать</span>
+                <span>Добавить фото</span>
+                <input
+                  className="sr-only"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  aria-label="Добавить фото"
+                  onChange={(event) => {
+                    handlePhotos(event.target.files)
+                    event.target.value = ""
+                  }}
+                />
+              </label>
+            ) : null}
+          </div>
+        </Field>
+      ) : null}
       <Field label="Телефон для связи" hint="Номер нужен, чтобы с вами можно было связаться." error={errors.contactMethod}>
         <TextInput
           type="tel"

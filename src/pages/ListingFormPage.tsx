@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Button } from "../components/ui/Button"
 import { Field, TextInput } from "../components/ui/Field"
@@ -43,8 +43,23 @@ export const ListingFormPage = () => {
   const [photoFiles, setPhotoFiles] = useState<File[]>([])
   const sellForm = draft.category !== "service" && draft.category !== "request"
   const photoPreviews = useMemo(() => photoFiles.map((file) => URL.createObjectURL(file)), [photoFiles])
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => () => photoPreviews.forEach((url) => URL.revokeObjectURL(url)), [photoPreviews])
+
+  useEffect(() => {
+    const handleOutside = (event: MouseEvent) => {
+      if (!window.matchMedia("(min-width: 768px)").matches) return
+      const target = event.target
+      if (!(target instanceof Node)) return
+      if (formRef.current?.contains(target)) return
+      if (target instanceof Element && target.closest("a, button, input, textarea, select, label")) return
+      if (window.history.length > 1) navigate(-1)
+      else navigate("/market")
+    }
+    document.addEventListener("click", handleOutside)
+    return () => document.removeEventListener("click", handleOutside)
+  }, [navigate])
   const kindTitle = boardKinds.find((item) => item.id === (draft.category === "service" || draft.category === "request" ? draft.category : "sell"))?.title ?? "Объявление"
   usePageTitle(id ? "Изменить объявление" : kindTitle)
 
@@ -150,7 +165,7 @@ export const ListingFormPage = () => {
   }
 
   return (
-    <form className="plaque mx-auto min-w-0 max-w-2xl space-y-4 overflow-x-clip p-5" onSubmit={(event) => void handleSubmit(event)} noValidate>
+    <form ref={formRef} className="plaque mx-auto min-w-0 max-w-2xl space-y-4 overflow-x-clip p-5" onSubmit={(event) => void handleSubmit(event)} noValidate>
       <h1 className="text-4xl text-pine">{id ? "Изменить объявление" : kindTitle}</h1>
       {notice ? <Notice>{notice}</Notice> : null}
       <Field label="Название" error={errors.title}>

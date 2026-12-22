@@ -82,8 +82,8 @@ export const validateProfileDraft = (draft: {
 }) => {
   const errors: FieldErrors = {}
   if (draft.displayName.trim().length < 2) errors.displayName = "Напишите, как к вам обращаться."
-  if (draft.displayName.trim().length > 80) errors.displayName = "Имя слишком длинное."
-  if (draft.about.trim().length > 2000) errors.about = "Текст о себе слишком длинный."
+  if (draft.displayName.trim().length > 80) errors.displayName = "Имя слишком длинное: до 80 знаков."
+  if (draft.about.trim().length > 2000) errors.about = "Текст о себе слишком длинный: до 2000 знаков."
   if (draft.houseNumber.trim().length > 20) errors.houseNumber = "Номер дома слишком длинный."
   if (draft.phone.trim() && (draft.phone.trim().length < 5 || draft.phone.trim().length > 32)) {
     errors.phone = "Телефон выглядит неполным."

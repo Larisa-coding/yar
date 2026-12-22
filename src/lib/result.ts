@@ -49,8 +49,20 @@ export const humanizeError = (error: { message?: string; code?: string; details?
   } else if (text.includes("row-level security") || text.includes("permission denied") || error.code === "42501") {
     friendly = "База не пустила запись. Событие не сохранено."
   } else if (text.includes("JWT")) friendly = "Сессия не подошла. Войдите ещё раз."
+  else if (text.includes("profile_about_len")) friendly = "Текст о себе слишком длинный: до 2000 знаков."
+  else if (text.includes("profile_occupation_len")) friendly = "Текст о себе слишком длинный для соседнего поля. Карточка не сохранена."
+  else if (text.includes("profile_name_len")) friendly = "Имя слишком длинное: до 80 знаков."
+  else if (text.includes("profile_services_len")) friendly = "Текст услуг слишком длинный."
+  else if (text.includes("violates check constraint") || text.includes("new row for relation")) {
+    friendly = "Проверьте поля карточки. Сохранение не выполнено."
+  }
   if (!real) return friendly || messages.generic
-  if (!friendly || friendly === real) return real
+  if (!friendly) {
+    if (/violates|constraint|new row for relation|duplicate key/i.test(real)) return messages.generic
+    return real
+  }
+  if (friendly === real) return friendly
+  if (/violates|constraint|new row for relation|duplicate key/i.test(real)) return friendly
   return `${friendly} ${real}`
 }
 

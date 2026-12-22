@@ -156,9 +156,13 @@ export const loadMyPrivate = async (profileId: string): Promise<Result<ProfilePr
 
 export const saveMyProfile = async (profileId: string, draft: ProfileDraft): Promise<Result<null>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
+  const about = draft.about.trim()
+  // «О себе» раньше копировалось в occupation, а у occupation лимит 160 знаков.
+  const occupationRaw = draft.occupation.trim()
+  const occupation = occupationRaw.length > 160 || occupationRaw === about ? "" : occupationRaw
   const errors = validateProfileDraft({
     displayName: draft.displayName,
-    about: draft.about,
+    about,
     phone: draft.phone,
     houseNumber: draft.houseNumber,
     profilePublished: draft.profilePublished,
@@ -173,8 +177,8 @@ export const saveMyProfile = async (profileId: string, draft: ProfileDraft): Pro
     .from("profiles")
     .update({
       display_name: draft.displayName.trim(),
-      about: draft.about.trim(),
-      occupation: draft.occupation.trim(),
+      about,
+      occupation,
       skills: splitCommaList(draft.skills),
       interests: splitCommaList(draft.interests),
       services: draft.services.trim(),

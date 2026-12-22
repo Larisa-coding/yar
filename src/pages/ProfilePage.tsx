@@ -9,13 +9,14 @@ import type { ProfileDraft } from "../services/profileService"
 import { supabaseConfigured } from "../lib/env"
 import { readSchemePoint, storeSchemePoint } from "../lib/schemePoint"
 import { usePageTitle } from "../lib/usePageTitle"
+import { firstError, validateProfileDraft, type FieldErrors } from "../lib/validators"
 import { deleteMyData, saveMyProfile } from "../services/profileService"
 import { uploadImage } from "../services/uploadService"
 import { useAuth } from "../state/AuthProvider"
 
 const draftFromProfile = (profile: NonNullable<ReturnType<typeof useAuth>["profile"]>, phone: string, house: string): ProfileDraft => ({
   displayName: profile.displayName,
-  about: profile.about,
+  about: profile.about || profile.occupation,
   occupation: profile.occupation,
   skills: profile.skills.join(", "),
   interests: profile.interests.join(", "),
@@ -48,6 +49,7 @@ export const ProfilePage = () => {
   const [privacyOpen, setPrivacyOpen] = useState(false)
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [notice, setNotice] = useState("")
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [confirmDelete, setConfirmDelete] = useState("")
   const [file, setFile] = useState<File | null>(null)
 
@@ -88,6 +90,21 @@ export const ProfilePage = () => {
   const patch = (partial: Partial<ProfileDraft>) => setDraft({ ...draft, ...partial })
 
   const handleSave = async () => {
+    const errors = validateProfileDraft({
+      displayName: draft.displayName,
+      about: draft.about,
+      phone: draft.phone,
+      houseNumber: draft.houseNumber,
+      profilePublished: draft.profilePublished,
+      consentPersonalData: draft.consentPersonalData,
+      showOnMap: draft.showOnMap,
+      hasMapPoint: draft.approximateMapLat !== null && draft.approximateMapLng !== null
+    })
+    setFieldErrors(errors)
+    if (firstError(errors)) {
+      setNotice(errors.displayName || errors.about ? "" : firstError(errors))
+      return
+    }
     let avatarUrl = draft.avatarUrl
     if (file) {
       const uploaded = await uploadImage("avatars", file)
@@ -106,8 +123,23 @@ export const ProfilePage = () => {
       showServices: true,
       showContacts: true
     })
-    setNotice(result.ok ? "Карточка сохранена." : result.message)
-    if (result.ok) await refresh()
+    if (!result.ok) {
+      if (result.message.includes("о себе")) {
+        setFieldErrors({ about: result.message })
+        setNotice("")
+        return
+      }
+      if (result.message.includes("Имя")) {
+        setFieldErrors({ displayName: result.message })
+        setNotice("")
+        return
+      }
+      setNotice(result.message)
+      return
+    }
+    setFieldErrors({})
+    setNotice("Карточка сохранена.")
+    await refresh()
   }
 
   return (
@@ -116,11 +148,11 @@ export const ProfilePage = () => {
       <p>Имя, пара слов о себе и способ связи. Этого хватает, чтобы соседи вас нашли.</p>
       {notice ? <Notice>{notice}</Notice> : null}
       <p>Почта входа: {email || "Яндекс не передал адрес"}</p>
-      <Field label="Имя">
-        <TextInput value={draft.displayName} onChange={(event) => patch({ displayName: event.target.value })} />
+      <Field label="Имя" error={fieldErrors.displayName}>
+        <TextInput value={draft.displayName} maxLength={80} onChange={(event) => patch({ displayName: event.target.value })} />
       </Field>
-      <Field label="О себе" hint="Списком через запятую или обычным текстом.">
-        <TextArea value={draft.about || draft.occupation} onChange={(event) => patch({ about: event.target.value, occupation: event.target.value })} />
+      <Field label="О себе" hint="Списком через запятую или обычным текстом." error={fieldErrors.about}>
+        <TextArea value={draft.about} onChange={(event) => patch({ about: event.target.value })} />
       </Field>
       <Field label="Как связаться">
         <TextInput value={draft.contactMethods} onChange={(event) => patch({ contactMethods: event.target.value })} />

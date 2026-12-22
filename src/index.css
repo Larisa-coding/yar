@@ -244,8 +244,8 @@
   }
 
   .bubble-stage {
-    --orbit-x: 40%;
-    --orbit-y: 38%;
+    --orbit-x: 42%;
+    --orbit-y: 40%;
     height: min(68svh, 36rem);
     min-height: 24rem;
   }
@@ -282,14 +282,18 @@
     left: calc(50% + var(--dx) * var(--orbit-x));
     top: calc(50% + var(--dy) * var(--orbit-y));
     display: flex;
-    width: min(28vw, 8.4rem);
-    min-height: min(28vw, 8.4rem);
-    max-width: 9rem;
+    width: min(24vw, 7.6rem);
+    height: min(24vw, 7.6rem);
+    min-width: min(24vw, 7.6rem);
+    min-height: min(24vw, 7.6rem);
+    max-width: min(24vw, 7.6rem);
+    max-height: min(24vw, 7.6rem);
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     overflow-wrap: anywhere;
-    border-radius: 999px;
+    border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.42);
     background: rgba(244, 248, 240, 0.24);
     padding: 0.7rem;
@@ -318,10 +322,20 @@
   @media (max-width: 767px) {
     .bubble-stage {
       --orbit-x: 46%;
-      --orbit-y: 36%;
-      height: min(46svh, 22rem);
-      min-height: 16rem;
-      margin-bottom: 0.75rem;
+      --orbit-y: 38%;
+      height: min(52svh, 26rem);
+      min-height: 20rem;
+    }
+
+    .event-bubble {
+      width: min(26vw, 7.4rem);
+      height: min(26vw, 7.4rem);
+      min-width: min(26vw, 7.4rem);
+      min-height: min(26vw, 7.4rem);
+      max-width: min(26vw, 7.4rem);
+      max-height: min(26vw, 7.4rem);
+      padding: 0.55rem;
+      font-size: 0.72rem;
     }
   }
 

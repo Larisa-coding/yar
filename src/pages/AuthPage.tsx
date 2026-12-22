@@ -70,7 +70,7 @@ export const AuthPage = () => {
   return (
     <div className="mx-auto max-w-xl space-y-5 pr-20 md:pr-0">
       <h1 className="text-4xl text-pine">Войти</h1>
-      <p>Вход через Яндекс или по почте. Если Яндекс в базе не включён, кнопка прямо говорит об этом.</p>
+      <p>Вход через Яндекс или по почте.</p>
       {signedIn ? <Notice tone="ok">Вы уже вошли{email ? ` как ${email}` : ""}. <Link to="/profile" className="font-medium">Открыть профиль</Link></Notice> : null}
       {notice ? (
         <div ref={noticeRef}>

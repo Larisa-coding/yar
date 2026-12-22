@@ -99,7 +99,13 @@ export const MarketPage = () => {
           <div className="grid gap-4 md:grid-cols-2">
         {group.items.map((item) => (
           <article key={item.id} className="glass-card p-5">
-            {item.imageUrl ? <img src={item.imageUrl} alt="" className="mb-3 h-44 w-full rounded-lg object-cover" /> : null}
+            {item.imageUrls.length > 0 ? (
+              <div className={`mb-3 grid gap-2 ${item.imageUrls.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                {item.imageUrls.map((url) => (
+                  <img key={url} src={url} alt="" className="h-44 w-full rounded-lg object-cover" />
+                ))}
+              </div>
+            ) : null}
 
             <h2 className="text-2xl font-medium">{item.title}</h2>
             {item.price !== null ? <p className="mt-2 text-xl">{item.price} ₽</p> : null}

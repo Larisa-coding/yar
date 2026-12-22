@@ -26,6 +26,18 @@ type CardRow = {
   created_at: string
 }
 
+export const listingImages = (value: string | null) =>
+  (value ?? "")
+    .split(/\s+/)
+    .map((item) => item.trim())
+    .filter((item) => item.startsWith("https://"))
+    .slice(0, 3)
+
+export const packListingImages = (urls: string[]) => {
+  const packed = listingImages(urls.join("\n")).join("\n")
+  return packed || null
+}
+
 const mapCard = (row: CardRow, note: string | null = null): ListingCard => ({
   id: row.id,
   authorId: row.author_id,
@@ -36,6 +48,7 @@ const mapCard = (row: CardRow, note: string | null = null): ListingCard => ({
   category: row.category,
   price: row.price,
   imageUrl: row.image_url,
+  imageUrls: listingImages(row.image_url),
   streetId: row.street_id,
   status: row.status,
   contactMethod: row.contact_method,

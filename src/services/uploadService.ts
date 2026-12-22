@@ -13,11 +13,12 @@ export const uploadImage = async (
   file: File
 ): Promise<Result<string>> => {
   if (!supabase) return fail("not_configured", messages.notConfigured)
+  if (file.size > 5 * 1024 * 1024) return fail("validation", "Фото больше 5 МБ. Его не приняли.")
   const checked = await inspectImage(file)
   if (!checked.ok) return checked
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) return fail("unauthenticated", messages.needAuth)
-  const folder = bucket === "village" ? "schema" : userData.user.id
+  const { data: userData } = await supabase.auth.getUser()
+  if (!userData.user && bucket !== "listings") return fail("unauthenticated", messages.needAuth)
+  const folder = bucket === "village" ? "schema" : userData.user?.id ?? "guest"
   const path = `${folder}/${crypto.randomUUID()}.${checked.data.extension}`
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
     contentType: checked.data.mime,

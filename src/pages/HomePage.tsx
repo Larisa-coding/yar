@@ -53,7 +53,7 @@ export const HomePage = () => {
       </section>
 
       <div className="relative z-10 w-full min-w-0 pb-8 pt-16">
-        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-14">
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-14 md:max-w-none">
           {message ? <Notice tone="bad">{message}</Notice> : null}
 
           {visible.length > 0 ? (
@@ -96,7 +96,7 @@ export const HomePage = () => {
 }
 
 const eventsPlaqueClass =
-  "plaque home-events -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:mx-0 md:w-full md:rounded-b-[22px] md:p-7"
+  "plaque home-events -mx-5 w-[calc(100%+2.5rem)] min-w-0 rounded-b-none p-4 md:-mx-10 md:w-[calc(100%+5rem)] md:rounded-b-[22px] md:p-7"
 
 const CoverFilm = () => {
   const videoRef = useRef<HTMLVideoElement>(null)

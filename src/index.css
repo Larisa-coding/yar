@@ -434,6 +434,13 @@ html.desk-cursor select {
   border-color: #d7e4cf;
 }
 
+@media (min-width: 768px) {
+  #content:has(.home-events) {
+    max-width: none;
+    overflow-x: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cursor-ring {
     transition: none;

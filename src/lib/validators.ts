@@ -60,7 +60,9 @@ export const validateListingDraft = (draft: ListingDraft): FieldErrors => {
   if (draft.title.trim().length < 1) errors.title = "Напишите, что предлагаете или ищете."
   else if (draft.title.trim().length > 120) errors.title = "Заголовок слишком длинный."
   if (draft.description.trim().length > 200) errors.description = "Описание короче: до 200 знаков."
-  if (draft.contactMethod.trim().length > 160) errors.contactMethod = "Контакт слишком длинный."
+  const phone = draft.contactMethod.trim()
+  if (!phone || phone.toLowerCase() === "договоримся") errors.contactMethod = "Напишите телефон для связи."
+  else if (phone.length < 5 || phone.length > 32) errors.contactMethod = "Телефон выглядит неполным."
   if (draft.price.trim()) {
     const value = Number(draft.price.replace(",", "."))
     if (!Number.isFinite(value) || value < 0 || value > 100000000) {

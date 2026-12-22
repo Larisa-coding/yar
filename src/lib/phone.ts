@@ -1,3 +1,9 @@
+export const listingPhone = (value: string) => {
+  const text = value.trim()
+  if (!text || text.toLowerCase() === "договоримся") return ""
+  return text
+}
+
 export const phoneTel = (phone: string) => {
   const trimmed = phone.trim()
   const digits = trimmed.replace(/\D/g, "")

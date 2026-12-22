@@ -182,7 +182,7 @@ export type ChatItem = {
 
 export type ListingCard = {
   id: string
-  authorId: string
+  authorId: string | null
   authorName: string
   streetName: string | null
   title: string

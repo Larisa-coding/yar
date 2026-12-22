@@ -140,7 +140,14 @@ export const FavoritesPage = () => {
                     <>
                       <p className="mt-2 text-xl font-medium">{item.title}</p>
                       {item.price !== null ? <p className="mt-2 text-lg"><span className="text-muted">Цена. </span>{item.price} ₽</p> : null}
-                      {item.authorName ? <p className="mt-1 text-lg"><span className="text-muted">Кто. </span>{item.authorName}</p> : null}
+                      {item.authorId ? (
+                        <p className="mt-1 text-lg">
+                          <span className="text-muted">Кто. </span>
+                          <Link to={`/neighbors/${item.authorId}`} state={{ displayName: item.authorName }} className="font-medium underline decoration-white/40 underline-offset-4">
+                            {item.authorName || "Сосед"}
+                          </Link>
+                        </p>
+                      ) : null}
                     </>
                   ) : (
                     <p className="mt-2">Этого объявления уже нет в ленте.</p>

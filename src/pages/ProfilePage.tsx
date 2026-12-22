@@ -5,6 +5,7 @@ import { Button } from "../components/ui/Button"
 import { Modal } from "../components/ui/Modal"
 import { Field, FileField, TextArea, TextInput } from "../components/ui/Field"
 import { Notice } from "../components/ui/Notice"
+import { legalDocs } from "../content/legalDocs"
 import type { ProfileDraft } from "../services/profileService"
 import { supabaseConfigured } from "../lib/env"
 import { readSchemePoint, storeSchemePoint } from "../lib/schemePoint"
@@ -46,7 +47,9 @@ const draftFromProfile = (profile: NonNullable<ReturnType<typeof useAuth>["profi
 export const ProfilePage = () => {
   usePageTitle("Профиль")
   const { configured, loading, signedIn, email, profile, privateProfile, profileError, refresh, signOut } = useAuth()
-  const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [docsOpen, setDocsOpen] = useState(false)
+  const [openDocId, setOpenDocId] = useState<string | null>(null)
+  const openDoc = legalDocs.find((doc) => doc.id === openDocId) ?? null
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [notice, setNotice] = useState("")
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -177,23 +180,40 @@ export const ProfilePage = () => {
           {draft.approximateMapLat && draft.approximateMapLng ? "Точка сохранена." : "Точки нет, на карте вас не будет."}
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="space-y-3">
         <label className="flex items-start gap-3">
           <input type="checkbox" checked={draft.consentPersonalData} onChange={(event) => patch({ consentPersonalData: event.target.checked })} />
-          <span>Согласен на обработку персональных данных.</span>
+          <span>Согласие с правовыми документами.</span>
         </label>
-        <button type="button" className="font-medium text-spruce underline underline-offset-4" onClick={() => setPrivacyOpen(true)}>
-          Прочитать
+        <button
+          type="button"
+          className="font-medium text-spruce underline underline-offset-4"
+          aria-expanded={docsOpen}
+          onClick={() => setDocsOpen((open) => !open)}
+        >
+          Правовые документы
         </button>
+        {docsOpen ? (
+          <ul className="space-y-2">
+            {legalDocs.map((doc) => (
+              <li key={doc.id}>
+                <button
+                  type="button"
+                  className="text-left font-medium text-spruce underline underline-offset-4"
+                  onClick={() => setOpenDocId(doc.id)}
+                >
+                  {doc.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-      <Modal title="Персональные данные" open={privacyOpen} onClose={() => setPrivacyOpen(false)}>
+      <Modal title={openDoc?.title ?? "Правовые документы"} open={Boolean(openDoc)} wide onClose={() => setOpenDocId(null)}>
         <div className="space-y-3 text-base leading-relaxed">
-          <p>Оператор: Малиорис Лариса Геннадьевна.</p>
-          <p>Адрес: Иркутск, ул. Трилиссера, д. 62/2, кв. 27.</p>
-          <p>
-            Сайт посёлка «Светлый Яр» хранит только то, что вы сами написали: события, объявления, карточку «о себе», почту или телеграм для связи.
-            Телефон и номер дома в общий список не попадают. Без согласия карточка соседям не показывается. Свои данные можно удалить в профиле.
-          </p>
+          {openDoc?.paragraphs.map((paragraph, index) => (
+            <p key={`${openDoc.id}-${index}`}>{paragraph}</p>
+          ))}
         </div>
       </Modal>
       <label className="flex items-start gap-3">
